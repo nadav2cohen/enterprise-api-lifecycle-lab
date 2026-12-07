@@ -1,0 +1,60 @@
+  Passed Orders.Api.Tests.Contract.OpenApiContractTests.Backend_response_codes_match_design(version: "v1")
+  Passed Orders.Api.Tests.Contract.OpenApiContractTests.Backend_response_codes_match_design(version: "v2")
+  Passed Orders.Api.Tests.Contract.OpenApiContractTests.Operations_match_design(version: "v1")
+  Passed Orders.Api.Tests.Contract.OpenApiContractTests.Operations_match_design(version: "v2")
+  Passed Orders.Api.Tests.Contract.OpenApiContractTests.Schemas_have_matching_property_names(version: "v1")
+  Passed Orders.Api.Tests.Contract.OpenApiContractTests.Schemas_have_matching_property_names(version: "v2")
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Correlation_id_is_echoed_when_valid
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Correlation_id_is_generated_when_invalid
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Create_invalid_returns_validation_problem
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Create_returns_201_with_location_that_resolves
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Delete_then_get_returns_404
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Documentation_endpoints_are_available(path: "/openapi/v1.json")
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Documentation_endpoints_are_available(path: "/openapi/v2.json")
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Documentation_endpoints_are_available(path: "/swagger/index.html")
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Get_seed_order_returns_expected_total [< 1 ms]
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Get_unknown_order_returns_problem_details_with_correlation_id
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Health_returns_healthy [< 1 ms]
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.List_contains_seed_orders
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.List_filter_by_invalid_status_returns_400 [< 1 ms]
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Malformed_body_returns_400(body: "[1,2,3]") [< 1 ms]
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Malformed_body_returns_400(body: "{\"customerId\":\"C\",\"items\":[{\"sku\":\"S\",\""···) [< 1 ms]
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Malformed_body_returns_400(body: "{bad json")
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Update_changes_status_and_sets_updatedAt
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Update_unknown_returns_404
+  Passed Orders.Api.Tests.Integration.OrdersV1ApiTests.Update_with_invalid_status_enum_returns_400
+  Passed Orders.Api.Tests.Integration.OrdersV2ApiTests.Invalid_paging_returns_400(query: "page=0") [< 1 ms]
+  Passed Orders.Api.Tests.Integration.OrdersV2ApiTests.Invalid_paging_returns_400(query: "pageSize=0") [< 1 ms]
+  Passed Orders.Api.Tests.Integration.OrdersV2ApiTests.Invalid_paging_returns_400(query: "pageSize=101")
+  Passed Orders.Api.Tests.Integration.OrdersV2ApiTests.Paged_list_returns_envelope
+  Passed Orders.Api.Tests.Integration.OrdersV2ApiTests.V2_has_no_write_operations
+  Passed Orders.Api.Tests.Integration.OrdersV2ApiTests.V2_order_uses_money_and_customer_reference
+  Passed Orders.Api.Tests.Unit.CorrelationIdTests.Invalid_or_missing_id_is_replaced(id: "")
+  Passed Orders.Api.Tests.Unit.CorrelationIdTests.Invalid_or_missing_id_is_replaced(id: "<script>") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.CorrelationIdTests.Invalid_or_missing_id_is_replaced(id: "has space") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.CorrelationIdTests.Invalid_or_missing_id_is_replaced(id: null) [< 1 ms]
+  Passed Orders.Api.Tests.Unit.CorrelationIdTests.Overlong_id_is_replaced [< 1 ms]
+  Passed Orders.Api.Tests.Unit.CorrelationIdTests.Valid_incoming_id_is_kept(id: "A.B_C-9") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.CorrelationIdTests.Valid_incoming_id_is_kept(id: "abc-123") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.InMemoryOrderRepositoryTests.Add_get_replace_delete_round_trip [< 1 ms]
+  Passed Orders.Api.Tests.Unit.InMemoryOrderRepositoryTests.Duplicate_add_throws [< 1 ms]
+  Passed Orders.Api.Tests.Unit.InMemoryOrderRepositoryTests.List_filters_by_status
+  Passed Orders.Api.Tests.Unit.InMemoryOrderRepositoryTests.Replace_unknown_returns_false
+  Passed Orders.Api.Tests.Unit.InMemoryOrderRepositoryTests.Seeds_three_orders_by_default [< 1 ms]
+  Passed Orders.Api.Tests.Unit.InMemoryOrderRepositoryTests.Total_amount_is_sum_of_lines
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Currency_is_optional [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.CustomerId_is_required(customerId: "   ") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.CustomerId_is_required(customerId: "") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.CustomerId_is_required(customerId: null) [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.CustomerId_longer_than_50_is_rejected [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Invalid_item_fields_are_reported(sku: "", quantity: 1, price: 1, expectedKey: "items[0].sku") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Invalid_item_fields_are_reported(sku: "SKU", quantity: 0, price: 1, expectedKey: "items[0].quantity") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Invalid_item_fields_are_reported(sku: "SKU", quantity: 1, price: -5, expectedKey: "items[0].unitPrice") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Invalid_item_fields_are_reported(sku: "SKU", quantity: 1, price: 0, expectedKey: "items[0].unitPrice") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Invalid_item_fields_are_reported(sku: "SKU", quantity: 1001, price: 1, expectedKey: "items[0].quantity") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Items_are_required [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Too_many_items_are_rejected
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Unsupported_currency_is_rejected(currency: "XXX") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Unsupported_currency_is_rejected(currency: "usd") [< 1 ms]
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Update_request_uses_same_rules
+  Passed Orders.Api.Tests.Unit.OrderValidatorTests.Valid_request_has_no_errors [< 1 ms]

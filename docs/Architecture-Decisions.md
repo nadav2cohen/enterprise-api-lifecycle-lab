@@ -1,0 +1,128 @@
+# Architecture Decision Records (ADR)
+
+Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded**.
+
+---
+
+## ADR-001 — Primary region: West Europe
+- **Status:** Accepted (owner approval 2026-12-07 13:54)
+- **Context:** Both West Europe and Israel Central were evaluated (2026-12-07).
+  - Azure API Center `services` resource type is **not offered in Israel Central** (`az provider show -n Microsoft.ApiCenter`;
+    Learn overview region list).
+  - APIM v2 tiers (Basic v2 / Standard v2) have **no price meters and no region-table entry** for Israel Central.
+  - APIM Developer and App Service are available in both. Israel Central classic prices are ~10% higher (Basic $162 vs $147/mo).
+- **Decision:** Deploy every lab resource in **West Europe** (single region keeps networking, diagnostics and latency simple).
+- **Alternative:** APIM + App Service in Israel Central and API Center in West Europe (supported: APIM→API Center sync only
+  requires the same Entra tenant). Rejected for the lab because it adds cross-region complexity with no demo value; documented for customers
+  with data-residency requirements.
+
+## ADR-002 — Isolated CLI profiles on the reference workstation
+- **Status:** Accepted
+- **Context:** The workstation's default `az`/`gh` profiles were logged in to other (non-approved) accounts used for other work.
+- **Decision:** Use `AZURE_CONFIG_DIR=~/.azure-apilab` and `GH_CONFIG_DIR=~/.config/gh-apilab`. All scripts honour these variables.
+  `scripts/setup/verify-context.sh` blocks work on any mismatch.
+
+## ADR-003 — APIM tier: Developer (classic) for DEV and simulated PROD
+- **Status:** Accepted (owner approval 2026-12-07 13:54)
+- **Context:** Required features: developer portal, policy fragments, versions/revisions, `validate-jwt`, `rate-limit-by-key`,
+  managed identity, Log Analytics resource logs, API Center sync, APIOps extract/publish. All are supported in Developer.
+  Developer: $0.0658/h ≈ **$48/month** per instance (West Europe). Basic v2: ≈ $150/month. Standard v2: ≈ $700/month.
+- **Decision:** Two **Developer** instances (DEV, simulated PROD).
+- **Consequences:** No SLA, single unit, 30–40 min provisioning, cannot be stopped/paused (billed while idle).
+  "PROD" is simulated — recommended enterprise tier is documented in `docs/23`. Developer has a static public IP, which enables
+  the backend IP allow-list (ADR-006).
+
+## ADR-004 — API Center: Free plan, Terraform via AzAPI
+- **Status:** Accepted (owner approval 2026-12-07 13:54)
+- **Context:** API Center Standard ≈ $699/month. Free plan: 200 APIs, 5 versions/API, **1 linked API source**,
+  10 analyzed definitions / 24 h, no semantic search. `azurerm` has **no** API Center resources (provider v5.16.0).
+- **Decision:** Free plan. Provision with `azapi` (`Microsoft.ApiCenter/services@2024-03-01`, the only stable api-version).
+  Link **APIM PROD** as the single synchronized source (represents the runtime inventory); DEV inventory and design-stage APIs
+  are registered from Git by CI. Register `Microsoft.ApiCenter` resource provider first.
+
+## ADR-005 — App Service: one Linux B1 plan, two web apps (DEV, PROD)
+- **Status:** Accepted (owner approval 2026-12-07 13:54)
+- **Context:** Linux B1 ≈ $13/month; S1 ≈ $69/month. Separate plans would double cost with no lifecycle demo value.
+- **Decision:** One shared Linux **B1** plan hosting `app-orders-api-dev-<suffix>` and `app-orders-api-prod-<suffix>`
+  (separate apps, settings, identities and deployments; shared compute). .NET runtime `DOTNETCORE|10.0` (verified in
+  `az webapp list-runtimes --os linux`).
+- **Limitation:** DEV load can affect PROD performance (shared compute). Documented; enterprise guidance uses separate plans.
+
+## ADR-006 — Backend isolation via access restrictions (no private networking)
+- **Status:** Accepted (owner approval 2026-12-07 13:54)
+- **Decision:** App Service access restrictions allow only the matching APIM instance's public IP (+ deny all). Private endpoints / VNet
+  integration are documented as the enterprise architecture but not deployed (requires Premium/Standard v2/Premium v2 or extra cost).
+- **Limitation:** Traffic still traverses public endpoints; IP allow-listing is weaker than private networking.
+
+## ADR-007 — Ownership boundary Terraform vs APIOps
+- **Status:** Accepted
+- **Decision:**
+  - **Terraform** owns: resource groups, APIM *service* (SKU, identity, diagnostics settings, Application Insights logger),
+    App Service, Log Analytics, Application Insights, API Center service + workspace/environments + metadata schema,
+    managed identities, federated credentials, RBAC, Key Vault, Entra app registrations.
+  - **APIOps** owns APIM *child configuration*: APIs, operations, policies (global/product/API/operation), policy fragments,
+    products, named values, backends, version sets, API diagnostics, tags.
+  - **Application workflow** owns the App Service code deployment.
+  - **API Center** catalog entries: design-stage APIs from Git (CI); runtime APIs from APIM→API Center sync.
+- **Rule:** Terraform never declares `azurerm_api_management_api*`, `*_policy`, `*_product*`, `*_named_value`, `*_backend`.
+
+## ADR-008 — APIOps tooling: CLI is primary; Toolkit demonstrated as legacy
+- **Status:** Accepted (owner approval 2026-12-07 13:54)
+- **Context:** `Azure/apiops` was **archived** on 2026-08-27; final release **v7.0.4** (2026-07-15) with osx-arm64 and
+  linux-x64 binaries. Its README directs users to the APIOps CLI. `@azure-tools/apiops-cli` **1.0.5** (2026-10-10, MIT, Node ≥ 22)
+  is maintained by the APIM product team and has `extract`, `publish --dry-run`, `--commit-id`, `--delete-unmatched`, `init`.
+- **Decision:** Demonstrate the Toolkit (pinned v7.0.4) for the brownfield extract→publish scenario and migration story, in a
+  **separate artifact folder** (`apiops/toolkit/artifacts`). The CLI (pinned 1.0.5, `package-lock.json`, `npm ci`) owns the primary
+  `apim-artifacts/` tree and the ongoing promotion pipeline. The two publishers share one GitHub Actions concurrency group per APIM instance.
+- **Open risk:** Toolkit writes `named values/`, `policy fragments/`, `version sets/`; CLI writes `namedValues/`, `policyFragments/`,
+  `versionSets/`. Compatibility will be tested, not assumed.
+
+## ADR-009 — CI/CD authentication: user-assigned managed identities + GitHub OIDC
+- **Status:** Accepted (owner approval 2026-12-07 13:54)
+- **Decision:** One user-assigned managed identity (UAMI) per responsibility/environment, each with a federated credential for this repo.
+  No client secrets. Identities created by Terraform (`azurerm_user_assigned_identity`, `azurerm_federated_identity_credential`).
+- **Note:** The federated credential **subject** depends on GitHub plan (ADR-010): `environment:<name>` when Environments are available,
+  otherwise `ref:refs/heads/main` / `pull_request`.
+
+## ADR-010 — Public GitHub repository (GitHub Free)
+- **Status:** Accepted (owner decision, 2026-12-07)
+- **Context:** The lab GitHub account is on **GitHub Free**. For **private** repositories on Free: no protected branches, no rulesets,
+  no Environments, no environment secrets, no required reviewers. Required reviewers / wait timers in private repos require
+  **GitHub Enterprise Cloud** (not Pro/Team). Options evaluated: Pro upgrade, Free private with workarounds, public repo,
+  organization with Enterprise Cloud trial.
+- **Decision:** Create the repository as **public** on GitHub Free. This deviates from the original "private repository" requirement
+  by explicit owner decision, in exchange for enforceable controls at no cost: rulesets/branch protection, required status checks,
+  GitHub Environments with **required reviewers** for PROD, environment variables, free standard Actions runners, secret scanning
+  and push protection (available for public repos).
+- **Security consequences and mitigations:**
+  - All committed content is world-readable → only sanitized evidence (`scripts/validation/sanitize.sh`), no tenant/subscription IDs,
+    no tenant domain, no secrets; IDs live in GitHub **environment variables** (not secret, but not in Git) and `config/lab.env` (ignored).
+  - Fork pull requests: workflows triggered by `pull_request` from forks get a read-only token and cannot request an OIDC token;
+    `pull_request_target` is **never** used; repository setting *Require approval for all external contributors* is enabled.
+  - Federated credentials trust only specific subjects (`environment:dev`, `environment:prod`, `ref:refs/heads/main`), never wildcard.
+  - Gateway/backend URLs become discoverable → APIs require subscription key + JWT; backends restricted to APIM IPs (ADR-006).
+  - Commit e-mail becomes public in Git history (see ADR-013).
+- **Customer guidance:** enterprises should use a private repo on GitHub Enterprise Cloud (or Team + Enterprise features); the
+  workflows are identical.
+- **Single-maintainer limitation:** a ruleset requiring ≥1 approving review cannot be satisfied by the PR author. With one maintainer
+  the lab uses *required PR + required status checks + CODEOWNERS (informational)*, and the PROD **environment** requires reviewer
+  approval (GitHub allows the owner to approve deployments; "prevent self-review" left off and documented). Customers with a team
+  should set required approvals ≥ 1 and enable "prevent self-review".
+
+## ADR-011 — Single monorepo with trunk-based flow
+- **Status:** Accepted
+- **Decision:** One repo, `main` + short-lived feature branches. The same commit SHA is promoted DEV → PROD. No environment branches.
+
+## ADR-012 — Personal vs customer configuration scopes
+- **Status:** Accepted
+- **Decision:** Personal values only in `config/lab.env` (git-ignored) and in the implementation journal/evidence (sanitized: GUIDs masked).
+  Reusable scripts, Terraform and customer docs use variables/placeholders. `*.tfvars` are git-ignored; `*.tfvars.example` are committed.
+
+## ADR-013 — Commit e-mail in a public repository
+- **Status:** Accepted (owner approval 2026-12-07 13:54) — option (b), GitHub no-reply address
+- **Context:** The required repository-level identity is `Nadav Cohen <<owner-personal-email>>`. In a public repository every commit's
+  author e-mail is publicly visible. If the account has *Settings → Emails → Block command line pushes that expose my email* enabled,
+  pushes with that address are rejected (GH007).
+- **Options:** (a) keep the personal address as originally specified; (b) use the account's verified GitHub no-reply address
+  (`<id>+<login>@users.noreply.github.com`), which still attributes commits to the same account.
+- **Recommendation:** (b) for a public repository.

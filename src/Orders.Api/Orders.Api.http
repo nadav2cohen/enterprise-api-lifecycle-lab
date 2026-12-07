@@ -1,0 +1,45 @@
+# Sample requests for the VS Code "REST Client" extension or Visual Studio / Rider HTTP client.
+# Local:   @host = http://localhost:5190
+# Backend: @host = https://app-orders-api-dev-<suffix>.azurewebsites.net   (reachable only from APIM after IP restrictions)
+@host = http://localhost:5190
+@orderId = 3f1c2a9e-1b7d-4c55-9a0e-000000000001
+
+### Health
+GET {{host}}/health
+
+### List orders (v1)
+GET {{host}}/api/v1/orders
+x-correlation-id: demo-list-1
+
+### List pending orders (v1)
+GET {{host}}/api/v1/orders?status=Pending
+
+### Get order (v1)
+GET {{host}}/api/v1/orders/{{orderId}}
+
+### Create order (v1)
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+
+< ../../demo/samples/create-order.request.json
+
+### Create order — invalid (expect 400 validation problem)
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+
+< ../../demo/samples/create-order.invalid.request.json
+
+### Replace order (v1)
+PUT {{host}}/api/v1/orders/{{orderId}}
+Content-Type: application/json
+
+< ../../demo/samples/update-order.request.json
+
+### Delete order (v1)
+DELETE {{host}}/api/v1/orders/{{orderId}}
+
+### List orders (v2, paged)
+GET {{host}}/api/v2/orders?page=1&pageSize=2
+
+### Get order (v2)
+GET {{host}}/api/v2/orders/{{orderId}}

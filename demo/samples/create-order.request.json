@@ -1,0 +1,8 @@
+{
+  "customerId": "CUST-2001",
+  "currency": "EUR",
+  "items": [
+    { "sku": "SKU-KEYBOARD-01", "quantity": 2, "unitPrice": 49.90 },
+    { "sku": "SKU-MOUSE-02", "quantity": 1, "unitPrice": 25.00 }
+  ]
+}

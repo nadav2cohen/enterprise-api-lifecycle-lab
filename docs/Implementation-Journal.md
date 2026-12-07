@@ -1,0 +1,262 @@
+# Implementation Journal
+
+Chronological, factual record of every action in this lab. **Expected** results describe what should happen;
+**Actual** results are only what was observed. Identifiers are sanitized (GUIDs masked to the first 8 chars).
+
+Conventions: `REPO` = repository root (`~/Development/enterprise-api-lifecycle-lab` in the reference build).
+
+---
+
+## Phase 0 — Discovery and Planning (2026-12-07)
+
+### J-0.1 Workstation inspection
+- **Objective:** Establish the baseline before installing or changing anything.
+- **Directory:** `REPO`
+- **Commands:**
+  ```bash
+  pwd; ls -la; sw_vers; uname -m; sysctl -n machdep.cpu.brand_string; df -h .
+  for t in az git gh terraform node npm dotnet docker brew code pandoc jq yq python3; do command -v $t || echo "$t NOT FOUND"; done
+  ```
+  Reusable script: `scripts/prerequisites/check-environment.sh`
+- **Actual result:**
+
+  | Item | Value |
+  |---|---|
+  | OS | macOS 27.2.1 (build 26B131) |
+  | CPU / arch | Apple M3 Max / arm64 |
+  | Working directory | `~/Development/enterprise-api-lifecycle-lab` (empty, not a git repo) |
+  | Free disk | 742 GiB |
+  | Shell | zsh (system bash 3.2.57 — scripts written for bash 3.2 compatibility) |
+
+  | Tool | Version | Status |
+  |---|---|---|
+  | Azure CLI | 2.90.0 (no extensions) | Installed |
+  | Git | 2.50.1 (Apple Git-155) | Installed |
+  | GitHub CLI | 2.102.0 | Installed |
+  | Node.js / npm | 24.21.0 / 11.19.0 | Installed |
+  | .NET SDK | 10.0.403 (ASP.NET Core runtime 10.0.14) | Installed (Homebrew) |
+  | Homebrew | 7.0.19 | Installed |
+  | jq | 1.7.1 | Installed |
+  | Python | 3.9.6 (system) | Installed |
+  | Terraform | — | **Missing** |
+  | Docker | — | Missing (not required so far) |
+  | Pandoc | — | Missing (needed for DOCX/PDF) |
+  | VS Code | `Visual Studio Code - Insiders.app` present; `code` CLI not on PATH | Partial |
+  | Microsoft Word / Edge | Present | Installed |
+- **Notes:** No `ARM_*`, `AZURE_*`, `TF_*`, `GH_*` environment variables set. No global git identity configured.
+
+### J-0.2 Discovery of pre-existing (non-approved) authentication contexts
+- **Actual result:** The default Azure CLI profile was logged in as a **different** tenant/user
+  (`<other-tenant-account>`), and the default GitHub CLI profile was logged in as **`<other-github-account>`**.
+  Neither matches the approved accounts.
+- **Decision (ADR-002):** Do not log out the user's other sessions (they serve other work). Use **isolated CLI profiles** for this lab:
+  ```bash
+  export AZURE_CONFIG_DIR=~/.azure-apilab
+  export GH_CONFIG_DIR=~/.config/gh-apilab
+  ```
+
+### J-0.3 GitHub authentication and account verification
+- **Command (directory: any):**
+  ```bash
+  export GH_CONFIG_DIR=~/.config/gh-apilab
+  gh auth login --hostname github.com --git-protocol https --web --skip-ssh-key -s workflow,read:user,user:email
+  ```
+- **Issue:** The first device-code session was interrupted before the user entered the code. **Fix:** re-ran the command and used the new code. User completed browser authorization.
+- **Validation:**
+  ```bash
+  gh auth status
+  gh api user --jq '{login, plan: .plan.name, two_factor: .two_factor_authentication}'
+  gh api user/emails --jq '.[] | {email, primary, verified}'
+  ```
+- **Actual:** login `nadav2cohen`, plan `free`, 2FA enabled; `<owner-personal-email>` primary + verified → **account verified**.
+  Target repo `nadav2cohen/enterprise-api-lifecycle-lab` does not yet exist.
+- Evidence: `evidence/phase-0/github-account-verification.md`
+
+### J-0.4 Azure authentication and tenant/subscription verification
+- **Command:**
+  ```bash
+  export AZURE_CONFIG_DIR=~/.azure-apilab
+  az login --tenant <tenant-domain>
+  ```
+- **Issue:** The browser (authorization-code) flow did not complete in time and was interrupted.
+  **Fix:** used device-code flow: `az login --tenant <tenant-domain> --use-device-code`. Succeeded (exit 0).
+- **Validation:** `az account show`, `az account list --all -o table`, `az ad signed-in-user show`,
+  `az rest --url https://graph.microsoft.com/v1.0/organization`
+- **Actual:** user `admin@<tenant-domain>`; tenant `<tenant-id>` with verified domain
+  `<tenant-domain>`; **one** subscription `<subscription-name>` (`<subscription-id>`);
+  roles: Owner (subscription), User Access Administrator (root), Entra Global Administrator.
+- Subscription contains 28 pre-existing resource groups (other projects, incl. 3 Developer-tier APIM instances
+  in Germany West Central). **None are touched by this lab.** No `rg-api-lifecycle-*` groups exist.
+- Evidence: `evidence/phase-0/azure-account-verification.md`
+
+### J-0.5 Provider registration and regional availability (read-only)
+- **Commands:** `az provider show -n <ns> --query registrationState`; `az provider show -n Microsoft.ApiCenter --query "resourceTypes[?resourceType=='services'].locations"`
+- **Actual:** `Microsoft.ApiCenter` is **NotRegistered** (all other required providers Registered).
+  API Center is **not available in Israel Central**; available in West Europe. APIM and App Service are available in both.
+- `az webapp list-runtimes --os linux` includes `DOTNETCORE|10.0`.
+- `az extension list-available` → `apic-extension` 1.2.0b3 (preview).
+
+### J-0.6 Local repository and project skeleton
+- **Directory:** `REPO`
+- **Commands:**
+  ```bash
+  mkdir -p .github/workflows src tests/{integration,contracts,security} openapi \
+    infrastructure/terraform/{modules,environments/{dev,prod},shared,bootstrap} apim-artifacts \
+    apiops/{toolkit,cli,configurations} api-center/{metadata,scripts} governance/{spectral,rulesets} \
+    scripts/{prerequisites,setup,deployment,validation,cleanup} \
+    docs/{architecture,implementation,installation,operations,troubleshooting,customer-guide,screenshots} \
+    evidence/{phase-0,local,azure,github} demo config
+  git init -b main
+  git config --local user.name "Nadav Cohen"
+  git config --local user.email "<owner-personal-email>"
+  git config --local --list
+  ```
+- **Actual:** repository initialized on `main`; local identity set (no global identity changed).
+- Created: `.gitignore`, `.editorconfig`, `config/lab.env.example`, `config/lab.env` (git-ignored — verified with
+  `git check-ignore -v config/lab.env`), `scripts/prerequisites/check-environment.sh`,
+  `scripts/setup/verify-context.sh`, `scripts/validation/sanitize.sh`, `CLAUDE.md`, `AGENTS.md`.
+
+### J-0.7 Context verification script
+- **Command:** `./scripts/setup/verify-context.sh`
+- **Issue:** first draft used bash-4 `${var,,}` lowercase expansion; macOS ships bash 3.2. **Fix:** replaced with `tr`.
+- **Actual:** all 5 checks `[OK]` → "Context verification passed." (`evidence/phase-0/verify-context-output.txt`)
+
+### J-0.8 Global name availability (read-only)
+- APIM `checkNameAvailability`, Web `checknameavailability`, `az storage account check-name`, `az keyvault check-name`
+- **Actual:** `apim-api-lifecycle-dev-nc01`, `apim-api-lifecycle-prod-nc01`, `app-orders-api-dev-nc01`,
+  `app-orders-api-prod-nc01`, `stapilifecyclenc01`, `stapilctfstatenc01`, `kv-api-lifecycle-nc01` → all **available**.
+
+### J-0.9 Documentation and pricing research
+- Reviewed (2026-12-07): Azure/apiops, Azure/apiops-cli, Learn pages for APIOps CLI, APIM tiers/policies, API Center
+  (overview, limits, portal, APIM sync, CLI, GitHub Actions registration, managed linting), App Service .NET, Azure Monitor cost,
+  GitHub plans/environments/billing, Terraform/azurerm releases, Spectral, oasdiff. Retail Prices API queried for West Europe and Israel Central.
+- Key findings → `docs/References.md`, `docs/Architecture-Decisions.md` (ADR-001…012), `docs/19-Cost-Estimation.md`:
+  - APIOps Toolkit repository **archived** (final v7.0.4); APIOps CLI 1.0.5 is the maintained successor.
+  - Toolkit vs CLI artifact folder naming differs (`named values/` vs `namedValues/`) — compatibility to be tested.
+  - API Center not available in Israel Central; APIM v2 tiers not available in Israel Central.
+  - azurerm has no API Center resources → azapi `Microsoft.ApiCenter/services@2024-03-01`.
+  - GitHub Free + private repo: no protected branches/rulesets/Environments/required reviewers.
+
+### J-0.10 Phase 0 deliverables created
+`docs/01-Architecture.md`, `docs/14-Security-and-Identity.md`, `docs/19-Cost-Estimation.md`, `docs/References.md`,
+`docs/Architecture-Decisions.md`, `docs/Validation-Report.md`, documentation skeletons (02–24, customer-guide/*),
+`README.md`, `PROJECT-STATUS.md`, `TASKS.md`. No Azure or GitHub resources were created in Phase 0.
+
+### J-0.11 Owner decision — public repository (2026-12-07 13:39)
+- Owner chose **"Make the repo public"** (ADR-010 accepted). Consequences recorded in ADR-010 and `docs/14` §14.5.
+- Because the repository will be public, all files intended for Git were sanitized:
+  `scripts/validation/sanitize.sh` was extended to replace tenant/subscription IDs (full or prefix form), tenant domain,
+  subscription name, home-directory paths, other non-lab account names (`SANITIZE_EXTRA_PATTERNS` in `config/lab.env`),
+  subscription keys and bearer tokens.
+- **Validation:** `grep -rn -i -E "<tenant short name>|<other account names>|<id prefixes>" --exclude=lab.env .` → `CLEAN`.
+- ADR-013 (commit e-mail exposure in a public repo) opened for owner decision.
+
+---
+
+## Phase 3 — Sample application (2026-12-07)
+
+### J-3.1 Package-source discovery
+- `curl https://api.nuget.org/v3/index.json` → `Recv failure: Socket is not connected` (direct nuget.org/npmjs.org blocked on the reference workstation).
+- `dotnet nuget list source` → only a corporate proxy feed configured globally; `npm config get registry` → corporate proxy.
+  Both proxies resolve public packages. **Decision:** no feed configuration committed; customers/GitHub runners use public registries.
+
+### J-3.2 Scaffolding
+Commands in `docs/05` §5.3 (globaljson, `dotnet new web`, `dotnet new xunit`, `dotnet new sln` → `.slnx`). All succeeded.
+
+### J-3.3 Implementation and build iterations
+| # | Command | Result | Root cause → fix |
+|---|---|---|---|
+| 1 | `dotnet build src/Orders.Api -c Release` | 7 × `CS1061 … 'WithOperationId'` | Not an ASP.NET Core 10 API → added `OperationIdMetadata` + operation transformer + `WithOperationId` extension |
+| 2 | same | `CS1061` in OrdersV2Endpoints | missing `using Orders.Api.Infrastructure;` → added |
+| 3 | same | **Build succeeded**, 0 warnings | — |
+| 4 | Generated OpenAPI inspection | numbers as `anyOf[number,string]`+pattern; enum without `type` | Web JSON defaults → `NumberHandling.Strict`; schema transformer sets `type: string` for enums |
+| 5 | JSON log inspection | scope rendered as `System.Collections.Generic.Dictionary…` in simple console | switched to message-template scope |
+| 6 | Ad-hoc `dotnet run` test | ran in Development (launch profile) and could not be stopped by `kill $!` (wrapper PID) | created `scripts/validation/local-smoke-test.sh` that runs the DLL and stops it via trap |
+
+### J-3.4 Local validation (actual)
+- `./scripts/validation/local-smoke-test.sh` → **19 passed, 0 failed** (`evidence/local/phase3-smoke-test.txt`).
+- `dotnet test EnterpriseApiLifecycleLab.slnx -c Release` → first run 58/59: test `Malformed_body_returns_400` case
+  `{"…","status":"Nope"}` on **POST** returned 201. Root cause: test error — `CreateOrderRequest` has no `status` property, unknown
+  JSON properties are ignored by design. Fix: moved the invalid-enum case to a PUT test. Re-run → **60/60 passed**
+  (`evidence/local/phase3-test-results.txt`).
+- Contract negative check: renamed `totalCount` in the v2 design → contract test failed with a precise message; restored → passed.
+- `dotnet publish -c Release` → 5.7 MB output.
+- Captured generated OpenAPI: `evidence/local/generated-openapi-v{1,2}.json`; sample request/response JSON: `demo/samples/`.
+
+### J-3.5 Files created
+`global.json`, `EnterpriseApiLifecycleLab.slnx`, `src/Orders.Api/**`, `tests/Orders.Api.Tests/**`, `openapi/orders-v1.yaml`,
+`openapi/orders-v2.yaml`, `demo/samples/*.json`, `scripts/validation/local-smoke-test.sh`, `docs/05-Sample-Application.md`.
+
+---
+
+## Approvals (2026-12-07 13:54)
+Owner approved, in writing (chat):
+1. Azure plan and cost — West Europe, 2 × APIM Developer, 1 × Linux B1 plan (2 apps), API Center Free, ≈ $110–115/month.
+2. Create the **public** repository `nadav2cohen/enterprise-api-lifecycle-lab` and push.
+3. Install Terraform and Pandoc with Homebrew (no upgrades of existing tools).
+4. Register the `Microsoft.ApiCenter` resource provider.
+5. Use the GitHub no-reply e-mail for commits (ADR-013 option b).
+ADR-001, 003, 004, 005, 006, 008, 009, 013 → Accepted. A Terraform plan will still be reviewed before `apply` (prompt §11).
+
+---
+
+## Phase 1 — Local tool installation (2026-12-07)
+
+### J-1.1 Homebrew guard rails
+`export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 HOMEBREW_NO_INSTALL_CLEANUP=1`
+so that no existing package is upgraded (owner requirement).
+
+### J-1.2 Pandoc
+- `brew install pandoc` → **Actual:** installed `pandoc 3.14` + dependency `gmp 6.3.0` (new). `pandoc --version` → `pandoc 3.14`.
+
+### J-1.3 Terraform
+| # | Command | Actual result |
+|---|---|---|
+| 1 | `brew tap hashicorp/tap` | Tapped 2 casks and 34 formulae |
+| 2 | `brew info hashicorp/tap/terraform` | `Error: Refusing to load formula … from untrusted tap` (Homebrew 7 tap trust) |
+| 3 | `brew trust --formula hashicorp/tap/terraform` | `Trusted formula: hashicorp/tap/terraform` (only this formula trusted, not the whole tap) |
+| 4 | `brew install hashicorp/tap/terraform` | **Failed:** `Error: Your Command Line Tools are too outdated … download the Command Line Tools for Xcode 27.0` (installed CLT 26.6.0) |
+- **Root cause:** Homebrew enforces a minimum Xcode CLT version for this formula. Updating CLT requires `sudo`/system change → out of scope.
+- **Corrective action:** official HashiCorp release binary (doc 02 §2.4.3 Option B) into `~/.local/bin` (no sudo).
+- **Validation (actual):** `shasum -a 256 -c` → `terraform_1.17.3_darwin_arm64.zip: OK`; `codesign --verify --strict` OK, `TeamIdentifier=D38WU7D763`;
+  `terraform version` → `Terraform v1.17.3 on darwin_arm64`. (`spctl` reports "not an app" — expected for CLI binaries.)
+- Created `scripts/setup/lab-shell.sh` (loads `config/lab.env`, isolated CLI profiles, adds `~/.local/bin` to PATH; does not edit shell profiles).
+
+### J-1.4 Azure CLI `apic-extension`
+| # | Command | Actual result |
+|---|---|---|
+| 1 | `az extension add --name apic-extension --version 1.2.0b3 --yes` | `ERROR: Version '1.2.0b3' not found` (preview hidden without `--allow-preview`) |
+| 2 | `az apic --help` (dynamic install) | Installed stable **1.1.0**; subgroups `api`, `environment`, `metadata` — **no `integration`** group |
+- **Decision:** keep stable 1.1.0; APIM→API Center linking approach decided in Phase 10 (preview extension, Portal, or ARM/azapi).
+
+Guide updated: `docs/02-Prerequisites-and-Installation.md`.
+
+---
+
+## Phase 2 — Git identity and credentials (2026-12-07)
+
+### J-2.1 Repository-level commit identity (ADR-013)
+```bash
+NR=$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')   # GH_CONFIG_DIR=~/.config/gh-apilab
+git config --local user.name "<Your Name>"
+git config --local user.email "$NR"
+```
+**Actual:** `user.email=<id>+nadav2cohen@users.noreply.github.com` (local scope only; global git config untouched).
+
+### J-2.2 Repository-scoped credential helper
+- **Finding:** system git config sets `credential.helper osxkeychain`, which may return stored credentials of a different GitHub account.
+- **Action (local scope only):**
+  ```bash
+  git config --local credential.https://github.com.helper ""
+  git config --local --add credential.https://github.com.helper '!f() { GH_CONFIG_DIR="$HOME/.config/gh-apilab" gh auth git-credential "$@"; }; f'
+  ```
+- **Validation:** `printf 'protocol=https\nhost=github.com\n\n' | git credential fill | grep ^username=` → `username=nadav2cohen` (token not displayed).
+
+---
+
+## Phase 5 (preparation) — Resource provider registration (2026-12-07)
+
+### J-5.0 Register Microsoft.ApiCenter
+- `./scripts/setup/verify-context.sh --azure-only` → passed.
+- `az provider register --namespace Microsoft.ApiCenter --wait` → **Actual:** `Microsoft.ApiCenter  Registered` (was `NotRegistered`).
+- Guide: `docs/03-Azure-Infrastructure-Deployment.md` §3.1.

@@ -1,0 +1,11 @@
+# Code owners are requested for review automatically. In an enterprise, replace the user with teams, e.g.
+#   /apim-artifacts/  @<org>/api-platform-team @<org>/security-team
+#   /infrastructure/  @<org>/cloud-platform-team
+# Lab: single maintainer.
+*                         @nadav2cohen
+/apim-artifacts/          @nadav2cohen
+/apiops/                  @nadav2cohen
+/infrastructure/          @nadav2cohen
+/governance/              @nadav2cohen
+/openapi/                 @nadav2cohen
+/.github/                 @nadav2cohen

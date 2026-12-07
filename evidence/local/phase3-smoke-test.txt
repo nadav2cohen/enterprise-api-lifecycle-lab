@@ -1,0 +1,23 @@
+Orders API smoke test against http://127.0.0.1:5190
+  [PASS] GET /health                                   200
+  [PASS] GET /api/v1/orders                            200
+  [PASS] GET /api/v1/orders?status=Pending             200
+  [PASS] GET /api/v1/orders?status=Bogus               400
+  [PASS] GET /api/v1/orders/{seed}                     200
+  [PASS] GET /api/v1/orders/{unknown}                  404
+  [PASS] POST valid                                    201
+  [PASS] POST invalid (validation)                     400
+  [PASS] POST malformed JSON                           400
+  [PASS] PUT existing                                  200
+  [PASS] PUT unknown                                   404
+  [PASS] DELETE existing                               204
+  [PASS] DELETE again                                  404
+  [PASS] GET /api/v2/orders?page=1&pageSize=2          200
+  [PASS] GET /api/v2/orders?pageSize=500               400
+  [PASS] GET /openapi/v1.json                          200
+  [PASS] GET /openapi/v2.json                          200
+  [PASS] GET /swagger/index.html                       200
+  [PASS] Correlation id echoed                         demo-123
+Sample structured log line:
+{"LogLevel":"Information","Category":"Orders.Api.OrdersV1","Message":"Order e393b1f2-1b07-4f67-90c6-4a980a7e7304 created for customer CUST-2001 with 1 items","Scopes":[{"Message":"SpanId:d0ca75e7c2143f6a, TraceId:b76a54ad8bd1bad07022ea15f9e5816e, ParentId:0000000000000000","SpanId":"d0ca75e7c2143f6a","TraceId":"b76a54ad8bd1bad07022ea15f9e5816e","ParentId":"0000000000000000"},{"Message":"ConnectionId:0HNQKAV07H55G","ConnectionId":"0HNQKAV07H55G"},{"Message":"RequestPath:/api/v1/orders RequestId:0HNQKAV07H55G:00000001","RequestId":"0HNQKAV07H55G:00000001","RequestPath":"/api/v1/orders"},{"Message":"CorrelationId:9b1cd1ef6d264bc6919789df2e353b2d","CorrelationId":"9b1cd1ef6d264bc6919789df2e353b2d","{OriginalFormat}":"CorrelationId:{CorrelationId}"}]}
+Result: 19 passed, 0 failed

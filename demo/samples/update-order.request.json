@@ -1,0 +1,7 @@
+{
+  "customerId": "CUST-1001",
+  "status": "Shipped",
+  "items": [
+    { "sku": "SKU-KEYBOARD-01", "quantity": 1, "unitPrice": 49.90 }
+  ]
+}

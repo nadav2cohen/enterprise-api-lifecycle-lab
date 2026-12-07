@@ -1,0 +1,8 @@
+Azure context (AZURE_CONFIG_DIR=~/.azure-apilab)
+  [OK]   User: admin@<tenant-domain>
+  [OK]   Tenant: <tenant-id>
+  [OK]   Subscription: <subscription-name> (<subscription-id>)
+  [OK]   Tenant domain: <tenant-domain>
+GitHub context (GH_CONFIG_DIR=~/.config/gh-apilab)
+  [OK]   GitHub user: nadav2cohen
+Context verification passed.

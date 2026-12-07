@@ -1,0 +1,64 @@
+# ---- Personal / sensitive configuration (never commit) ----
+config/lab.env
+config/*.local.env
+*.env
+!*.env.example
+.env*
+!.env.example
+secrets/
+*.pem
+*.pfx
+*.key
+*.publishsettings
+
+# ---- Terraform ----
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan*
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+backend.hcl
+!backend.hcl.example
+
+# ---- .NET ----
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+publish/
+*.nupkg
+
+# ---- Node ----
+node_modules/
+npm-debug.log*
+
+# ---- APIOps tool binaries / temp ----
+apiops/toolkit/bin/
+apiops/**/tmp/
+.apiops/
+
+# ---- Logs / temp ----
+*.log
+logs/
+tmp/
+.tmp/
+evidence/**/raw/
+
+# ---- OS / editor ----
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

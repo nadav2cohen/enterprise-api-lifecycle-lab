@@ -1,0 +1,21 @@
+{
+  "id": "32bfeee0-2440-4d70-a6e1-f38003bf9bbe",
+  "customerId": "CUST-2001",
+  "items": [
+    {
+      "sku": "SKU-KEYBOARD-01",
+      "quantity": 2,
+      "unitPrice": 49.90
+    },
+    {
+      "sku": "SKU-MOUSE-02",
+      "quantity": 1,
+      "unitPrice": 25.00
+    }
+  ],
+  "status": "Pending",
+  "totalAmount": 124.80,
+  "currency": "EUR",
+  "createdAt": "2026-12-07T11:50:45.505768+00:00",
+  "updatedAt": null
+}

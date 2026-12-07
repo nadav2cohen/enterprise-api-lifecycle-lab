@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "id": "3f1c2a9e-1b7d-4c55-9a0e-000000000001",
+      "customer": {
+        "id": "CUST-1001"
+      },
+      "items": [
+        {
+          "sku": "SKU-KEYBOARD-01",
+          "quantity": 2,
+          "unitPrice": {
+            "amount": 49.90,
+            "currency": "USD"
+          },
+          "lineTotal": {
+            "amount": 99.80,
+            "currency": "USD"
+          }
+        },
+        {
+          "sku": "SKU-MOUSE-02",
+          "quantity": 1,
+          "unitPrice": {
+            "amount": 25.00,
+            "currency": "USD"
+          },
+          "lineTotal": {
+            "amount": 25.00,
+            "currency": "USD"
+          }
+        }
+      ],
+      "status": "Confirmed",
+      "total": {
+        "amount": 124.80,
+        "currency": "USD"
+      },
+      "createdAt": "2026-12-04T11:50:45.468184+00:00",
+      "updatedAt": null
+    }
+  ],
+  "page": 1,
+  "pageSize": 1,
+  "totalCount": 4
+}

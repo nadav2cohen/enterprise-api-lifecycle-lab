@@ -1,0 +1,25 @@
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "instance": "/api/v1/orders",
+  "errors": {
+    "customerId": [
+      "customerId is required."
+    ],
+    "items[0].sku": [
+      "sku is required and must be 40 characters or fewer."
+    ],
+    "items[0].quantity": [
+      "quantity must be between 1 and 1000."
+    ],
+    "items[0].unitPrice": [
+      "unitPrice must be greater than 0 and at most 1000000."
+    ],
+    "currency": [
+      "currency must be one of: USD, EUR, GBP, ILS."
+    ]
+  },
+  "traceId": "00-971605605cfc74c23b95eeb66b274aab-6eddb22ba50b4d98-00",
+  "correlationId": "sample-3"
+}

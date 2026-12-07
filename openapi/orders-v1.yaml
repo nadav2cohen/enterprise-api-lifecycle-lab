@@ -1,0 +1,442 @@
+openapi: 3.0.3
+info:
+  title: Orders API
+  version: 1.0.0
+  description: |
+    Design-first contract for the Orders API, version 1, as exposed to consumers through Azure API Management.
+    Sample API for the Enterprise API Lifecycle lab. Data is synthetic and held in memory.
+
+    **Authentication:** every call requires an APIM subscription key (`Ocp-Apim-Subscription-Key`) that identifies the
+    calling application, and — once the security profile is enforced — a Microsoft Entra ID access token (`Authorization: Bearer`).
+    Responses `401`, `403` and `429` are produced by the gateway, not by the backend.
+  contact:
+    name: Orders Platform Team (sample)
+    email: orders-team@example.com
+    url: https://github.com/example-org/enterprise-api-lifecycle-lab
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  x-lifecycle-stage: production
+  x-owning-team: orders-platform
+  x-data-classification: internal
+servers:
+  - url: https://{apimHost}/orders/v1
+    description: API Management gateway
+    variables:
+      apimHost:
+        default: apim-api-lifecycle-dev-example.azure-api.net
+        description: Host name of the APIM gateway for the target environment.
+tags:
+  - name: Orders
+    description: Create, read, update and delete customer orders.
+security:
+  - subscriptionKey: []
+    bearerAuth: []
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      summary: List orders
+      description: Returns all orders, optionally filtered by status.
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/StatusFilter'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The list of orders.
+          headers:
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: createOrder
+      summary: Create an order
+      description: Creates a new order in Pending status.
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            example:
+              customerId: CUST-2001
+              currency: EUR
+              items:
+                - sku: SKU-KEYBOARD-01
+                  quantity: 2
+                  unitPrice: 49.9
+      responses:
+        '201':
+          description: The order was created.
+          headers:
+            Location:
+              description: Relative URL of the new order.
+              schema:
+                type: string
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      operationId: getOrder
+      summary: Get an order
+      description: Returns a single order by its identifier.
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The order.
+          headers:
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      operationId: updateOrder
+      summary: Replace an order
+      description: Replaces the customer, items, currency and optionally the status of an existing order.
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOrderRequest'
+      responses:
+        '200':
+          description: The updated order.
+          headers:
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      operationId: deleteOrder
+      summary: Delete an order
+      description: Deletes an order.
+      tags: [Orders]
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '204':
+          description: The order was deleted.
+          headers:
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    subscriptionKey:
+      type: apiKey
+      in: header
+      name: Ocp-Apim-Subscription-Key
+      description: APIM subscription key. Identifies the calling application; it is not user authentication.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Microsoft Entra ID access token for the Orders API audience (app roles Orders.Read / Orders.Write).
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      description: Order identifier.
+      schema:
+        type: string
+        format: uuid
+      example: 3f1c2a9e-1b7d-4c55-9a0e-000000000001
+    StatusFilter:
+      name: status
+      in: query
+      required: false
+      description: Return only orders in this status.
+      schema:
+        $ref: '#/components/schemas/OrderStatus'
+    CorrelationId:
+      name: x-correlation-id
+      in: header
+      required: false
+      description: Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.
+      schema:
+        type: string
+        maxLength: 64
+        pattern: '^[A-Za-z0-9._-]{1,64}$'
+  headers:
+    CorrelationId:
+      description: Correlation id for tracing the request across APIM, the backend and logs.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: The request is malformed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ValidationFailed:
+      description: The request failed validation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+            title: One or more validation errors occurred.
+            status: 400
+            errors:
+              customerId: [customerId is required.]
+            correlationId: 5186b928496b41ba9db217d142767514
+    Unauthorized:
+      description: Missing or invalid subscription key or access token (produced by the gateway).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: The caller is authenticated but not authorized (produced by the gateway).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: The order was not found.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    TooManyRequests:
+      description: Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ServerError:
+      description: An unexpected error occurred.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+  schemas:
+    OrderStatus:
+      type: string
+      description: Lifecycle status of an order.
+      enum: [Pending, Confirmed, Shipped, Cancelled]
+    OrderItem:
+      type: object
+      description: A line item in an order.
+      required: [sku, quantity, unitPrice]
+      properties:
+        sku:
+          type: string
+          maxLength: 40
+          description: Stock keeping unit.
+          example: SKU-KEYBOARD-01
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+          description: Quantity ordered.
+        unitPrice:
+          type: number
+          format: double
+          exclusiveMinimum: true
+          minimum: 0
+          maximum: 1000000
+          description: Unit price in the order currency.
+    Order:
+      type: object
+      description: An order (v1 representation).
+      required: [id, customerId, items, status, totalAmount, currency, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Order identifier.
+        customerId:
+          type: string
+          description: Customer identifier.
+          example: CUST-1001
+        items:
+          type: array
+          description: Line items.
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalAmount:
+          type: number
+          format: double
+          description: Sum of quantity × unitPrice.
+        currency:
+          type: string
+          description: ISO 4217 currency code.
+          example: USD
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation time (UTC).
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Last update time (UTC), or null.
+    CreateOrderRequest:
+      type: object
+      description: Request body for creating an order.
+      required: [customerId, items]
+      properties:
+        customerId:
+          type: string
+          maxLength: 50
+          description: Customer identifier.
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: One to 50 line items.
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        currency:
+          type: string
+          enum: [USD, EUR, GBP, ILS]
+          default: USD
+          description: ISO 4217 currency code.
+    UpdateOrderRequest:
+      type: object
+      description: Request body for replacing an order.
+      required: [customerId, items]
+      properties:
+        customerId:
+          type: string
+          maxLength: 50
+          description: Customer identifier.
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: One to 50 line items.
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        currency:
+          type: string
+          enum: [USD, EUR, GBP, ILS]
+          description: ISO 4217 currency code. Unchanged when omitted.
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+    ProblemDetails:
+      type: object
+      description: RFC 9457 problem details.
+      properties:
+        type:
+          type: string
+          description: Problem type URI.
+        title:
+          type: string
+          description: Short summary.
+        status:
+          type: integer
+          description: HTTP status code.
+        detail:
+          type: string
+          description: Explanation specific to this occurrence.
+        instance:
+          type: string
+          description: Request path.
+        traceId:
+          type: string
+          description: W3C trace id.
+        correlationId:
+          type: string
+          description: Correlation id of the request.
+    ValidationProblemDetails:
+      description: Problem details with field-level validation errors.
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          properties:
+            errors:
+              type: object
+              description: Validation messages keyed by field path.
+              additionalProperties:
+                type: array
+                items:
+                  type: string
