@@ -29,6 +29,12 @@ variable "github_repository" {
   type        = string
 }
 
+variable "github_oidc_subject_prefix" {
+  description = "OIDC `sub` prefix GitHub issues for the repository. With immutable subjects: repo:<owner>@<owner-id>/<repo>@<repo-id>. Null = repo:<owner>/<repo>."
+  type        = string
+  default     = null
+}
+
 variable "apim_publisher_name" {
   type = string
 }

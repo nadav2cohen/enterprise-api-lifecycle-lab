@@ -175,7 +175,7 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Decision:** Each environment root creates `id-gh-app-<env>-<suffix>` (Website Contributor + Monitoring Reader on that environment's
   web app only; Monitoring Reader lets the deploy verify the `HealthCheckStatus` metric, Phase 6) and
   `id-gh-apiops-<env>-<suffix>` (API Management Service Contributor on that environment's APIM only), both trusting the exact subject
-  `repo:<owner>/<repo>:environment:<env>`. GitHub Environment protection rules (PROD required reviewer) therefore gate Azure access.
+  `<subject-prefix>:environment:<env>` (prefix: ADR-020). GitHub Environment protection rules (PROD required reviewer) therefore gate Azure access.
 - **Consequences:** a workflow job can obtain PROD credentials only inside the `prod` environment. PR-time read-only access (e.g. APIOps
   extract/dry-run in PRs) will be added as a separate identity/subject when needed (Phase 9).
 
@@ -195,3 +195,17 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Alternative:** keep retrying West Europe (capacity usually returns, but blocked the apply), or P0v3 in North Europe (quota exists,
   higher monthly cost).
 
+
+## ADR-020 — Federated credentials use GitHub's immutable OIDC subject
+- **Status:** Accepted (2026-12-07, Phase 6 — first `app-deploy` run)
+- **Context:** The first `app-deploy` run failed at `azure/login` with `AADSTS700213: No matching federated identity record found for
+  presented assertion subject 'repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:dev'`. The repository issues **immutable subject
+  claims** (`gh api repos/<owner>/<repo>/actions/oidc/customization/sub` → `use_immutable_subject: true`), which add the numeric owner
+  and repository IDs. The credentials trusted the classic `repo:<owner>/<repo>:…` form.
+- **Decision:** The subject prefix is an explicit input: `GITHUB_OIDC_SUBJECT_PREFIX` in `config/lab.env` (value = `sub_claim_prefix`
+  from the API above) → `TF_VAR_github_oidc_subject_prefix` (Terraform identities, ADR-018) and `REPO_SUBJECT` in `bootstrap-azure.sh`
+  (Terraform CI identities). Empty/`null` keeps the classic `repo:<owner>/<repo>` prefix. The bootstrap now **updates** a federated
+  credential whose subject differs instead of skipping it.
+- **Consequences:** renaming or transferring the repository or owner no longer silently re-targets trust to a new repository with the same
+  name (IDs are stable). Recreating the repository changes its ID → update the prefix and re-apply. The suffix (`:environment:<env>`,
+  `:pull_request`) and the exact-match rule (ADR-009) are unchanged.

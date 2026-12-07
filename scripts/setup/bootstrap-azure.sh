@@ -26,7 +26,8 @@ SA="${TFSTATE_STORAGE_ACCOUNT:-st$(echo "$P" | tr -d '-' | cut -c1-5)tfstate${S}
 CONTAINER="tfstate"
 ID_INFRA="id-gh-infra-${S}"; ID_PLAN="id-gh-infra-plan-${S}"
 ISSUER="https://token.actions.githubusercontent.com"
-REPO_SUBJECT="repo:${GITHUB_OWNER}/${GITHUB_REPO}"
+# GitHub immutable OIDC subjects include numeric IDs: repo:<owner>@<owner-id>/<repo>@<repo-id> (config/lab.env).
+REPO_SUBJECT="${GITHUB_OIDC_SUBJECT_PREFIX:-repo:${GITHUB_OWNER}/${GITHUB_REPO}}"
 OWNER_TAG="${LAB_OWNER_TAG:-platform-team}"
 TAGS=(project=enterprise-api-lifecycle-lab purpose=api-lifecycle-demo cost-class=lab owner="$OWNER_TAG" managed-by=bootstrap-script)
 
@@ -120,7 +121,13 @@ INFRA_PID="$(az identity show -n "$ID_INFRA" -g "$RG_STATE" --query principalId 
 PLAN_PID="$(az identity show -n "$ID_PLAN" -g "$RG_STATE" --query principalId -o tsv)"
 
 fedcred() { # identity name subject
-  if az identity federated-credential show --identity-name "$1" -g "$RG_STATE" -n "$2" >/dev/null 2>&1; then echo "  exists : $1/$2"; return; fi
+  local current; current="$(az identity federated-credential show --identity-name "$1" -g "$RG_STATE" -n "$2" --query subject -o tsv 2>/dev/null || true)"
+  if [[ "$current" == "$3" ]]; then echo "  exists : $1/$2"; return; fi
+  if [[ -n "$current" ]]; then
+    az identity federated-credential update --identity-name "$1" -g "$RG_STATE" -n "$2" \
+      --issuer "$ISSUER" --subject "$3" --audiences api://AzureADTokenExchange -o none
+    echo "  updated: $1/$2 -> $3"; return
+  fi
   az identity federated-credential create --identity-name "$1" -g "$RG_STATE" -n "$2" \
     --issuer "$ISSUER" --subject "$3" --audiences api://AzureADTokenExchange -o none
   echo "  created: $1/$2 -> $3"

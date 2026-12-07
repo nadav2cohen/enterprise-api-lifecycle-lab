@@ -25,6 +25,7 @@ export LAB_ROOT="$_lab_root"
 [[ -n "${LAB_OWNER_TAG:-}" ]] && export TF_VAR_owner_tag="$LAB_OWNER_TAG"
 [[ -n "${LAB_APIM_PUBLISHER_EMAIL:-}" ]] && export TF_VAR_apim_publisher_email="$LAB_APIM_PUBLISHER_EMAIL"
 [[ -n "${GITHUB_OWNER:-}" && -n "${GITHUB_REPO:-}" ]] && export TF_VAR_github_repository="$GITHUB_OWNER/$GITHUB_REPO"
+[[ -n "${GITHUB_OIDC_SUBJECT_PREFIX:-}" ]] && export TF_VAR_github_oidc_subject_prefix="$GITHUB_OIDC_SUBJECT_PREFIX"
 
 # Project-local tools (scripts/prerequisites/install-tools.sh, npm ci).
 case ":$PATH:" in *":$_lab_root/tools/bin:"*) ;; *) export PATH="$_lab_root/tools/bin:$_lab_root/node_modules/.bin:$PATH" ;; esac

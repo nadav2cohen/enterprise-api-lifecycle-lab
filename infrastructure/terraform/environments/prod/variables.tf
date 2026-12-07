@@ -25,6 +25,12 @@ variable "github_repository" {
   type        = string
 }
 
+variable "github_oidc_subject_prefix" {
+  description = "OIDC `sub` prefix (gh api repos/<owner>/<repo>/actions/oidc/customization/sub --jq .sub_claim_prefix). Null = repo:<owner>/<repo>."
+  type        = string
+  default     = null
+}
+
 variable "apim_publisher_name" {
   type    = string
   default = "API Lifecycle Lab"
