@@ -13,5 +13,9 @@
   "devDependencies": {
     "@azure-tools/apiops-cli": "1.0.5",
     "@stoplight/spectral-cli": "6.17.1"
+  },
+  "overrides": {
+    "simple-git": "^4.0.1",
+    "glob": "^14.0.6"
   }
 }

@@ -398,3 +398,11 @@ listed in the owner's resume checklist. `terraform plan -detailed-exitcode` from
 Versions: `apiops` 1.0.5, `spectral` 6.17.1. `scripts/setup/lab-shell.sh` now adds `tools/bin` + `node_modules/.bin` to PATH and
 exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config/secrets.local.env` (git-ignored).
 
+
+### J-5.2 Dependabot security updates failed for the tool packages (after PR #9)
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | Dependabot runs `npm_and_yarn in /. for glob / simple-git / @simple-git/argv-parser` | `security_update_not_possible`: `@stoplight/spectral-cli@6.17.1 requires glob@^7.1.6` (fixed 14.0.6); `@azure-tools/apiops-cli@1.0.5 requires simple-git@^3.35.2` (fixed 4.0.1; argv-parser fixed 2.0.1) | latest upstream releases still pin those ranges → `package.json` `overrides` |
+| 2 | first try: overrides incl. `@simple-git/argv-parser@^2.0.1` | `apiops --version` → `SyntaxError: … does not provide an export named 'isSafeConfigKey'` (simple-git 4.1.0 needs argv-parser 3.0.0) | dropped that override; simple-git 4.1.0 brings argv-parser 3.0.0 |
+| 3 | `npm install` + `npm ci` | 298 packages; simple-git 4.1.0, argv-parser 3.0.0, glob 14.0.7; 11 new lock URLs on the feed host | normalized to registry.npmjs.org (integrity unchanged) |
+| 4 | functional checks | `apiops` 1.0.5 starts; simple-git `checkIsRepo/revparse/diff/show` OK; `spectral lint` with a CJS custom function → no errors | — |
