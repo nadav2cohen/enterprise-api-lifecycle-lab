@@ -1,0 +1,17 @@
+# shared — initial apply of reviewed plan (14:49), West Europe B1 capacity error
+Acquiring state lock. This may take a few moments...
+
+Error: creating App Service Plan (Subscription: "<subscription-id>"
+Resource Group Name: "rg-api-lifecycle-shared"
+Server Farm Name: "asp-api-lifecycle-nc01"): performing CreateOrUpdate: unexpected status 409 (409 Conflict) with response: {"Code":"Conflict","Message":"No available instances to satisfy this request. App Service is attempting to increase capacity. Please retry your request later or consider enabling Async Scaling on your app service plan: aka.ms/async-scaling. If urgent, this can be mitigated by deploying this to a new resource group.","Target":null,"Details":[{"Message":"No available instances to satisfy this request. App Service is attempting to increase capacity. Please retry your request later or consider enabling Async Scaling on your app service plan: aka.ms/async-scaling. If urgent, this can be mitigated by deploying this to a new resource group."},{"Code":"Conflict"},{"ErrorEntity":{"ExtendedCode":"03029","MessageTemplate":"No available instances to satisfy this request. App Service is attempting to increase capacity. Please retry your request later or consider enabling Async Scaling on your app service plan: aka.ms/async-scaling. If urgent, this can be mitigated by deploying this to a new resource group.","Parameters":[],"Code":"Conflict","Message":"No available instances to satisfy this request. App Service is attempting to increase capacity. Please retry your request later or consider enabling Async Scaling on your app service plan: aka.ms/async-scaling. If urgent, this can be mitigated by deploying this to a new resource group."}}],"Innererror":null}
+
+  with azurerm_service_plan.this,
+  on main.tf line 44, in resource "azurerm_service_plan" "this":
+  44: resource "azurerm_service_plan" "this" {
+
+Resource Group Name: "rg-api-lifecycle-shared"
+Server Farm Name: "asp-api-lifecycle-nc01"): performing CreateOrUpdate:
+App Service is attempting to increase capacity. Please retry your request
+Scaling on your app service plan: aka.ms/async-scaling. If urgent, this can
+Please retry your request later or consider enabling Async Scaling on your
+Releasing state lock. This may take a few moments...

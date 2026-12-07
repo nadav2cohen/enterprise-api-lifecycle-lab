@@ -35,22 +35,22 @@ flowchart TB
     end
   end
   entra["Microsoft Entra ID<br/>OIDC federation · JWT issuer"]
-  subgraph az["Azure subscription — West Europe"]
+  subgraph az["Azure subscription — West Europe (App Service: Sweden Central, ADR-019)"]
     subgraph tfstate["rg-api-lifecycle-tfstate"]
       st["Storage: Terraform state<br/>CI identities (Terraform)"]
     end
     subgraph shared["rg-api-lifecycle-shared"]
       apic["API Center (Free)<br/>+ API Center portal"]
       law["Log Analytics + App Insights"]
-      asp["App Service plan B1 (Linux)"]
+      asp["App Service plan B1 (Linux, Sweden Central)"]
     end
     subgraph devrg["rg-api-lifecycle-dev"]
       apimd["APIM DEV (Developer)"]
-      appd["App Service: Orders API DEV"]
+      appd["App Service: Orders API DEV (Sweden Central)"]
     end
     subgraph prodrg["rg-api-lifecycle-prod"]
       apimp["APIM PROD (Developer, simulated)"]
-      appp["App Service: Orders API PROD"]
+      appp["App Service: Orders API PROD (Sweden Central)"]
     end
   end
   dev -->|push / PR| repo --> pr --> ci

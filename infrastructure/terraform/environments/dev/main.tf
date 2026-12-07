@@ -8,6 +8,7 @@ module "environment" {
   environment          = "dev"
   subscription_id      = data.azurerm_client_config.current.subscription_id
   location             = var.location
+  app_service_location = var.app_service_location
   prefix               = var.prefix
   suffix               = var.suffix
   github_repository    = var.github_repository

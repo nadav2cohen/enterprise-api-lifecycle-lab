@@ -32,8 +32,18 @@ Step template:
 Network exception (owner, temporary): state account `publicNetworkAccess=Enabled`, `defaultAction=Deny`, one workstation IP rule,
 tag `SecurityControl=Ignore` (doc 03 §3.2.3).
 
-## Planned by Terraform (not yet applied)
-`shared` 8 · `dev` 13 · `prod` 13 resources — see doc 03 §3.3 and `evidence/azure/terraform/`.
+## Created by Terraform (actual, 2026-12-07)
+| Resource | Type | Resource group | Region | Cost |
+|---|---|---|---|---|
+| `law-api-lifecycle-<suffix>` | Log Analytics (PerGB2018, 30 d, 1 GB/day cap) | shared | West Europe | usage-based |
+| `asp-api-lifecycle-<suffix>` | App Service plan B1 Linux | shared | **Sweden Central** (ADR-019) | ~$13/month |
+| `apic-api-lifecycle-<suffix>` + environments `dev`, `prod` + 3 metadata schemas | API Center (Free) | shared | West Europe | free |
+| `apim-api-lifecycle-{dev,prod}-<suffix>` + logger + diagnostic + diag setting | APIM Developer_1 | dev / prod | West Europe | ~$48/month each |
+| `appi-orders-api-{dev,prod}-<suffix>` | Application Insights (workspace-based) | dev / prod | West Europe | usage-based |
+| `app-orders-api-{dev,prod}-<suffix>` + diag setting | Linux web app (.NET 10, APIM-only inbound) | dev / prod | **Sweden Central** | on the plan |
+| `id-gh-app-{env}-<suffix>`, `id-gh-apiops-{env}-<suffix>` + federated credentials + role assignments | UAMIs (ADR-018) | dev / prod | West Europe | free |
+
+Totals: shared 8 · dev 13 · prod 13 resources. Drift check: `No changes` ×3. Evidence: `evidence/azure/terraform/`.
 
 ## GitHub resources (actual)
 Public repository `<owner>/enterprise-api-lifecycle-lab`; ruleset `protect-main`; environments `dev`, `prod` (required reviewer);

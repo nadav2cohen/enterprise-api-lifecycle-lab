@@ -347,3 +347,40 @@ Guide: `docs/04-Git-and-GitHub-Setup.md`.
 | dev | `Plan: 13 to add, 0 to change, 0 to destroy.` (APIM Developer_1 + logger + diagnostic + diag setting, App Insights, web app + diag setting, 2 UAMIs + 2 federated credentials + 2 role assignments) |
 | prod | `Plan: 13 to add, 0 to change, 0 to destroy.` (same as dev; Swagger UI disabled) |
 Evidence: `evidence/azure/terraform/plan-{shared,dev,prod}.txt` (sanitized). **Apply awaits owner review.**
+
+### J-4.6 Owner approval (2026-12-07 14:47)
+Owner approved in chat: **apply all three plans** (shared, then dev and prod in parallel). APIM billing starts.
+
+### J-4.7 Apply (2026-12-07)
+`terraform apply` of the reviewed `shared.tfplan` created 7 of 8 resources (Log Analytics, API Center, 2 environments,
+3 metadata schemas). The B1 App Service plan failed:
+
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `terraform apply shared.tfplan` (14:49) | `409 Conflict … No available instances to satisfy this request. App Service is attempting to increase capacity.` (ExtendedCode 03029, West Europe) | regional capacity, not a code issue; retried |
+| 2 | `terraform apply -target=azurerm_service_plan.this` ×4 (14:50–14:57) | same 409 | background retry every 5 min (max ~90 min), same approved SKU/region/RG |
+
+DEV and PROD applies started 14:49 in parallel. APIM, App Insights, identities and federated credentials are being created;
+the web apps depend on the shared plan and will fail if it does not exist when APIM finishes.
+
+Owner (15:01): "choose another Azure region, e.g. North Europe".
+
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 3 | `terraform apply` with `app_service_location = "northeurope"` | `401 Unauthorized … Current Limit (B1 App Service instances): 0` | quota check below |
+| 4 | `az rest … Microsoft.Quota/quotas` | `MissingRegistrationForResourceProvider` (also after `az provider register -n Microsoft.Quota`) | used `Microsoft.Web/locations/<region>/usages?api-version=2024-04-01` instead |
+| 5 | usages API, 10 European regions | Basic limit `-1` (unlimited) only in westeurope, swedencentral, francecentral; `0` elsewhere incl. northeurope | chose **swedencentral** (ADR-019) |
+| 6 | `terraform plan` / `apply` shared (`swedencentral`) | `Plan: 1 to add` → `Creation complete after 19s` | — |
+
+`Microsoft.Quota` resource provider is now registered on the subscription (side effect of step 4; harmless, free).
+
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 7 | dev/prod apply of reviewed plans (14:49–15:21) | 10/13 created per env (APIM Developer ~30 min); web app `404 … Cannot find serverFarm with name asp-api-lifecycle-nc01` (looked in West Europe) | re-plan with `app_service_location` |
+| 8 | `terraform plan` dev/prod | `Plan: 3 to add` (web app in `swedencentral`, diag setting, Website Contributor assignment) | applied → `Apply complete! Resources: 3 added` ×2 |
+| 9 | drift check `plan -detailed-exitcode` | shared `No changes`; dev/prod `1 to change`: web-app diag setting `+ log_analytics_destination_type = "Dedicated"` | App Service does not persist the property → removed from `modules/web-app` → `No changes` ×3 |
+| 10 | `curl` smoke | apps `/health` → `403` (inbound restricted to APIM IPs); APIM `/status-0123456789abcdef` → `200` ×2 | — |
+
+Evidence: `evidence/azure/terraform/apply-*.txt`, `post-apply-validation.txt` (sanitized). Infrastructure for Phase 4 is in place;
+the Orders API is not deployed yet (Phase 5).
+

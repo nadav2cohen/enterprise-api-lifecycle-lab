@@ -49,7 +49,7 @@ module "apim" {
 module "web_app" {
   source                         = "../web-app"
   name                           = local.n.web_app
-  location                       = var.location
+  location                       = coalesce(var.app_service_location, var.location)
   resource_group_name            = data.azurerm_resource_group.this.name
   service_plan_id                = local.shared.service_plan_id
   allowed_ip_addresses           = module.apim.public_ip_addresses

@@ -41,12 +41,13 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Bootstrap script applied (RGs, state storage, Terraform CI identities, RBAC) — tenant policy issue resolved by owner (J-4.2/4.3)
 - [x] Modules (naming, monitoring, web-app, apim, api-center, github-oidc-identity, environment); roots shared/dev/prod
 - [x] fmt/validate/plan (shared 8, dev 13, prod 13 to add)
-- [ ] (A) Owner review of plans → apply shared, dev, prod
+- [x] (A) Owner review of plans → apply shared, dev, prod (approved 14:47; App Service moved to Sweden Central, ADR-019)
 - [ ] (A) Decide state-backend network access for GitHub-hosted runners (before Phase 12)
 
 ## Phase 5 — Azure deployment (A)
 - [x] Register Microsoft.ApiCenter
-- [ ] Apply shared → dev → prod; validate; portal docs
+- [x] Apply shared → dev → prod; drift check `No changes` ×3; smoke 403/200 (J-4.7)
+- [ ] Portal navigation docs/screenshots for the deployed resources
 
 ## Phase 6 — App deployment
 ## Phase 7 — APIM bootstrap (Portal + CLI)
