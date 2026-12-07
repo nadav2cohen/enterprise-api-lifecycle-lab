@@ -414,3 +414,16 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 10 | VPN disconnected by owner ("you can continue"); route to blob endpoint → `en0` | `terraform plan` dev/prod → `Plan: 1 to add` each (`Monitoring Reader`) | — |
 | 11 | `terraform apply tfplan` dev, prod | `Apply complete! Resources: 1 added` ×2; dev drift `No changes`; prod `1 to change`: removes tag `hidden-link: /app-insights-resource-id` (added by Azure when App Insights is opened from the web app in the portal) | `lifecycle.ignore_changes` for that tag in `modules/web-app` → `No changes` ×3 |
 | 12 | `bootstrap-azure.sh --dry-run`, then `--yes` | `updated: Role Based Access Control Administrator @ rg-api-lifecycle-{shared,dev,prod} (condition)`; all other items `exists` | condition contains Monitoring Reader (`43d0d8ad…`) on all 3 scopes |
+
+### J-6.2 First `app-deploy` run (PR #11 merge, run `47907626305`)
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | PR #11 merged (squash) → `app-deploy` on `main` | `build` ✓; `deploy (dev)` ✗ at `Azure login (OIDC)`: `AADSTS700213 … subject 'repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:dev'` | see #2 |
+| 2 | `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` | `use_immutable_subject: true`, `sub_claim_prefix: repo:<owner>@<owner-id>/<repo>@<repo-id>`; all 6 credentials trusted `repo:<owner>/<repo>:…` | new input `GITHUB_OIDC_SUBJECT_PREFIX` → `TF_VAR_github_oidc_subject_prefix` + bootstrap `REPO_SUBJECT` (ADR-020) |
+| 3 | `terraform plan` dev, prod | `0 to add, 2 to change, 0 to destroy` each: only `subject` on the `id-gh-app-<env>` / `id-gh-apiops-<env>` credentials | — |
+| 4 | `terraform apply tfplan` dev, prod; `bootstrap-azure.sh --yes` | `2 changed` ×2; bootstrap `updated: id-gh-infra-<suffix>/…`, `id-gh-infra-plan-<suffix>/…` (bootstrap now updates a credential whose subject differs) | — |
+| 5 | `az identity federated-credential list` (6 identities) | all subjects `repo:<owner>@<owner-id>/<repo>@<repo-id>:{environment:infra,pull_request,environment:dev ×2,environment:prod ×2}` | — |
+| 6 | `gh run rerun --failed` | `deploy (dev)` ✓ 6m03s; `HealthCheckStatus = 100.0`; `/health` → 200 `Healthy`, version `1.0.0+7763070…` | — |
+| 7 | `prod` environment gate | owner approved ("Approve PROD now"); agent submitted approval via `pending_deployments` API with comment | — |
+| 8 | `deploy (prod)` | ✓ 6m12s; `HealthCheckStatus` `<no post-deploy bucket yet>` ×7 then `100.0` (~4 min); `/health` → 200 `Healthy`, same version | — |
+| 9 | `terraform plan -detailed-exitcode` shared, dev, prod | shared `No changes`; dev/prod `1 to change`: web app `ip_restriction` has an extra workstation `/32` (3 `Microsoft.Web/sites/write` from the Azure portal by the admin account, 20:09–20:31 UTC) | owner decision pending (PROJECT-STATUS) |

@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-07 22:10 · **Current phase:** 6 (App deployment) · **State:** ▶ Orders API running in DEV and PROD; CI deploy pending role apply
+**Last updated:** 2026-12-07 22:45 · **Current phase:** 6 (App deployment) · **State:** ▶ First CI deploy green (DEV → approved PROD); web app IP drift awaiting owner decision
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -20,7 +20,7 @@
 | 3 Sample application | ✅ 60/60 tests, 19/19 smoke checks; CI green |
 | 4 Terraform | ✅ Bootstrap + shared/dev/prod applied (8/13/13); drift `No changes` ×3 |
 | 5 Azure deployment | ✅ APIM ×2 (Developer), API Center, LAW, App Insights ×2, web apps ×2; smoke 403 direct / 200 APIM (portal docs pending) |
-| 6 App deployment | 🟡 DEV + PROD deployed, healthy; `app-deploy` workflow + Monitoring Reader applied; first CI run pending |
+| 6 App deployment | 🟡 `app-deploy` run `47907626305` green: DEV ✓, PROD ✓ after approval, `HealthCheckStatus` 100 both; OIDC immutable subjects (ADR-020). Open: web app IP drift |
 | 7–15 | ⏳ |
 
 ## Azure resources created
@@ -28,9 +28,12 @@ See `docs/Deployment-Inventory.md`: 4 RGs, state storage, 2 Terraform CI identit
 `Microsoft.Quota` resource provider registered (side effect of the quota check, J-4.7).
 
 ## GitHub resources created
-Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#10 (Dependabot #1–#3, #5, #6 open).
+Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#12 (Dependabot #1–#3, #5, #6 open).
 
 ## Pending decisions (owner)
+0. Both web apps have an extra workstation `/32` in their access restrictions, added in the Azure portal (J-6.2 #9). It lets
+   `/health` be called directly, bypassing APIM (ADR-006), and makes `terraform plan` show `1 to change` in dev and prod.
+   Options: remove it (re-apply Terraform), or make it an explicit, temporary Terraform input.
 1. State-backend network access for GitHub-hosted runners (currently workstation IP only) — needed before Phase 12.
 2. The temporary storage network exception will need to be re-opened in later sessions when the workstation IP changes.
    Disconnect the corporate VPN for Terraform runs (its egress IP is not allowed, doc 18 §18.1).

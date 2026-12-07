@@ -57,6 +57,6 @@ GitHub permissions per workflow: `contents: read`, `id-token: write` (only jobs 
 | Actions creating/approving PRs | Allowed only if the extractor workflow opens PRs | same page |
 | Secret scanning + push protection | Enabled | Settings → Advanced Security |
 | `pull_request_target` | Not used in any workflow | code review rule |
-| OIDC trust | Exact subjects only: `repo:<owner>/<repo>:environment:dev`, `…:environment:prod`, `…:ref:refs/heads/main`, `…:pull_request` (read-only plan/dry-run identity) | Federated credentials |
+| OIDC trust | Exact subjects only: `<prefix>:environment:dev`, `…:environment:prod`, `…:environment:infra`, `…:pull_request` (read-only plan/dry-run identity). `<prefix>` = `repo:<owner>@<owner-id>/<repo>@<repo-id>` with GitHub immutable subjects, else `repo:<owner>/<repo>` (ADR-020) | Federated credentials |
 | Azure IDs | GitHub **environment variables** (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) — identifiers, not secrets | Settings → Environments |
 | Evidence | Run `scripts/validation/sanitize.sh` before committing | — |

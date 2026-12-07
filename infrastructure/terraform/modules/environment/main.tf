@@ -16,7 +16,7 @@ locals {
     environment = var.environment
     managed-by  = "terraform"
   })
-  github_subject = "repo:${var.github_repository}:environment:${var.environment}"
+  github_subject = "${coalesce(var.github_oidc_subject_prefix, "repo:${var.github_repository}")}:environment:${var.environment}"
 }
 
 data "azurerm_resource_group" "this" {

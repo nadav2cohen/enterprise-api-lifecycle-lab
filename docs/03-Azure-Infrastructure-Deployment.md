@@ -77,8 +77,8 @@ PowerShell: run the script from Git Bash or WSL (it is a bash script); the indiv
 |---|---|---|
 | Resource groups | `rg-<prefix>-tfstate`, `-shared`, `-dev`, `-prod` | Tagged `managed-by=bootstrap-script` |
 | State storage + container | `stapilitfstate<suffix>` / `tfstate` | Standard LRS, **shared keys disabled**, TLS 1.2, no public blobs, versioning, 30-day soft delete |
-| Terraform apply identity | `id-gh-infra-<suffix>` | Federated subject `repo:<owner>/<repo>:environment:infra`; Contributor + ABAC-constrained RBAC Administrator on the 3 workload RGs; Storage Blob Data Contributor on the state account |
-| Terraform plan identity | `id-gh-infra-plan-<suffix>` | Subject `repo:<owner>/<repo>:pull_request`; Reader on the 3 RGs; Storage Blob Data Reader on the state account |
+| Terraform apply identity | `id-gh-infra-<suffix>` | Federated subject `<prefix>:environment:infra` (prefix: `GITHUB_OIDC_SUBJECT_PREFIX`, ADR-020); Contributor + ABAC-constrained RBAC Administrator on the 3 workload RGs; Storage Blob Data Contributor on the state account |
+| Terraform plan identity | `id-gh-infra-plan-<suffix>` | Subject `<prefix>:pull_request`; Reader on the 3 RGs; Storage Blob Data Reader on the state account |
 | Admin data access | signed-in user | Storage Blob Data Contributor on the state account |
 | `backend.hcl` (git-ignored) | `infrastructure/terraform/{shared,environments/dev,environments/prod}/` | Template: `backend.hcl.example` |
 
