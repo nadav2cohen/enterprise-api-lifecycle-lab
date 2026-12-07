@@ -69,6 +69,8 @@ module "id_app_deploy" {
   federated_subjects  = { "gh-environment-${var.environment}" = local.github_subject }
   role_assignments = {
     web-app = { role = "Website Contributor", scope = module.web_app.id }
+    # Read-only: deploy-app.sh verifies the rollout through the HealthCheckStatus metric (the app only accepts APIM traffic).
+    web-app-metrics = { role = "Monitoring Reader", scope = module.web_app.id }
   }
   tags = local.tags
 }

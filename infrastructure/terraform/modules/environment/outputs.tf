@@ -42,5 +42,6 @@ output "github_variables" {
     APIM_NAME                  = module.apim.name
     APIM_RESOURCE_GROUP        = data.azurerm_resource_group.this.name
     WEB_APP_NAME               = module.web_app.name
+    WEB_APP_RESOURCE_GROUP     = data.azurerm_resource_group.this.name
   }
 }

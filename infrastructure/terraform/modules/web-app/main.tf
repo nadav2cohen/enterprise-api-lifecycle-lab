@@ -53,6 +53,11 @@ resource "azurerm_linux_web_app" "this" {
     ASPNETCORE_ENVIRONMENT                = var.aspnetcore_environment
     Features__SwaggerUi                   = tostring(var.swagger_ui_enabled)
   }, var.extra_app_settings)
+
+  lifecycle {
+    # Added by Azure when Application Insights is opened from the web app in the portal; not managed by Terraform.
+    ignore_changes = [tags["hidden-link: /app-insights-resource-id"]]
+  }
 }
 
 resource "azurerm_monitor_diagnostic_setting" "this" {

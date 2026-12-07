@@ -30,8 +30,9 @@ REPO_SUBJECT="repo:${GITHUB_OWNER}/${GITHUB_REPO}"
 OWNER_TAG="${LAB_OWNER_TAG:-platform-team}"
 TAGS=(project=enterprise-api-lifecycle-lab purpose=api-lifecycle-demo cost-class=lab owner="$OWNER_TAG" managed-by=bootstrap-script)
 
-# Roles the constrained RBAC administrator (Terraform) may assign or delete.
-ALLOWED_ROLE_IDS="312a565d-c81f-4fd8-895a-4e21e48d571c, 71522526-b88f-4d52-b57f-d31fc3546d0d, de139f84-1756-47ae-9be6-808fbbe84772, dd24193f-ef65-44e5-8a7e-6fa6e03f7713, c7244dfb-f447-457d-b2ba-3999044d1706, 4633458b-17de-408a-b874-0445c86b69e6"
+# Roles the constrained RBAC administrator (Terraform) may assign or delete (ADR-016). Monitoring Reader (43d0d8ad…) added in
+# Phase 6: the app-deploy identity reads the web app's HealthCheckStatus metric.
+ALLOWED_ROLE_IDS="312a565d-c81f-4fd8-895a-4e21e48d571c, 71522526-b88f-4d52-b57f-d31fc3546d0d, de139f84-1756-47ae-9be6-808fbbe84772, dd24193f-ef65-44e5-8a7e-6fa6e03f7713, c7244dfb-f447-457d-b2ba-3999044d1706, 4633458b-17de-408a-b874-0445c86b69e6, 43d0d8ad-25c7-4714-9337-8ba259a9fe05"
 CONDITION="((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${ALLOWED_ROLE_IDS}})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${ALLOWED_ROLE_IDS}}))"
 
 cat <<EOF
@@ -71,10 +72,20 @@ az storage account blob-service-properties update -n "$SA" -g "$RG_STATE" \
 SA_ID="$(az storage account show -n "$SA" -g "$RG_STATE" --query id -o tsv)"
 az storage account show -n "$SA" -g "$RG_STATE" --query "{name:name,sku:sku.name,sharedKey:allowSharedKeyAccess,tls:minimumTlsVersion,publicBlob:allowBlobPublicAccess}" -o table
 
+TMPDIR_BOOT="$(mktemp -d)"; trap 'rm -rf "$TMPDIR_BOOT"' EXIT
 assign() { # principalId principalType role scope [condition]
   local pid="$1" ptype="$2" role="$3" scope="$4" cond="${5:-}"
-  local existing; existing="$(az role assignment list --assignee-object-id "$pid" --scope "$scope" --role "$role" --query "[?scope=='$scope'] | length(@)" -o tsv)"
-  if [[ "$existing" != "0" ]]; then echo "  exists : $role @ ${scope##*/}"; return; fi
+  local existing; existing="$(az role assignment list --assignee-object-id "$pid" --scope "$scope" --role "$role" --query "[?scope=='$scope'] | [0]" -o json)"
+  if [[ "$existing" != "null" && -n "$existing" ]]; then
+    if [[ -n "$cond" && "$(jq -r '.condition // ""' <<<"$existing")" != "$cond" ]]; then
+      jq --arg c "$cond" '.condition = $c | .conditionVersion = "2.0"' <<<"$existing" > "$TMPDIR_BOOT/ra.json"
+      az role assignment update --role-assignment "@$TMPDIR_BOOT/ra.json" -o none
+      echo "  updated: $role @ ${scope##*/} (condition)"
+    else
+      echo "  exists : $role @ ${scope##*/}"
+    fi
+    return
+  fi
   if [[ -n "$cond" ]]; then
     az role assignment create --assignee-object-id "$pid" --assignee-principal-type "$ptype" --role "$role" --scope "$scope" \
       --condition "$cond" --condition-version "2.0" -o none

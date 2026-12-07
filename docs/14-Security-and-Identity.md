@@ -27,7 +27,7 @@ Reference build (verified 2026-12-07): admin account holds Owner (subscription),
 | `id-gh-infra-<suffix>` | User-assigned MI | Terraform plan/apply | OIDC federated credential | Contributor + Role Based Access Control Administrator (condition: only assign roles listed below) ; Storage Blob Data Contributor | 3 lab RGs ; TF state container | `main` / `pull_request` (plan only) | shared |
 | `id-gh-apim-dev-<suffix>` | User-assigned MI | APIOps extract/publish DEV, drift detection | OIDC | API Management Service Contributor | APIM DEV | `main`, `pull_request`, dev environment | dev |
 | `id-gh-apim-prod-<suffix>` | User-assigned MI | APIOps publish PROD | OIDC | API Management Service Contributor | APIM PROD | `environment:prod` (or `main` if Environments unavailable) | prod |
-| `id-gh-app-<suffix>` | User-assigned MI | Zip-deploy Orders API | OIDC | Website Contributor | 2 web apps | `main` / environments | dev+prod |
+| `id-gh-app-<env>-<suffix>` | User-assigned MI (one per env) | Zip-deploy Orders API, read its health metric | OIDC | Website Contributor + Monitoring Reader | that env's web app | environment `dev` / `prod` | dev+prod |
 | `id-gh-apic-<suffix>` | User-assigned MI | Register design-stage APIs / metadata | OIDC | Azure API Center Service Contributor | API Center | `main` | shared |
 | API Center system identity | System-assigned MI | Sync APIs from APIM PROD | Managed identity | API Management Service Reader Role | APIM PROD | — | shared |
 | APIM system identities | System-assigned MI | Read Key Vault secrets (if used) | Managed identity | Key Vault Secrets User | Key Vault | — | dev/prod |
