@@ -1,0 +1,17 @@
+{
+  "name": "enterprise-api-lifecycle-lab-tools",
+  "private": true,
+  "description": "Pinned, project-local CLI tools for the lab (APIOps CLI, Spectral). Install with: npm ci",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "apiops": "apiops",
+    "lint:openapi": "spectral lint --ruleset governance/spectral/.spectral.yaml --fail-severity error openapi/*.yaml"
+  },
+  "devDependencies": {
+    "@azure-tools/apiops-cli": "1.0.5",
+    "@stoplight/spectral-cli": "6.17.1"
+  }
+}

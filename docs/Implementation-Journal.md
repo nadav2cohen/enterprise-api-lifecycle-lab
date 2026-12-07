@@ -384,3 +384,17 @@ Owner (15:01): "choose another Azure region, e.g. North Europe".
 Evidence: `evidence/azure/terraform/apply-*.txt`, `post-apply-validation.txt` (sanitized). Infrastructure for Phase 4 is in place;
 the Orders API is not deployed yet (Phase 5).
 
+## Session 2026-12-07 evening (owner: "continue all remaining tasks by yourself"; home network)
+Owner allowed the home IP on the state storage account. `verify-context.sh` → passed. PR #8 merged (squash) by the agent as
+listed in the owner's resume checklist. `terraform plan -detailed-exitcode` from home: `No changes.` ×3 (state reachable).
+
+### J-5.1 Phase 1 completion — project-local tools
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `npm view @stoplight/spectral-cli … --registry https://registry.npmjs.org` | `read ENOTCONN` (network blocks the public registry) | use the configured corporate feed; no project `.npmrc` |
+| 2 | `npm install` (package.json, exact pins) | 297 packages; lock `resolved` URLs point to the internal feed host | rewrote `resolved` to `https://registry.npmjs.org/…` (integrity unchanged); `npm ci` re-verified → OK |
+| 3 | `gh release view v7.0.4 -R Azure/apiops` | `HTTP 403: Resource protected by organization SAML enforcement` (gh token scoped by enterprise SSO) | unauthenticated `curl https://api.github.com/repos/Azure/apiops/releases/tags/v7.0.4` → asset digests |
+| 4 | `./scripts/prerequisites/install-tools.sh` | `sha256 OK` ×3; `oasdiff version 1.42.0`; Toolkit `Extractor version is 7.0.4.` | — |
+Versions: `apiops` 1.0.5, `spectral` 6.17.1. `scripts/setup/lab-shell.sh` now adds `tools/bin` + `node_modules/.bin` to PATH and
+exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config/secrets.local.env` (git-ignored).
+

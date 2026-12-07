@@ -19,11 +19,11 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 ## Phase 1 — Local tools
 - [x] (A) Install Terraform 1.17.3 (official signed binary in ~/.local/bin; brew blocked by CLT version — journal J-1.3)
 - [~] (A) Install Pandoc (DOCX) — done (3.14); PDF engine pending
-- [ ] Spectral CLI 6.17.1 + oasdiff 1.42.0 (project-local, pinned)
-- [ ] APIOps CLI 1.0.5 (project-local `package.json` + lock)
-- [ ] APIOps Toolkit v7.0.4 osx-arm64 binaries (downloaded to git-ignored folder, checksum recorded)
+- [x] Spectral CLI 6.17.1 + oasdiff 1.42.0 (project-local, pinned; J-5.1)
+- [x] APIOps CLI 1.0.5 (project-local `package.json` + lock)
+- [x] APIOps Toolkit v7.0.4 osx-arm64 binaries (downloaded to git-ignored folder, checksum recorded)
 - [x] `az extension add --name apic-extension` (stable 1.1.0)
-- [ ] Windows PowerShell alternatives in docs/02
+- [x] Windows PowerShell alternatives in docs/02 (not reproduced on Windows)
 
 ## Phase 2 — Git & GitHub
 - [x] `git init -b main`, repo-level identity

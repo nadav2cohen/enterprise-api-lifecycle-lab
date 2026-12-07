@@ -29,8 +29,8 @@
 | Visual Studio Code | Insiders build present | Recommended | — |
 | Docker | not installed | Not required | — |
 
-Project-local tools (installed later with pinned versions in `package.json` / lock file, no global install):
-`@azure-tools/apiops-cli` 1.0.5, `@stoplight/spectral-cli` 6.17.1; oasdiff 1.42.0 (release binary); APIOps Toolkit v7.0.4 (release binaries).
+Project-local tools (pinned, no global install) are installed in **2.4.5**: APIOps CLI 1.0.5, Spectral 6.17.1, oasdiff 1.42.0,
+APIOps Toolkit v7.0.4.
 
 ## 2.3 Step 1 — Inspect the workstation (read-only)
 
@@ -107,6 +107,48 @@ az extension list -o table
 require `--allow-preview true`). The stable **1.1.0** was installed (subgroups: `api`, `environment`, `metadata`).
 Note: `az apic integration create apim` (APIM → API Center link) exists only in the **1.2.0b3 preview**; doc 09 covers the options.
 
+### 2.4.5 Project-local tools (pinned, no global install)
+Directory: repository root.
+
+| Tool | Version | Source | Installed to | Verified by |
+|---|---|---|---|---|
+| APIOps CLI (`apiops`) | 1.0.5 | npm `@azure-tools/apiops-cli` | `node_modules/.bin` | `package-lock.json` integrity hashes |
+| Spectral CLI | 6.17.1 | npm `@stoplight/spectral-cli` | `node_modules/.bin` | `package-lock.json` integrity hashes |
+| oasdiff | 1.42.0 | GitHub release `oasdiff/oasdiff` | `tools/bin/oasdiff` | SHA-256 from the release `checksums.txt` |
+| APIOps Toolkit extractor + publisher | v7.0.4 (archived project, ADR-008) | GitHub release `Azure/apiops` | `tools/apiops-toolkit/{extractor,publisher}` | SHA-256 pinned in the script (GitHub release asset digests) |
+
+```bash
+npm ci                                       # APIOps CLI + Spectral from package-lock.json
+./scripts/prerequisites/install-tools.sh     # oasdiff + Toolkit binaries (macOS arm64/x64, Linux x64); --force to reinstall
+source scripts/setup/lab-shell.sh            # adds tools/bin and node_modules/.bin to PATH
+apiops --version; spectral --version; oasdiff --version
+```
+**Actual (2026-12-07):** `npm ci` → 297 packages; `apiops` → `1.0.5`; `spectral` → `6.17.1`; install script → `sha256 OK` ×3,
+`oasdiff version 1.42.0`; `extractor` starts and prints `Extractor version is 7.0.4.` (then stops: no `AZURE_SUBSCRIPTION_ID`, expected).
+Re-running the script is idempotent (`already installed`). `tools/` and `node_modules/` are git-ignored.
+
+**Package feed note.** `package-lock.json` records `https://registry.npmjs.org/` tarball URLs. On networks that block the public registry,
+point npm at your approved mirror (`npm config set registry <feed-url>`); npm's default `replace-registry-host=npmjs` rewrites the
+lock URLs to that registry and the integrity hashes still apply. (Reference build: corporate proxy feed; lock URLs normalized to
+registry.npmjs.org before commit.) npm 11 does not run the `@scarf/scarf` telemetry post-install script (`npm warn install-scripts`); that is expected.
+
+PowerShell equivalent (Windows x64):
+```powershell
+npm ci
+$tk = "v7.0.4"; New-Item -ItemType Directory -Force tools\bin, tools\apiops-toolkit | Out-Null
+foreach ($t in "extractor","publisher") {
+  $zip = "$env:TEMP\$t-win-x64.zip"
+  Invoke-WebRequest "https://github.com/Azure/apiops/releases/download/$tk/$t-win-x64.zip" -OutFile $zip
+  (Get-FileHash $zip -Algorithm SHA256).Hash   # compare with the "digest" of the asset on the release page
+  Expand-Archive $zip -DestinationPath "tools\apiops-toolkit\$t" -Force
+}
+Invoke-WebRequest "https://github.com/oasdiff/oasdiff/releases/download/v1.42.0/oasdiff_1.42.0_windows_amd64.tar.gz" -OutFile "$env:TEMP\oasdiff.tgz"
+tar -xzf "$env:TEMP\oasdiff.tgz" -C tools\bin oasdiff.exe      # verify against checksums.txt first
+$env:PATH = "$PWD\tools\bin;$PWD\node_modules\.bin;$env:PATH"
+```
+Windows SHA-256 values (release digests): extractor-win-x64 `3c30724880bef5e0a7951a20909d8c2bc3a76ab9e2202c08d166dae2f38f51fc`,
+publisher-win-x64 `7f5373dfde4a944f2347d1d6d990fb34a68d772c6d2336e5f313d8c8e1a43b16`.
+
 ## 2.5 Step 3 — Isolated CLI profiles and the lab shell
 
 If your workstation is also used for other tenants/GitHub accounts, give the lab its own CLI profiles so logins never collide:
@@ -159,10 +201,13 @@ The lab's Bash scripts run in **Git Bash** or **WSL**; PowerShell equivalents ar
 | `Your Command Line Tools are too outdated` | Old Xcode CLT | Update CLT via Software Update (needs admin), or use Option B |
 | `Version '…b3' not found for extension` | Preview extension versions hidden | add `--allow-preview true` (only if the preview feature is needed) |
 | `terraform: command not found` after Option B | `~/.local/bin` not on PATH | `source scripts/setup/lab-shell.sh` |
-| `Recv failure: Socket is not connected` for nuget.org / npmjs.org | Network policy/proxy | Use your organization's approved package feed |
+| `Recv failure: Socket is not connected` / `ENOTCONN` for nuget.org / npmjs.org | Network policy/proxy | Use your organization's approved package feed (2.4.5) |
+| `CHECKSUM MISMATCH` from `install-tools.sh` | Corrupted/intercepted download or changed release asset | Do not use the file; re-run; compare with the release page |
+| macOS: `"extractor" cannot be opened` | Gatekeeper quarantine (browser download) | Use the script (curl, no quarantine) or `xattr -dr com.apple.quarantine tools/apiops-toolkit` |
 
 ## 2.9 Rollback
 - Terraform (Option B): `rm ~/.local/bin/terraform`. (Option A): `brew uninstall terraform && brew untap hashicorp/tap`.
 - Pandoc: `brew uninstall pandoc gmp` (only if `gmp` is not used by anything else: `brew uses --installed gmp`).
 - Extension: `az extension remove --name apic-extension`.
+- Project-local tools: `rm -rf node_modules tools` (repository root).
 - Isolated profiles: `rm -rf ~/.azure-apilab ~/.config/gh-apilab` (signs the lab out).

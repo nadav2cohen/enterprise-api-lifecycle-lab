@@ -25,5 +25,19 @@ export LAB_ROOT="$_lab_root"
 [[ -n "${LAB_OWNER_TAG:-}" ]] && export TF_VAR_owner_tag="$LAB_OWNER_TAG"
 [[ -n "${LAB_APIM_PUBLISHER_EMAIL:-}" ]] && export TF_VAR_apim_publisher_email="$LAB_APIM_PUBLISHER_EMAIL"
 [[ -n "${GITHUB_OWNER:-}" && -n "${GITHUB_REPO:-}" ]] && export TF_VAR_github_repository="$GITHUB_OWNER/$GITHUB_REPO"
+
+# Project-local tools (scripts/prerequisites/install-tools.sh, npm ci).
+case ":$PATH:" in *":$_lab_root/tools/bin:"*) ;; *) export PATH="$_lab_root/tools/bin:$_lab_root/node_modules/.bin:$PATH" ;; esac
+export APIOPS_TOOLKIT_DIR="$_lab_root/tools/apiops-toolkit"
+
+# Derived resource names (same convention as infrastructure/terraform/modules/naming).
+if [[ -n "${LAB_PREFIX:-}" && -n "${LAB_SUFFIX:-}" ]]; then
+  export LAB_RG_SHARED="rg-$LAB_PREFIX-shared" LAB_RG_DEV="rg-$LAB_PREFIX-dev" LAB_RG_PROD="rg-$LAB_PREFIX-prod"
+  export LAB_APIM_DEV="apim-$LAB_PREFIX-dev-$LAB_SUFFIX" LAB_APIM_PROD="apim-$LAB_PREFIX-prod-$LAB_SUFFIX"
+  export LAB_APP_DEV="app-orders-api-dev-$LAB_SUFFIX" LAB_APP_PROD="app-orders-api-prod-$LAB_SUFFIX"
+  export LAB_APIC="apic-$LAB_PREFIX-$LAB_SUFFIX" LAB_LAW="law-$LAB_PREFIX-$LAB_SUFFIX"
+fi
+# Local-only secrets (git-ignored), e.g. the JWT test client secret created by bootstrap-entra.sh.
+[[ -f "$_lab_root/config/secrets.local.env" ]] && { set -a; source "$_lab_root/config/secrets.local.env"; set +a; }
 unset _lab_root
 echo "Lab shell ready: LAB_ROOT=$LAB_ROOT AZURE_CONFIG_DIR=${AZURE_CONFIG_DIR:-<default>} GH_CONFIG_DIR=${GH_CONFIG_DIR:-<default>}"
