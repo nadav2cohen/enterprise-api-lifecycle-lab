@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-07 22:45 · **Current phase:** 6 (App deployment) · **State:** ▶ First CI deploy green (DEV → approved PROD); web app IP drift awaiting owner decision
+**Last updated:** 2026-12-07 22:45 · **Current phase:** 6 (App deployment) · **State:** ▶ First CI deploy green (DEV → approved PROD); web app IP drift kept by owner (known)
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -20,7 +20,7 @@
 | 3 Sample application | ✅ 60/60 tests, 19/19 smoke checks; CI green |
 | 4 Terraform | ✅ Bootstrap + shared/dev/prod applied (8/13/13); drift `No changes` ×3 |
 | 5 Azure deployment | ✅ APIM ×2 (Developer), API Center, LAW, App Insights ×2, web apps ×2; smoke 403 direct / 200 APIM (portal docs pending) |
-| 6 App deployment | 🟡 `app-deploy` run `47907626305` green: DEV ✓, PROD ✓ after approval, `HealthCheckStatus` 100 both; OIDC immutable subjects (ADR-020). Open: web app IP drift |
+| 6 App deployment | 🟡 `app-deploy` run `47907626305` green: DEV ✓, PROD ✓ after approval, `HealthCheckStatus` 100 both; OIDC immutable subjects (ADR-020). Known drift: workstation IP on web apps |
 | 7–15 | ⏳ |
 
 ## Azure resources created
@@ -31,9 +31,10 @@ See `docs/Deployment-Inventory.md`: 4 RGs, state storage, 2 Terraform CI identit
 Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#12 (Dependabot #1–#3, #5, #6 open).
 
 ## Pending decisions (owner)
-0. Both web apps have an extra workstation `/32` in their access restrictions, added in the Azure portal (J-6.2 #9). It lets
-   `/health` be called directly, bypassing APIM (ADR-006), and makes `terraform plan` show `1 to change` in dev and prod.
-   Options: remove it (re-apply Terraform), or make it an explicit, temporary Terraform input.
+0. **Known drift (owner: keep for now, 2026-12-07 22:38):** both web apps have an extra workstation `/32` in their access
+   restrictions, added in the Azure portal (J-6.2 #9). `/health` is reachable directly (bypasses APIM, ADR-006) and `terraform plan`
+   shows `1 to change` (`ip_restriction`) in dev and prod. ⚠ Any dev/prod `terraform apply` removes it — confirm with the owner first.
+   Revisit: remove via Terraform, or make it an explicit temporary input.
 1. State-backend network access for GitHub-hosted runners (currently workstation IP only) — needed before Phase 12.
 2. The temporary storage network exception will need to be re-opened in later sessions when the workstation IP changes.
    Disconnect the corporate VPN for Terraform runs (its egress IP is not allowed, doc 18 §18.1).

@@ -56,7 +56,7 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Terraform: Monitoring Reader for `id-gh-app-<env>` — applied dev + prod; drift `No changes` ×3
 - [x] (A) Re-run bootstrap to add Monitoring Reader to the ABAC allow-list (ADR-016)
 - [x] First `app-deploy` run after merge (DEV automatic, PROD approval in GitHub) — run `47907626305`, OIDC immutable subject fix (ADR-020, J-6.2)
-- [ ] Resolve portal-added workstation IP on both web apps' access restrictions (drift, J-6.2 #9)
+- [ ] Resolve portal-added workstation IP on both web apps' access restrictions (drift, J-6.2 #9) — owner: keep for now (2026-12-07); revisit before Phase 7 APIM tests
 ## Phase 7 — APIM bootstrap (Portal + CLI)
 ## Phase 8 — APIOps Toolkit (extract DEV → PR → publish PROD)
 ## Phase 9 — APIOps CLI (init, extract, compare, dry-run, publish, promote)
