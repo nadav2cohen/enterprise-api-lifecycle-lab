@@ -39,6 +39,8 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Decision:** Free plan. Provision with `azapi` (`Microsoft.ApiCenter/services@2024-03-01`, the only stable api-version).
   Link **APIM PROD** as the single synchronized source (represents the runtime inventory); DEV inventory and design-stage APIs
   are registered from Git by CI. Register `Microsoft.ApiCenter` resource provider first.
+- **Note (2026-12-07, Phase 4):** the `2024-03-01` contract has **no `sku` property** (azapi schema validation rejects it); new services
+  are created on the Free plan. Upgrading to Standard is a Portal/billing action, not Terraform.
 
 ## ADR-005 — App Service: one Linux B1 plan, two web apps (DEV, PROD)
 - **Status:** Accepted (owner approval 2026-12-07 13:54)
@@ -126,3 +128,50 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Options:** (a) keep the personal address as originally specified; (b) use the account's verified GitHub no-reply address
   (`<id>+<login>@users.noreply.github.com`), which still attributes commits to the same account.
 - **Recommendation:** (b) for a public repository.
+
+## ADR-014 — Bootstrap layer (Azure CLI) vs workload layers (Terraform)
+- **Status:** Accepted (2026-12-07)
+- **Context:** Terraform needs a remote state backend and CI identities before it can run in GitHub Actions; the CI identity also cannot
+  safely manage its own role assignments. Resource groups must exist before identities can be scoped to them.
+- **Decision:** A one-time, idempotent **bootstrap script** (`scripts/setup/bootstrap-azure.sh`, run by an administrator) creates:
+  resource groups (`rg-<prefix>-tfstate`, `-shared`, `-dev`, `-prod`), the state storage account (Entra-ID auth only, shared keys disabled,
+  versioning + soft delete), CI identities for Terraform (`id-gh-infra-<suffix>` for apply, `id-gh-infra-plan-<suffix>` for PR plans),
+  their federated credentials and role assignments. **Terraform** (three roots: `shared`, `environments/dev`, `environments/prod`) then
+  manages every workload resource inside those groups. Separate state files isolate DEV from PROD.
+- **Consequences:** `terraform destroy` does not remove bootstrap resources; the cleanup script removes them (doc 20).
+
+## ADR-015 — Least-privilege Terraform identities
+- **Status:** Accepted (2026-12-07)
+- **Decision:**
+  - `id-gh-infra-<suffix>` (GitHub environment `infra`, required reviewer): Contributor on the 3 workload RGs; **Role Based Access Control
+    Administrator constrained by an ABAC condition** to assign/delete only: API Management Service Contributor, API Management Service
+    Reader Role, Website Contributor, Azure API Center Service Contributor, Azure API Center Data Reader, Key Vault Secrets User;
+    Storage Blob Data Contributor on the state account.
+  - `id-gh-infra-plan-<suffix>` (subject `pull_request`): Reader on the 3 RGs + Storage Blob Data Reader on the state account; PR plans
+    run with `-refresh=false -lock=false` (config-vs-state diff without reading secrets). Full refresh + apply only in the `infra` environment.
+- No subscription-scope role for CI.
+
+## ADR-016 — APIM loggers and service-level diagnostics are Terraform-owned
+- **Status:** Accepted (2026-12-07)
+- **Decision:** Terraform creates the APIM Application Insights logger (`appinsights`) and the service-level `applicationinsights`
+  diagnostic in each APIM, because they are environment-bound (different App Insights resource IDs, connection-string secrets).
+  APIOps filters exclude `loggers`, service-level `diagnostics` and the auto-generated `Logger-Credentials--*` named values.
+  API-level diagnostics (if used) reference the logger by its stable name.
+
+## ADR-017 — Cross-layer references by deterministic ID; inputs from environment variables
+- **Status:** Accepted (2026-12-07)
+- **Context:** DEV/PROD roots need the shared Log Analytics workspace and App Service plan IDs. Reading the shared state
+  (`terraform_remote_state`) couples layers and fails before `shared` is applied; data sources need read access to the shared RG.
+- **Decision:** A `naming` module is the single source of truth for names and builds deterministic resource IDs; every root uses it.
+  The `shared` root outputs `naming_check` (real ID == computed ID). All roots take their inputs from `TF_VAR_*`/`ARM_*` environment
+  variables (exported by `scripts/setup/lab-shell.sh` locally, GitHub Environment variables in CI) — no `*.tfvars` files.
+- **Consequences:** each layer can be planned independently; applying DEV/PROD before `shared` fails at apply time with a clear
+  "not found" error. Renaming a shared resource requires changing only `modules/naming`.
+
+## ADR-018 — Per-environment CI identities (app deploy, APIOps) owned by Terraform
+- **Status:** Accepted (2026-12-07)
+- **Decision:** Each environment root creates `id-gh-app-<env>-<suffix>` (Website Contributor on that environment's web app only) and
+  `id-gh-apiops-<env>-<suffix>` (API Management Service Contributor on that environment's APIM only), both trusting the exact subject
+  `repo:<owner>/<repo>:environment:<env>`. GitHub Environment protection rules (PROD required reviewer) therefore gate Azure access.
+- **Consequences:** a workflow job can obtain PROD credentials only inside the `prod` environment. PR-time read-only access (e.g. APIOps
+  extract/dry-run in PRs) will be added as a separate identity/subject when needed (Phase 9).

@@ -13,23 +13,23 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] CLAUDE.md, AGENTS.md, PROJECT-STATUS.md, TASKS.md, Implementation-Journal, ADRs, References
 - [x] Architecture (01), Security/permissions (14), Cost (19), doc skeletons
 - [x] Owner decision: public GitHub repository (ADR-010)
-- [ ] (A) Owner approval: region/SKUs/cost, repo creation, tool installs, ApiCenter provider registration
-- [ ] (A) Owner decision ADR-013 (commit e-mail)
+- [x] (A) Owner approval: region/SKUs/cost, repo creation, tool installs, ApiCenter provider registration (2026-12-07 13:54)
+- [x] (A) Owner decision ADR-013 (commit e-mail) → no-reply
 
 ## Phase 1 — Local tools
-- [ ] (A) Install Terraform 1.17.x via `hashicorp/tap` (new tool, no upgrade of existing)
-- [ ] (A) Install Pandoc (DOCX) + PDF engine
+- [x] (A) Install Terraform 1.17.3 (official signed binary in ~/.local/bin; brew blocked by CLT version — journal J-1.3)
+- [~] (A) Install Pandoc (DOCX) — done (3.14); PDF engine pending
 - [ ] Spectral CLI 6.17.1 + oasdiff 1.42.0 (project-local, pinned)
 - [ ] APIOps CLI 1.0.5 (project-local `package.json` + lock)
 - [ ] APIOps Toolkit v7.0.4 osx-arm64 binaries (downloaded to git-ignored folder, checksum recorded)
-- [ ] `az extension add --name apic-extension` (pinned version)
+- [x] `az extension add --name apic-extension` (stable 1.1.0)
 - [ ] Windows PowerShell alternatives in docs/02
 
 ## Phase 2 — Git & GitHub
 - [x] `git init -b main`, repo-level identity
-- [ ] First local commit
-- [ ] (A) Create private repo `enterprise-api-lifecycle-lab`, push
-- [ ] Repo settings: Actions read-only token, CODEOWNERS, PR template, protection per ADR-010 option
+- [x] First local commit
+- [x] (A) Create **public** repo `enterprise-api-lifecycle-lab`, push (ADR-010)
+- [x] Repo settings: Actions read-only token, ruleset `protect-main`, environments dev/prod, secret scanning
 
 ## Phase 3 — Orders API
 - [x] .NET 10 minimal API v1/v2, validation, ProblemDetails, correlation id, health, OpenAPI + Swagger UI, JSON logs, App Insights hook
@@ -38,11 +38,15 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [ ] Live tests for App Service/APIM in `tests/integration`, `tests/security` (Phases 6–11)
 
 ## Phase 4 — Terraform
-- [ ] Bootstrap state storage script; modules (monitoring, app-service, apim, api-center, identity); env roots
-- [ ] fmt/validate/plan
+- [x] Bootstrap script applied (RGs, state storage, Terraform CI identities, RBAC) — tenant policy issue resolved by owner (J-4.2/4.3)
+- [x] Modules (naming, monitoring, web-app, apim, api-center, github-oidc-identity, environment); roots shared/dev/prod
+- [x] fmt/validate/plan (shared 8, dev 13, prod 13 to add)
+- [ ] (A) Owner review of plans → apply shared, dev, prod
+- [ ] (A) Decide state-backend network access for GitHub-hosted runners (before Phase 12)
 
 ## Phase 5 — Azure deployment (A)
-- [ ] Register Microsoft.ApiCenter; apply shared → dev → prod; validate; portal docs
+- [x] Register Microsoft.ApiCenter
+- [ ] Apply shared → dev → prod; validate; portal docs
 
 ## Phase 6 — App deployment
 ## Phase 7 — APIM bootstrap (Portal + CLI)

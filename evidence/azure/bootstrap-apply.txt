@@ -1,0 +1,67 @@
+Azure context (AZURE_CONFIG_DIR=~/.azure-apilab)
+  [OK]   User: admin@<tenant>.onmicrosoft.com
+  [OK]   Tenant: <guid>
+  [OK]   Subscription: ME-<tenant>-nadavcohen-1 (<guid>)
+  [OK]   Tenant domain: <tenant>.onmicrosoft.com
+Context verification passed.
+
+Bootstrap plan (subscription <subscription-id>, region westeurope)
+  Resource groups : rg-api-lifecycle-tfstate (env=tfstate), rg-api-lifecycle-shared (env=shared), rg-api-lifecycle-dev (env=dev), rg-api-lifecycle-prod (env=prod)
+  State storage   : stapilitfstatenc01 / container 'tfstate' (Standard_LRS, shared key disabled, TLS1.2, versioning, soft delete 30d)
+  Identities      : id-gh-infra-nc01  -> federated subject repo:nadav2cohen/enterprise-api-lifecycle-lab:environment:infra
+                    id-gh-infra-plan-nc01   -> federated subject repo:nadav2cohen/enterprise-api-lifecycle-lab:pull_request
+  Role assignments:
+    signed-in admin : Storage Blob Data Contributor on stapilitfstatenc01
+    id-gh-infra-nc01 : Contributor + RBAC Administrator (ABAC-constrained) on rg-api-lifecycle-shared, rg-api-lifecycle-dev, rg-api-lifecycle-prod; Storage Blob Data Contributor on stapilitfstatenc01
+    id-gh-infra-plan-nc01  : Reader on rg-api-lifecycle-shared, rg-api-lifecycle-dev, rg-api-lifecycle-prod; Storage Blob Data Reader on stapilitfstatenc01
+  Files           : infrastructure/terraform/{shared,environments/dev,environments/prod}/backend.hcl (git-ignored)
+
+[14:29:53] Resource groups
+rg-api-lifecycle-tfstate	Succeeded
+rg-api-lifecycle-shared	Succeeded
+rg-api-lifecycle-dev	Succeeded
+rg-api-lifecycle-prod	Succeeded
+
+[14:30:04] State storage account stapilitfstatenc01
+Name                Sku           SharedKey    Tls     PublicBlob
+------------------  ------------  -----------  ------  ------------
+stapilitfstatenc01  Standard_LRS  False        TLS1_2  False
+
+[14:30:12] Admin data-plane access to state
+  exists : Storage Blob Data Contributor @ stapilitfstatenc01
+
+[14:30:17] Container tfstate (Entra ID auth; RBAC propagation can take a few minutes)
+  container ready
+
+[14:30:18] CI identities
+  created: id-gh-infra-nc01/gh-environment-infra -> repo:nadav2cohen/enterprise-api-lifecycle-lab:environment:infra
+  created: id-gh-infra-plan-nc01/gh-pull-request -> repo:nadav2cohen/enterprise-api-lifecycle-lab:pull_request
+
+[14:30:40] Waiting for identity service principals to replicate
+
+[14:30:43] Role assignments
+  created: Contributor @ rg-api-lifecycle-shared
+  created: Role Based Access Control Administrator @ rg-api-lifecycle-shared
+  created: Reader @ rg-api-lifecycle-shared
+  created: Contributor @ rg-api-lifecycle-dev
+  created: Role Based Access Control Administrator @ rg-api-lifecycle-dev
+  created: Reader @ rg-api-lifecycle-dev
+  created: Contributor @ rg-api-lifecycle-prod
+  created: Role Based Access Control Administrator @ rg-api-lifecycle-prod
+  created: Reader @ rg-api-lifecycle-prod
+  created: Storage Blob Data Contributor @ stapilitfstatenc01
+  created: Storage Blob Data Reader @ stapilitfstatenc01
+
+[14:32:13] Writing backend.hcl files
+  shared/backend.hcl
+  environments/dev/backend.hcl
+  environments/prod/backend.hcl
+
+[14:32:13] Outputs (values for GitHub environment variables — identifiers, not secrets)
+  AZURE_TENANT_ID           = <redacted>
+  AZURE_SUBSCRIPTION_ID     = <redacted>
+  infra client id           = <redacted>  (id-gh-infra-nc01)
+  infra-plan client id      = <redacted>  (id-gh-infra-plan-nc01)
+  TFSTATE_STORAGE_ACCOUNT   = stapilitfstatenc01
+
+Bootstrap complete.

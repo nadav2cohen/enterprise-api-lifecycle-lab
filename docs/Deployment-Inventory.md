@@ -1,6 +1,6 @@
 # Deployment Inventory
 
-> Status: **Skeleton** — content is written during Phase 5 onward as steps are implemented and validated.
+> Status: **In progress** — actual Azure/GitHub resources created so far (detailed steps: docs 03 and 04).
 > Every step follows the standard template below. *Expected* and *Actual* results are kept separate.
 
 <!--
@@ -20,3 +20,21 @@ Step template:
 - Rollback / cleanup
 - References
 -->
+
+## Azure resources (actual, 2026-12-07)
+| Resource | Type | Resource group | Created by | Cost |
+|---|---|---|---|---|
+| `rg-api-lifecycle-tfstate`, `-shared`, `-dev`, `-prod` | Resource groups | — | bootstrap script | free |
+| `stapilitfstate<suffix>` + container `tfstate` | Storage account (StorageV2, LRS) | tfstate | bootstrap script | < $1/month |
+| `id-gh-infra-<suffix>`, `id-gh-infra-plan-<suffix>` | User-assigned identities + federated credentials | tfstate | bootstrap script | free |
+| 11 role assignments | RBAC (RG / storage scope) | — | bootstrap script | free |
+
+Network exception (owner, temporary): state account `publicNetworkAccess=Enabled`, `defaultAction=Deny`, one workstation IP rule,
+tag `SecurityControl=Ignore` (doc 03 §3.2.3).
+
+## Planned by Terraform (not yet applied)
+`shared` 8 · `dev` 13 · `prod` 13 resources — see doc 03 §3.3 and `evidence/azure/terraform/`.
+
+## GitHub resources (actual)
+Public repository `<owner>/enterprise-api-lifecycle-lab`; ruleset `protect-main`; environments `dev`, `prod` (required reviewer);
+secret scanning + push protection; Dependabot (doc 04).

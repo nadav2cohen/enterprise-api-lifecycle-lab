@@ -1,0 +1,19 @@
+Azure context (AZURE_CONFIG_DIR=~/.azure-apilab)
+  [OK]   User: admin@<tenant>.onmicrosoft.com
+  [OK]   Tenant: <guid>
+  [OK]   Subscription: ME-<tenant>-nadavcohen-1 (<guid>)
+  [OK]   Tenant domain: <tenant>.onmicrosoft.com
+Context verification passed.
+
+Bootstrap plan (subscription <subscription-id>, region westeurope)
+  Resource groups : rg-api-lifecycle-tfstate (env=tfstate), rg-api-lifecycle-shared (env=shared), rg-api-lifecycle-dev (env=dev), rg-api-lifecycle-prod (env=prod)
+  State storage   : stapilitfstatenc01 / container 'tfstate' (Standard_LRS, shared key disabled, TLS1.2, versioning, soft delete 30d)
+  Identities      : id-gh-infra-nc01  -> federated subject repo:nadav2cohen/enterprise-api-lifecycle-lab:environment:infra
+                    id-gh-infra-plan-nc01   -> federated subject repo:nadav2cohen/enterprise-api-lifecycle-lab:pull_request
+  Role assignments:
+    signed-in admin : Storage Blob Data Contributor on stapilitfstatenc01
+    id-gh-infra-nc01 : Contributor + RBAC Administrator (ABAC-constrained) on rg-api-lifecycle-shared, rg-api-lifecycle-dev, rg-api-lifecycle-prod; Storage Blob Data Contributor on stapilitfstatenc01
+    id-gh-infra-plan-nc01  : Reader on rg-api-lifecycle-shared, rg-api-lifecycle-dev, rg-api-lifecycle-prod; Storage Blob Data Reader on stapilitfstatenc01
+  Files           : infrastructure/terraform/{shared,environments/dev,environments/prod}/backend.hcl (git-ignored)
+
+Dry run — no changes made.
