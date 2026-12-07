@@ -132,6 +132,18 @@ point npm at your approved mirror (`npm config set registry <feed-url>`); npm's 
 lock URLs to that registry and the integrity hashes still apply. (Reference build: corporate proxy feed; lock URLs normalized to
 registry.npmjs.org before commit.) npm 11 does not run the `@scarf/scarf` telemetry post-install script (`npm warn install-scripts`); that is expected.
 
+**Security overrides.** The latest releases of both tools still pull vulnerable transitive packages, so Dependabot security updates
+cannot fix them (`security_update_not_possible`). `package.json` `overrides` force the patched majors:
+
+| Transitive package | Pulled in by | Locked before → now | Advisories closed |
+|---|---|---|---|
+| `simple-git` (+ `@simple-git/argv-parser`) | `@azure-tools/apiops-cli@1.0.5` (`^3.35.2`) | 3.36.0 (+1.1.1) → 4.1.0 (+3.0.0) | GHSA-x6jw-m9v5-85vh, GHSA-g4wm-2vf7-vfgr, GHSA-858h-whjf-mvg5, GHSA-v5rq-49vh-5v5c |
+| `glob` | `@stoplight/spectral-cli@6.17.1` → `@rollup/plugin-commonjs@22.0.2` (`^7.1.6`) | 7.2.3 → 14.0.7 | GHSA-c6wh-w8c3-cv3g |
+
+Verified after the override: `apiops --version` → `1.0.5`; the CLI's git-diff calls (`checkIsRepo`, `revparse`, `diff`, `show`) succeed
+against this repo; `spectral lint` with `spectral:oas` and a CommonJS custom function (rollup bundling path) → passes. Remove an override
+once the upstream tool ships a patched range (`npm ls simple-git glob` shows what is resolved).
+
 PowerShell equivalent (Windows x64):
 ```powershell
 npm ci
