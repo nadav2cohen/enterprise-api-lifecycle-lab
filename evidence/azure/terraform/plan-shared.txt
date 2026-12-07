@@ -1,0 +1,301 @@
+Acquiring state lock. This may take a few moments...
+data.azurerm_client_config.current: Reading...
+data.azurerm_client_config.current: Read complete after 0s [id=Y2xpZW50Q29uZmlncy9jbGllbnRJZD0wNGIwNzc5NS04ZGRiLTQ2MWEtYmJlZS0wMmY5ZTFiZjdiNDY7b2JqZWN0SWQ9NTJmOGZiNjUtY2NhMy00NzQyLThiYzQtOGJhZTVkZmVmZGI3O3N1YnNjcmlwdGlvbklkPWIwNDQ5ZDVmLTFhNmYtNDA0ZC04ZjVjLWRjMmIwODM4YzFlZDt0ZW5hbnRJZD1hOGUyNmJmYi1mOTllLTQ0ZmUtOGMyYi0yNTcxZGJlMTU2NWU=]
+data.azurerm_resource_group.shared: Reading...
+data.azurerm_resource_group.shared: Read complete after 1s [id=/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # azurerm_log_analytics_workspace.this will be created
+  + resource "azurerm_log_analytics_workspace" "this" {
+      + allow_resource_only_permissions = true
+      + daily_quota_gb                  = 1
+      + id                              = (known after apply)
+      + internet_ingestion_access_type  = "Enabled"
+      + internet_query_access_type      = "Enabled"
+      + local_authentication_enabled    = true
+      + location                        = "westeurope"
+      + name                            = "law-api-lifecycle-nc01"
+      + primary_shared_key              = (sensitive value)
+      + resource_group_name             = "rg-api-lifecycle-shared"
+      + retention_in_days               = 30
+      + secondary_shared_key            = (sensitive value)
+      + sku                             = "PerGB2018"
+      + tags                            = {
+          + "cost-class"  = "lab"
+          + "environment" = "shared"
+          + "managed-by"  = "terraform"
+          + "owner"       = "nadav2cohen"
+          + "project"     = "enterprise-api-lifecycle-lab"
+          + "purpose"     = "api-lifecycle-demo"
+        }
+      + workspace_id                    = (known after apply)
+    }
+
+  # azurerm_service_plan.this will be created
+  + resource "azurerm_service_plan" "this" {
+      + id                              = (known after apply)
+      + kind                            = (known after apply)
+      + location                        = "westeurope"
+      + maximum_elastic_worker_count    = (known after apply)
+      + name                            = "asp-api-lifecycle-nc01"
+      + os_type                         = "Linux"
+      + per_site_scaling_enabled        = false
+      + premium_plan_auto_scale_enabled = false
+      + reserved                        = (known after apply)
+      + resource_group_name             = "rg-api-lifecycle-shared"
+      + sku_name                        = "B1"
+      + tags                            = {
+          + "cost-class"  = "lab"
+          + "environment" = "shared"
+          + "managed-by"  = "terraform"
+          + "owner"       = "nadav2cohen"
+          + "project"     = "enterprise-api-lifecycle-lab"
+          + "purpose"     = "api-lifecycle-demo"
+        }
+      + worker_count                    = (known after apply)
+    }
+
+  # module.api_center.azapi_resource.environment["dev"] will be created
+  + resource "azapi_resource" "environment" {
+      + body                      = {
+          + properties = {
+              + description = "DEV API Management instance (APIOps target before promotion)."
+              + kind        = "development"
+              + onboarding  = {
+                  + developerPortalUri = [
+                      + "https://apim-api-lifecycle-dev-nc01.developer.azure-api.net",
+                    ]
+                  + instructions       = "Sign in to the DEV developer portal, subscribe to the Orders product and request a JWT for the Orders API audience."
+                }
+              + server      = {
+                  + managementPortalUri = [
+                      + "https://portal.azure.com/#resource/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-dev/providers/Microsoft.ApiManagement/service/apim-api-lifecycle-dev-nc01/overview",
+                    ]
+                  + type                = "Azure API Management"
+                }
+              + title       = "Development"
+            }
+        }
+      + id                        = (known after apply)
+      + ignore_body_changes       = (write-only attribute)
+      + ignore_casing             = false
+      + ignore_missing_property   = true
+      + ignore_null_property      = false
+      + name                      = "dev"
+      + output                    = (known after apply)
+      + parent_id                 = (known after apply)
+      + schema_validation_enabled = true
+      + sensitive_body            = (write-only attribute)
+      + type                      = "Microsoft.ApiCenter/services/workspaces/environments@2024-03-01"
+    }
+
+  # module.api_center.azapi_resource.environment["prod"] will be created
+  + resource "azapi_resource" "environment" {
+      + body                      = {
+          + properties = {
+              + description = "Simulated PROD API Management instance; changes arrive only through approved promotion."
+              + kind        = "production"
+              + onboarding  = {
+                  + developerPortalUri = [
+                      + "https://apim-api-lifecycle-prod-nc01.developer.azure-api.net",
+                    ]
+                  + instructions       = "Request access through the PROD developer portal; subscriptions require approval."
+                }
+              + server      = {
+                  + managementPortalUri = [
+                      + "https://portal.azure.com/#resource/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-prod/providers/Microsoft.ApiManagement/service/apim-api-lifecycle-prod-nc01/overview",
+                    ]
+                  + type                = "Azure API Management"
+                }
+              + title       = "Production (simulated)"
+            }
+        }
+      + id                        = (known after apply)
+      + ignore_body_changes       = (write-only attribute)
+      + ignore_casing             = false
+      + ignore_missing_property   = true
+      + ignore_null_property      = false
+      + name                      = "prod"
+      + output                    = (known after apply)
+      + parent_id                 = (known after apply)
+      + schema_validation_enabled = true
+      + sensitive_body            = (write-only attribute)
+      + type                      = "Microsoft.ApiCenter/services/workspaces/environments@2024-03-01"
+    }
+
+  # module.api_center.azapi_resource.metadata_schema["api-audience"] will be created
+  + resource "azapi_resource" "metadata_schema" {
+      + body                      = {
+          + properties = {
+              + assignedTo = [
+                  + {
+                      + deprecated = false
+                      + entity     = "api"
+                      + required   = false
+                    },
+                ]
+              + schema     = jsonencode(
+                    {
+                      + oneOf = [
+                          + {
+                              + const       = "internal"
+                              + description = ""
+                            },
+                          + {
+                              + const       = "partner"
+                              + description = ""
+                            },
+                          + {
+                              + const       = "public"
+                              + description = ""
+                            },
+                        ]
+                      + title = "API audience"
+                      + type  = "string"
+                    }
+                )
+            }
+        }
+      + id                        = (known after apply)
+      + ignore_body_changes       = (write-only attribute)
+      + ignore_casing             = false
+      + ignore_missing_property   = true
+      + ignore_null_property      = false
+      + name                      = "api-audience"
+      + output                    = (known after apply)
+      + parent_id                 = (known after apply)
+      + schema_validation_enabled = true
+      + sensitive_body            = (write-only attribute)
+      + type                      = "Microsoft.ApiCenter/services/metadataSchemas@2024-03-01"
+    }
+
+  # module.api_center.azapi_resource.metadata_schema["business-owner"] will be created
+  + resource "azapi_resource" "metadata_schema" {
+      + body                      = {
+          + properties = {
+              + assignedTo = [
+                  + {
+                      + deprecated = false
+                      + entity     = "api"
+                      + required   = false
+                    },
+                ]
+              + schema     = jsonencode(
+                    {
+                      + description = "Accountable business owner (team or person)."
+                      + title       = "Business owner"
+                      + type        = "string"
+                    }
+                )
+            }
+        }
+      + id                        = (known after apply)
+      + ignore_body_changes       = (write-only attribute)
+      + ignore_casing             = false
+      + ignore_missing_property   = true
+      + ignore_null_property      = false
+      + name                      = "business-owner"
+      + output                    = (known after apply)
+      + parent_id                 = (known after apply)
+      + schema_validation_enabled = true
+      + sensitive_body            = (write-only attribute)
+      + type                      = "Microsoft.ApiCenter/services/metadataSchemas@2024-03-01"
+    }
+
+  # module.api_center.azapi_resource.metadata_schema["data-classification"] will be created
+  + resource "azapi_resource" "metadata_schema" {
+      + body                      = {
+          + properties = {
+              + assignedTo = [
+                  + {
+                      + deprecated = false
+                      + entity     = "api"
+                      + required   = false
+                    },
+                ]
+              + schema     = jsonencode(
+                    {
+                      + oneOf = [
+                          + {
+                              + const       = "public"
+                              + description = ""
+                            },
+                          + {
+                              + const       = "internal"
+                              + description = ""
+                            },
+                          + {
+                              + const       = "confidential"
+                              + description = ""
+                            },
+                        ]
+                      + title = "Data classification"
+                      + type  = "string"
+                    }
+                )
+            }
+        }
+      + id                        = (known after apply)
+      + ignore_body_changes       = (write-only attribute)
+      + ignore_casing             = false
+      + ignore_missing_property   = true
+      + ignore_null_property      = false
+      + name                      = "data-classification"
+      + output                    = (known after apply)
+      + parent_id                 = (known after apply)
+      + schema_validation_enabled = true
+      + sensitive_body            = (write-only attribute)
+      + type                      = "Microsoft.ApiCenter/services/metadataSchemas@2024-03-01"
+    }
+
+  # module.api_center.azapi_resource.service will be created
+  + resource "azapi_resource" "service" {
+      + body                      = {
+          + properties = {}
+        }
+      + id                        = (known after apply)
+      + ignore_body_changes       = (write-only attribute)
+      + ignore_casing             = false
+      + ignore_missing_property   = true
+      + ignore_null_property      = false
+      + location                  = "westeurope"
+      + name                      = "apic-api-lifecycle-nc01"
+      + output                    = (known after apply)
+      + parent_id                 = "/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared"
+      + schema_validation_enabled = true
+      + sensitive_body            = (write-only attribute)
+      + tags                      = {
+          + "cost-class"  = "lab"
+          + "environment" = "shared"
+          + "managed-by"  = "terraform"
+          + "owner"       = "nadav2cohen"
+          + "project"     = "enterprise-api-lifecycle-lab"
+          + "purpose"     = "api-lifecycle-demo"
+        }
+      + type                      = "Microsoft.ApiCenter/services@2024-03-01"
+
+      + identity {
+          + principal_id = (known after apply)
+          + tenant_id    = (known after apply)
+          + type         = "SystemAssigned"
+        }
+    }
+
+Plan: 8 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + api_center_name              = "apic-api-lifecycle-nc01"
+  + api_center_principal_id      = (known after apply)
+  + log_analytics_workspace_id   = (known after apply)
+  + log_analytics_workspace_name = "law-api-lifecycle-nc01"
+  + naming_check                 = {
+      + log_analytics_id_matches = (known after apply)
+      + service_plan_id_matches  = (known after apply)
+    }
+  + service_plan_id              = (known after apply)
+Releasing state lock. This may take a few moments...

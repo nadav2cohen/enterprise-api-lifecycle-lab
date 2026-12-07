@@ -1,0 +1,361 @@
+Acquiring state lock. This may take a few moments...
+data.azurerm_client_config.current: Reading...
+module.environment.data.azurerm_resource_group.this: Reading...
+data.azurerm_client_config.current: Read complete after 0s [id=Y2xpZW50Q29uZmlncy9jbGllbnRJZD0wNGIwNzc5NS04ZGRiLTQ2MWEtYmJlZS0wMmY5ZTFiZjdiNDY7b2JqZWN0SWQ9NTJmOGZiNjUtY2NhMy00NzQyLThiYzQtOGJhZTVkZmVmZGI3O3N1YnNjcmlwdGlvbklkPWIwNDQ5ZDVmLTFhNmYtNDA0ZC04ZjVjLWRjMmIwODM4YzFlZDt0ZW5hbnRJZD1hOGUyNmJmYi1mOTllLTQ0ZmUtOGMyYi0yNTcxZGJlMTU2NWU=]
+module.environment.data.azurerm_resource_group.this: Read complete after 0s [id=/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-dev]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.environment.module.apim.azurerm_api_management.this will be created
+  + resource "azurerm_api_management" "this" {
+      + client_certificate_enabled    = false
+      + developer_portal_url          = (known after apply)
+      + gateway_disabled              = false
+      + gateway_regional_url          = (known after apply)
+      + gateway_url                   = (known after apply)
+      + id                            = (known after apply)
+      + location                      = "westeurope"
+      + management_api_url            = (known after apply)
+      + min_api_version               = "2021-08-01"
+      + name                          = "apim-api-lifecycle-dev-nc01"
+      + notification_sender_email     = (known after apply)
+      + portal_url                    = (known after apply)
+      + private_ip_addresses          = (known after apply)
+      + public_ip_addresses           = (known after apply)
+      + public_network_access_enabled = true
+      + publisher_email               = "admin@<tenant-domain>"
+      + publisher_name                = "API Lifecycle Lab"
+      + resource_group_name           = "rg-api-lifecycle-dev"
+      + scm_url                       = (known after apply)
+      + sku_name                      = "Developer_1"
+      + tags                          = {
+          + "cost-class"  = "lab"
+          + "environment" = "dev"
+          + "managed-by"  = "terraform"
+          + "owner"       = "nadav2cohen"
+          + "project"     = "enterprise-api-lifecycle-lab"
+          + "purpose"     = "api-lifecycle-demo"
+        }
+      + virtual_network_type          = "None"
+
+      + delegation (known after apply)
+
+      + hostname_configuration (known after apply)
+
+      + identity {
+          + principal_id = (known after apply)
+          + tenant_id    = (known after apply)
+          + type         = "SystemAssigned"
+        }
+
+      + protocols (known after apply)
+
+      + security (known after apply)
+
+      + sign_in (known after apply)
+
+      + sign_up (known after apply)
+
+      + tenant_access (known after apply)
+
+      + timeouts {
+          + create = "3h"
+          + delete = "3h"
+          + update = "3h"
+        }
+    }
+
+  # module.environment.module.apim.azurerm_api_management_diagnostic.app_insights will be created
+  + resource "azurerm_api_management_diagnostic" "app_insights" {
+      + always_log_errors         = true
+      + api_management_logger_id  = (known after apply)
+      + api_management_name       = "apim-api-lifecycle-dev-nc01"
+      + http_correlation_protocol = "W3C"
+      + id                        = (known after apply)
+      + identifier                = "applicationinsights"
+      + log_client_ip             = false
+      + metrics_enabled           = true
+      + resource_group_name       = "rg-api-lifecycle-dev"
+      + sampling_percentage       = 100
+      + verbosity                 = "information"
+
+      + backend_request (known after apply)
+
+      + backend_response (known after apply)
+
+      + frontend_request (known after apply)
+
+      + frontend_response (known after apply)
+    }
+
+  # module.environment.module.apim.azurerm_api_management_logger.app_insights will be created
+  + resource "azurerm_api_management_logger" "app_insights" {
+      + api_management_name = "apim-api-lifecycle-dev-nc01"
+      + buffered            = true
+      + description         = "Application Insights logger (Terraform-owned, ADR-016)"
+      + id                  = (known after apply)
+      + name                = "appinsights"
+      + resource_group_name = "rg-api-lifecycle-dev"
+      + resource_id         = (known after apply)
+
+      + application_insights {
+          + connection_string = (sensitive value)
+        }
+    }
+
+  # module.environment.module.apim.azurerm_monitor_diagnostic_setting.this will be created
+  + resource "azurerm_monitor_diagnostic_setting" "this" {
+      + id                             = (known after apply)
+      + log_analytics_destination_type = "Dedicated"
+      + log_analytics_workspace_id     = "/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared/providers/Microsoft.OperationalInsights/workspaces/law-api-lifecycle-nc01"
+      + name                           = "to-log-analytics"
+      + target_resource_id             = (known after apply)
+
+      + enabled_log {
+          + category_group = "allLogs"
+            # (1 unchanged attribute hidden)
+        }
+
+      + enabled_metric {
+          + category = "AllMetrics"
+        }
+    }
+
+  # module.environment.module.id_apiops.azurerm_federated_identity_credential.this["gh-environment-dev"] will be created
+  + resource "azurerm_federated_identity_credential" "this" {
+      + audience                  = [
+          + "api://AzureADTokenExchange",
+        ]
+      + id                        = (known after apply)
+      + issuer                    = "https://token.actions.githubusercontent.com"
+      + name                      = "gh-environment-dev"
+      + subject                   = "repo:nadav2cohen/enterprise-api-lifecycle-lab:environment:dev"
+      + user_assigned_identity_id = (known after apply)
+    }
+
+  # module.environment.module.id_apiops.azurerm_role_assignment.this["apim"] will be created
+  + resource "azurerm_role_assignment" "this" {
+      + condition_version                = (known after apply)
+      + description                      = "GitHub OIDC identity id-gh-apiops-dev-nc01: apim"
+      + id                               = (known after apply)
+      + name                             = (known after apply)
+      + principal_id                     = (known after apply)
+      + principal_type                   = "ServicePrincipal"
+      + role_definition_id               = (known after apply)
+      + role_definition_name             = "API Management Service Contributor"
+      + scope                            = (known after apply)
+      + skip_service_principal_aad_check = (known after apply)
+    }
+
+  # module.environment.module.id_apiops.azurerm_user_assigned_identity.this will be created
+  + resource "azurerm_user_assigned_identity" "this" {
+      + client_id           = (known after apply)
+      + id                  = (known after apply)
+      + location            = "westeurope"
+      + name                = "id-gh-apiops-dev-nc01"
+      + principal_id        = (known after apply)
+      + resource_group_name = "rg-api-lifecycle-dev"
+      + tags                = {
+          + "cost-class"  = "lab"
+          + "environment" = "dev"
+          + "managed-by"  = "terraform"
+          + "owner"       = "nadav2cohen"
+          + "project"     = "enterprise-api-lifecycle-lab"
+          + "purpose"     = "api-lifecycle-demo"
+        }
+      + tenant_id           = (known after apply)
+    }
+
+  # module.environment.module.id_app_deploy.azurerm_federated_identity_credential.this["gh-environment-dev"] will be created
+  + resource "azurerm_federated_identity_credential" "this" {
+      + audience                  = [
+          + "api://AzureADTokenExchange",
+        ]
+      + id                        = (known after apply)
+      + issuer                    = "https://token.actions.githubusercontent.com"
+      + name                      = "gh-environment-dev"
+      + subject                   = "repo:nadav2cohen/enterprise-api-lifecycle-lab:environment:dev"
+      + user_assigned_identity_id = (known after apply)
+    }
+
+  # module.environment.module.id_app_deploy.azurerm_role_assignment.this["web-app"] will be created
+  + resource "azurerm_role_assignment" "this" {
+      + condition_version                = (known after apply)
+      + description                      = "GitHub OIDC identity id-gh-app-dev-nc01: web-app"
+      + id                               = (known after apply)
+      + name                             = (known after apply)
+      + principal_id                     = (known after apply)
+      + principal_type                   = "ServicePrincipal"
+      + role_definition_id               = (known after apply)
+      + role_definition_name             = "Website Contributor"
+      + scope                            = (known after apply)
+      + skip_service_principal_aad_check = (known after apply)
+    }
+
+  # module.environment.module.id_app_deploy.azurerm_user_assigned_identity.this will be created
+  + resource "azurerm_user_assigned_identity" "this" {
+      + client_id           = (known after apply)
+      + id                  = (known after apply)
+      + location            = "westeurope"
+      + name                = "id-gh-app-dev-nc01"
+      + principal_id        = (known after apply)
+      + resource_group_name = "rg-api-lifecycle-dev"
+      + tags                = {
+          + "cost-class"  = "lab"
+          + "environment" = "dev"
+          + "managed-by"  = "terraform"
+          + "owner"       = "nadav2cohen"
+          + "project"     = "enterprise-api-lifecycle-lab"
+          + "purpose"     = "api-lifecycle-demo"
+        }
+      + tenant_id           = (known after apply)
+    }
+
+  # module.environment.module.monitoring.azurerm_application_insights.this will be created
+  + resource "azurerm_application_insights" "this" {
+      + app_id                               = (known after apply)
+      + application_type                     = "web"
+      + connection_string                    = (sensitive value)
+      + daily_data_cap_in_gb                 = 100
+      + daily_data_cap_notifications_enabled = true
+      + force_customer_storage_for_profiler  = false
+      + id                                   = (known after apply)
+      + instrumentation_key                  = (sensitive value)
+      + internet_ingestion_enabled           = true
+      + internet_query_enabled               = true
+      + ip_masking_enabled                   = true
+      + local_authentication_enabled         = true
+      + location                             = "westeurope"
+      + name                                 = "appi-orders-api-dev-nc01"
+      + resource_group_name                  = "rg-api-lifecycle-dev"
+      + retention_in_days                    = 30
+      + sampling_percentage                  = 100
+      + tags                                 = {
+          + "cost-class"  = "lab"
+          + "environment" = "dev"
+          + "managed-by"  = "terraform"
+          + "owner"       = "nadav2cohen"
+          + "project"     = "enterprise-api-lifecycle-lab"
+          + "purpose"     = "api-lifecycle-demo"
+        }
+      + workspace_id                         = "/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared/providers/Microsoft.OperationalInsights/workspaces/law-api-lifecycle-nc01"
+    }
+
+  # module.environment.module.web_app.azurerm_linux_web_app.this will be created
+  + resource "azurerm_linux_web_app" "this" {
+      + app_settings                                   = (known after apply)
+      + client_affinity_enabled                        = false
+      + client_certificate_enabled                     = false
+      + client_certificate_mode                        = "Required"
+      + custom_domain_verification_id                  = (sensitive value)
+      + default_hostname                               = (known after apply)
+      + enabled                                        = true
+      + end_to_end_tls_encryption_enabled              = false
+      + ftp_publish_basic_authentication_enabled       = false
+      + hosting_environment_id                         = (known after apply)
+      + https_only                                     = true
+      + id                                             = (known after apply)
+      + key_vault_reference_identity_id                = (known after apply)
+      + kind                                           = (known after apply)
+      + location                                       = "westeurope"
+      + name                                           = "app-orders-api-dev-nc01"
+      + outbound_ip_address_list                       = (known after apply)
+      + outbound_ip_addresses                          = (known after apply)
+      + possible_outbound_ip_address_list              = (known after apply)
+      + possible_outbound_ip_addresses                 = (known after apply)
+      + public_network_access_enabled                  = true
+      + resource_group_name                            = "rg-api-lifecycle-dev"
+      + service_plan_id                                = "/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared/providers/Microsoft.Web/serverFarms/asp-api-lifecycle-nc01"
+      + site_credential                                = (sensitive value)
+      + tags                                           = {
+          + "cost-class"  = "lab"
+          + "environment" = "dev"
+          + "managed-by"  = "terraform"
+          + "owner"       = "nadav2cohen"
+          + "project"     = "enterprise-api-lifecycle-lab"
+          + "purpose"     = "api-lifecycle-demo"
+        }
+      + virtual_network_backup_restore_enabled         = false
+      + vnet_image_pull_enabled                        = false
+      + webdeploy_publish_basic_authentication_enabled = false
+      + zip_deploy_file                                = (known after apply)
+
+      + identity {
+          + principal_id = (known after apply)
+          + tenant_id    = (known after apply)
+          + type         = "SystemAssigned"
+        }
+
+      + site_config {
+          + always_on                               = true
+          + container_registry_use_managed_identity = false
+          + default_documents                       = (known after apply)
+          + detailed_error_logging_enabled          = (known after apply)
+          + ftps_state                              = "Disabled"
+          + health_check_eviction_time_in_min       = 10
+          + health_check_path                       = "/health"
+          + http2_enabled                           = true
+          + ip_restriction_default_action           = "Deny"
+          + linux_fx_version                        = (known after apply)
+          + load_balancing_mode                     = "LeastRequests"
+          + local_mysql_enabled                     = false
+          + managed_pipeline_mode                   = "Integrated"
+          + minimum_tls_version                     = "1.2"
+          + remote_debugging_enabled                = false
+          + remote_debugging_version                = (known after apply)
+          + scm_ip_restriction_default_action       = "Allow"
+          + scm_minimum_tls_version                 = "1.2"
+          + scm_type                                = (known after apply)
+          + scm_use_main_ip_restriction             = false
+          + use_32_bit_worker                       = true
+          + vnet_route_all_enabled                  = false
+          + websockets_enabled                      = false
+          + worker_count                            = (known after apply)
+
+          + application_stack {
+              + dotnet_version = "10.0"
+            }
+
+          + ip_restriction (known after apply)
+        }
+    }
+
+  # module.environment.module.web_app.azurerm_monitor_diagnostic_setting.this will be created
+  + resource "azurerm_monitor_diagnostic_setting" "this" {
+      + id                             = (known after apply)
+      + log_analytics_destination_type = "Dedicated"
+      + log_analytics_workspace_id     = "/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared/providers/Microsoft.OperationalInsights/workspaces/law-api-lifecycle-nc01"
+      + name                           = "to-log-analytics"
+      + target_resource_id             = (known after apply)
+
+      + enabled_log {
+          + category_group = "allLogs"
+            # (1 unchanged attribute hidden)
+        }
+
+      + enabled_metric {
+          + category = "AllMetrics"
+        }
+    }
+
+Plan: 13 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + apim_developer_portal_url = (known after apply)
+  + apim_gateway_url          = (known after apply)
+  + apim_name                 = "apim-api-lifecycle-dev-nc01"
+  + apim_public_ip_addresses  = (known after apply)
+  + github_variables          = {
+      + APIM_NAME                  = "apim-api-lifecycle-dev-nc01"
+      + APIM_RESOURCE_GROUP        = "rg-api-lifecycle-dev"
+      + AZURE_CLIENT_ID_APIOPS     = (known after apply)
+      + AZURE_CLIENT_ID_APP_DEPLOY = (known after apply)
+      + WEB_APP_NAME               = "app-orders-api-dev-nc01"
+    }
+  + web_app_hostname          = (known after apply)
+  + web_app_name              = "app-orders-api-dev-nc01"
+Releasing state lock. This may take a few moments...

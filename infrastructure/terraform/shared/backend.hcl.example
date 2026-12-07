@@ -1,0 +1,6 @@
+# Copy to backend.hcl (git-ignored) or let scripts/setup/bootstrap-azure.sh generate it.
+resource_group_name  = "rg-<prefix>-tfstate"
+storage_account_name = "<state-storage-account>"
+container_name       = "tfstate"
+key                  = "<root>.tfstate"
+use_azuread_auth     = true

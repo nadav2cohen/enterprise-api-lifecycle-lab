@@ -36,10 +36,12 @@ flowchart TB
   end
   entra["Microsoft Entra ID<br/>OIDC federation · JWT issuer"]
   subgraph az["Azure subscription — West Europe"]
+    subgraph tfstate["rg-api-lifecycle-tfstate"]
+      st["Storage: Terraform state<br/>CI identities (Terraform)"]
+    end
     subgraph shared["rg-api-lifecycle-shared"]
       apic["API Center (Free)<br/>+ API Center portal"]
       law["Log Analytics + App Insights"]
-      st["Storage: Terraform state"]
       asp["App Service plan B1 (Linux)"]
     end
     subgraph devrg["rg-api-lifecycle-dev"]
@@ -70,17 +72,20 @@ dotted = control-plane metadata/telemetry. **API Center is never on the runtime 
 
 | Resource group | Resource | Name (reference) | SKU / tier | Owner |
 |---|---|---|---|---|
-| `rg-api-lifecycle-shared` | Storage account (TF state) | `stapilctfstate<suffix>` | Standard LRS, blob versioning, soft delete | Bootstrap script |
-| | Log Analytics workspace | `law-api-lifecycle-<suffix>` | PerGB2018, 30-day retention | Terraform |
-| | Application Insights (workspace-based) | `appi-orders-api-<suffix>` | — | Terraform |
+| `rg-api-lifecycle-tfstate` | Storage account (TF state) | `stapilitfstate<suffix>` | Standard LRS, Entra ID auth only, versioning, soft delete | Bootstrap script (ADR-014) |
+| | User-assigned identities (Terraform CI) | `id-gh-infra-<suffix>`, `id-gh-infra-plan-<suffix>` | — | Bootstrap script (ADR-015) |
+| `rg-api-lifecycle-shared` | Log Analytics workspace | `law-api-lifecycle-<suffix>` | PerGB2018, 30-day retention | Terraform |
 | | App Service plan | `asp-api-lifecycle-<suffix>` | Linux B1 | Terraform |
 | | API Center | `apic-api-lifecycle-<suffix>` | Free | Terraform (azapi) |
-| | User-assigned identities (CI/CD) | `id-gh-*-<suffix>` | — | Terraform |
 | | Key Vault (optional, RBAC mode) | `kv-api-lifecycle-<suffix>` | Standard | Terraform (only if a secret is needed) |
 | `rg-api-lifecycle-dev` | API Management | `apim-api-lifecycle-dev-<suffix>` | Developer (1 unit) | Terraform (service) / APIOps (config) |
 | | Web app | `app-orders-api-dev-<suffix>` | on shared B1 plan | Terraform (infra) / app workflow (code) |
+| | Application Insights (workspace-based) | `appi-orders-api-dev-<suffix>` | — | Terraform |
+| | User-assigned identities (app deploy, APIOps) | `id-gh-app-dev-<suffix>`, `id-gh-apiops-dev-<suffix>` | — | Terraform |
 | `rg-api-lifecycle-prod` | API Management | `apim-api-lifecycle-prod-<suffix>` | Developer (simulated PROD) | Terraform / APIOps |
 | | Web app | `app-orders-api-prod-<suffix>` | on shared B1 plan | Terraform / app workflow |
+| | Application Insights (workspace-based) | `appi-orders-api-prod-<suffix>` | — | Terraform |
+| | User-assigned identities (app deploy, APIOps) | `id-gh-app-prod-<suffix>`, `id-gh-apiops-prod-<suffix>` | — | Terraform |
 | Entra ID | App registration (Orders API audience for JWT) | `Orders API (lab)` | — | Terraform (azuread) or CLI |
 | | App registration (API Center portal) | `<apic-name>-apic-aad` | — | Portal "Configure Entra ID" |
 

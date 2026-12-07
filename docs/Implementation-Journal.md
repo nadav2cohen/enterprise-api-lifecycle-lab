@@ -288,3 +288,62 @@ rules `deletion, non_fast_forward, pull_request (0 approvals, squash only, conve
 - `prod`: required reviewer `nadav2cohen`, `prevent_self_review: false`, branch policy `main` → rules `[required_reviewers, branch_policy]`.
 
 Guide: `docs/04-Git-and-GitHub-Setup.md`.
+
+---
+
+## Phase 4 — Bootstrap (2026-12-07)
+
+### J-4.1 Bootstrap dry run
+`./scripts/setup/bootstrap-azure.sh --dry-run` → plan printed, no changes (evidence: `evidence/azure/bootstrap-dry-run.txt`).
+
+### J-4.2 Bootstrap apply — FAILED at container creation
+| # | Command | Actual result |
+|---|---|---|
+| 1 | `./scripts/setup/bootstrap-azure.sh --yes` (14:08) | RGs `rg-api-lifecycle-{tfstate,shared,dev,prod}` created; storage `stapilitfstatenc01` created; blob versioning/soft delete set; admin `Storage Blob Data Contributor` assigned; **container creation never succeeded** (20 retries) |
+| 2 | Re-run (idempotent, 15:2x) | Same result: `ERROR: could not create container` |
+| 3 | `az storage container create … --auth-mode login` (unsuppressed) | `The request may be blocked by network rules of storage account` |
+| 4 | `az storage account show --query publicNetworkAccess` | **`Disabled`** (script did not request this) |
+- **Root cause:** management-group policy initiative **MCAPSGovDeployPolicies**, definition `StorageAccount_PublicNetwork_Modify`
+  ("SFI-NS2.2.1 Secure PaaS Resources"), effect **modify** → forces `publicNetworkAccess=Disabled` on every storage account unless the
+  resource or its RG carries the exclusion tag `SecurityControl=Ignore`. The same initiative contains `KeyVaultPublicNetworkModify`
+  (affects any Key Vault later) and `StorageAccountDisableLocalAuth` (already compatible: shared keys are disabled).
+- **Impact:** neither the workstation nor GitHub-hosted runners can reach the Terraform state backend.
+- **Status:** resolved by the owner (J-4.3).
+
+### J-4.3 Resolution and completed bootstrap (14:29–14:32)
+- **Owner action (Portal, temporary):** state account `publicNetworkAccess=Enabled`, `defaultAction=Deny`, one IP rule (owner's workstation
+  public IP), tag `SecurityControl=Ignore` on the storage account only. Intended for the current work session only.
+- `az storage container create --name tfstate … --auth-mode login` → **Actual:** `"created": true`.
+- `./scripts/setup/bootstrap-azure.sh --yes` (re-run) → **Actual:** exit 0; identities `id-gh-infra-nc01`, `id-gh-infra-plan-nc01`;
+  federated credentials `gh-environment-infra`, `gh-pull-request`; 11 role assignments created; 3 `backend.hcl` written (git-ignored).
+  Evidence: `evidence/azure/bootstrap-apply.txt`.
+- **Validation (actual):** blob upload/download/delete probe with Entra ID auth → OK; `id-gh-infra-nc01` has Contributor + ABAC-conditioned
+  RBAC Administrator on shared/dev/prod RGs and Storage Blob Data Contributor on the state account; `git check-ignore` confirms backend.hcl ignored.
+- Script hardened: detects `publicNetworkAccess=Disabled` and prints the real container-creation error.
+- **Open issue (owner decision before Phase 12):** with the IP allow-list, GitHub-hosted runners cannot reach the state backend; CI
+  Terraform needs a decision (keep exclusion + open access during CI runs, private endpoint + self-hosted runner, or local-only Terraform).
+
+### J-4.4 Terraform code (modules + roots)
+- Provider schemas inspected first (`terraform providers schema -json`, azurerm 5.16.0, azapi 2.14.0) and the API Center
+  `2024-03-01` REST spec (enums: environment kind, server type, metadata entities).
+- Created `infrastructure/terraform/modules/{naming,monitoring,web-app,apim,api-center,github-oidc-identity,environment}` and roots
+  `shared`, `environments/dev`, `environments/prod` (ADR-017, ADR-018). `lab-shell.sh` now exports `TF_VAR_*`/`ARM_*`;
+  `config/lab.env(.example)` gained `LAB_APIM_PUBLISHER_EMAIL`.
+
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `terraform validate` (shared) | `provider registry … does not have a provider named registry.terraform.io/hashicorp/azapi` | added `required_providers` (`Azure/azapi`) to `modules/api-center/versions.tf` |
+| 2 | `terraform validate` (dev/prod) | `Inappropriate value for attribute "audience": list of string required` (azurerm 5.x) | `audience = ["api://AzureADTokenExchange"]` |
+| 3 | `terraform validate` (shared) | azapi embedded schema: `` `sku` is not expected here `` | removed `sku` (ADR-004 note) |
+| 4 | `terraform validate` (shared) | `cannot find a common base type` for `metadata_schemas` | schema passed as JSON string (`jsonencode`) |
+| 5 | `terraform plan` review | web app `ip_restriction_default_action = (known after apply)`; App Insights retention 90 | explicit `restrict_inbound = true` → `"Deny"`; retention 30 |
+
+### J-4.5 Plans (actual)
+`terraform fmt -recursive -check` → clean. `terraform validate` → `Success!` ×3.
+`terraform init -reconfigure -backend-config=backend.hcl` succeeded for all roots (Entra ID auth to the state account).
+| Root | Result |
+|---|---|
+| shared | `Plan: 8 to add, 0 to change, 0 to destroy.` (LAW, B1 plan, API Center + 2 environments + 3 metadata schemas) |
+| dev | `Plan: 13 to add, 0 to change, 0 to destroy.` (APIM Developer_1 + logger + diagnostic + diag setting, App Insights, web app + diag setting, 2 UAMIs + 2 federated credentials + 2 role assignments) |
+| prod | `Plan: 13 to add, 0 to change, 0 to destroy.` (same as dev; Swagger UI disabled) |
+Evidence: `evidence/azure/terraform/plan-{shared,dev,prod}.txt` (sanitized). **Apply awaits owner review.**
