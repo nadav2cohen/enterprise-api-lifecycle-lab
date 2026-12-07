@@ -1,6 +1,6 @@
 # 05 — Sample Application (Orders API)
 
-> Status: **Local implementation validated (2026-12-07)**. Azure deployment steps (Phase 6) are added after infrastructure is provisioned.
+> Status: **Local implementation validated (2026-12-07)**; **deployed to DEV and PROD App Service (2026-12-07, §5.11)**.
 > All commands run from the **repository root** unless stated otherwise.
 
 ## 5.1 Purpose and scope
@@ -192,7 +192,7 @@ Live-environment tests against App Service and APIM (gateway behaviour, 401/403/
 ```bash
 dotnet publish src/Orders.Api -c Release -o ./publish        # ./publish is git-ignored
 ```
-**Actual:** framework-dependent output, 5.7 MB. Deployment to App Service (zip deploy via GitHub Actions with OIDC) is documented in Phase 6.
+**Actual:** framework-dependent output, 5.7 MB. Deployment to App Service is in §5.11.
 
 ## 5.9 Troubleshooting
 
@@ -211,3 +211,55 @@ dotnet publish src/Orders.Api -c Release -o ./publish        # ./publish is git-
 - 500 responses never include exception details; details are logged server-side.
 - Swagger UI on the backend is acceptable only because the backend is reachable solely from APIM (doc 14);
   set `Features__SwaggerUi=false` to disable it.
+
+## 5.11 Deploy to Azure App Service (Phase 6)
+- **Objective:** zip-deploy the same Release build to `app-orders-api-<env>-<suffix>` (Linux, `DOTNETCORE|10.0`, Sweden Central, ADR-019).
+- **Why verify through a metric:** the web app accepts inbound traffic only from APIM (ADR-006), so neither the workstation nor a GitHub
+  runner can call `/health` directly. The platform pings `health_check_path = /health` every minute and publishes `HealthCheckStatus`
+  (100 = all instances healthy). The SCM (Kudu) endpoint stays reachable for deployment; basic publishing credentials are disabled,
+  so `az webapp deploy` authenticates with Entra ID.
+- **Permissions:** Website Contributor (deploy) + Monitoring Reader (metric) on the web app. CI uses `id-gh-app-<env>-<suffix>`.
+
+### 5.11.1 Manual deployment (workstation)
+```bash
+source scripts/setup/lab-shell.sh
+./scripts/setup/verify-context.sh --azure-only
+./scripts/deployment/deploy-app.sh dev            # builds, zips, deploys, waits for HealthCheckStatus = 100
+./scripts/deployment/deploy-app.sh prod           # PROD deployment: owner approval required (CLAUDE.md rule 2)
+```
+PowerShell: `dotnet publish src/Orders.Api -c Release -o publish; Compress-Archive publish\* orders-api.zip -Force;`
+`az webapp deploy -g <rg> -n <app> --src-path orders-api.zip --type zip --clean true --restart true --track-status true`,
+then check **Portal → web app → Monitoring → Metrics → Health check status** (5-minute granularity).
+
+**Expected:** `az webapp deploy` returns without error; `state = Running`, `DOTNETCORE|10.0`; `HealthCheckStatus = 100` in the first
+5-minute bucket that starts after the deployment (typically 3–8 minutes).
+
+**Actual (2026-12-07):** package 2.5 MB. DEV: deployment status `4` (success) ×3; `HealthCheckStatus = 100.0 (healthy, 5-min bucket
+after deploy)` after ~3 minutes. PROD: deployment status `4`; metric `0.0` for every bucket before the first deployment (no app content),
+`100.0` from the first bucket after it. `Http5xx = 0` on both.
+
+### 5.11.2 CI deployment (`.github/workflows/app-deploy.yml`)
+Trigger: push to `main` touching `src/**`, `global.json`, the workflow or the deploy script; or **Actions → app-deploy → Run workflow**.
+Jobs: `build` (build, test, publish, upload `orders-api-<sha>`) → `deploy (dev)` (environment `dev`) → `deploy (prod)` (environment
+`prod`: required reviewer approves in **Actions → run → Review deployments**). Each deploy job logs in with OIDC (`azure/login`, no
+secrets) and runs `deploy-app.sh <env> publish` with `WEB_APP_NAME` / `WEB_APP_RESOURCE_GROUP` from the environment variables.
+
+| GitHub Environment variable | Source |
+|---|---|
+| `AZURE_CLIENT_ID_APP_DEPLOY` | `terraform output github_variables` (client ID of `id-gh-app-<env>-<suffix>`) |
+| `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | `config/lab.env` |
+| `WEB_APP_NAME`, `WEB_APP_RESOURCE_GROUP` | `terraform output github_variables` |
+
+```bash
+gh variable set WEB_APP_NAME --env dev --body "<web-app-name>"     # repeat per variable and environment
+```
+**Actual (2026-12-07):** variables set for `dev` and `prod` (5 each); `actionlint` 1.7.12 → no findings.
+First CI run: ⏳ pending the Monitoring Reader role (Terraform apply, journal J-6.1).
+
+### 5.11.3 Troubleshooting
+| Symptom | Cause | Fix |
+|---|---|---|
+| `curl https://<app>.azurewebsites.net/health` → `403` | Inbound restricted to APIM (by design) | Verify with the metric, or call through APIM |
+| `Commonly allowed time grains: 00:05:00 …` | `HealthCheckStatus` has no 1-minute grain | `--interval PT5M` |
+| Health check stays at `0` | No app content yet, app crashing, or `/health` failing | `az webapp log tail -g <rg> -n <app>`; Portal → Diagnose and solve problems |
+| `AuthorizationFailed … Microsoft.Insights/metrics/read` | Identity has only Website Contributor | Monitoring Reader on the web app (Terraform `modules/environment`) |

@@ -146,7 +146,8 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Decision:**
   - `id-gh-infra-<suffix>` (GitHub environment `infra`, required reviewer): Contributor on the 3 workload RGs; **Role Based Access Control
     Administrator constrained by an ABAC condition** to assign/delete only: API Management Service Contributor, API Management Service
-    Reader Role, Website Contributor, Azure API Center Service Contributor, Azure API Center Data Reader, Key Vault Secrets User;
+    Reader Role, Website Contributor, Monitoring Reader (added Phase 6), Azure API Center Service Contributor, Azure API Center Data Reader,
+    Key Vault Secrets User;
     Storage Blob Data Contributor on the state account.
   - `id-gh-infra-plan-<suffix>` (subject `pull_request`): Reader on the 3 RGs + Storage Blob Data Reader on the state account; PR plans
     run with `-refresh=false -lock=false` (config-vs-state diff without reading secrets). Full refresh + apply only in the `infra` environment.
@@ -171,7 +172,8 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 
 ## ADR-018 — Per-environment CI identities (app deploy, APIOps) owned by Terraform
 - **Status:** Accepted (2026-12-07)
-- **Decision:** Each environment root creates `id-gh-app-<env>-<suffix>` (Website Contributor on that environment's web app only) and
+- **Decision:** Each environment root creates `id-gh-app-<env>-<suffix>` (Website Contributor + Monitoring Reader on that environment's
+  web app only; Monitoring Reader lets the deploy verify the `HealthCheckStatus` metric, Phase 6) and
   `id-gh-apiops-<env>-<suffix>` (API Management Service Contributor on that environment's APIM only), both trusting the exact subject
   `repo:<owner>/<repo>:environment:<env>`. GitHub Environment protection rules (PROD required reviewer) therefore gate Azure access.
 - **Consequences:** a workflow job can obtain PROD credentials only inside the `prod` environment. PR-time read-only access (e.g. APIOps

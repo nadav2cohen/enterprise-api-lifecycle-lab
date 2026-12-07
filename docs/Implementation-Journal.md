@@ -398,3 +398,18 @@ listed in the owner's resume checklist. `terraform plan -detailed-exitcode` from
 Versions: `apiops` 1.0.5, `spectral` 6.17.1. `scripts/setup/lab-shell.sh` now adds `tools/bin` + `node_modules/.bin` to PATH and
 exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config/secrets.local.env` (git-ignored).
 
+
+### J-6.1 Phase 6 — Orders API deployed to App Service (owner: "lets continue")
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `az webapp log deployment list` (DEV) | 2 earlier deployments, status `4` (success); `HealthCheckStatus` 100 for the last 40 min | — |
+| 2 | `./scripts/deployment/deploy-app.sh prod` | deploy status `4`; `Running`, `DOTNETCORE\|10.0`; script reported `<no data yet>` ×12 → exit 1 | see #3 |
+| 3 | `az monitor metrics list --metric HealthCheckStatus --interval PT1M` | `BadRequest: Commonly allowed time grains: 00:05:00,…` (hidden by `2>/dev/null`) | `PT5M`; only buckets after the deploy start count (filtered in `awk`; JMESPath cannot compare strings); errors no longer suppressed |
+| 4 | PROD metric at PT5M | `0.0` before the first deployment, `100.0` from 19:35 UTC | PROD healthy |
+| 5 | `deploy-app.sh dev` (fixed script) | `HealthCheckStatus = 100.0 (healthy, 5-min bucket after deploy)` after 5 polls (~3 min) | — |
+| 6 | Website Contributor actions | no `Microsoft.Insights/metrics/read` → CI could not verify | Terraform: Monitoring Reader on the web app for `id-gh-app-<env>`; bootstrap ABAC allow-list + `assign()` updates a changed condition |
+| 7 | `terraform init` dev/prod | `403 AuthorizationFailure` listing blobs; home IP is allowed | route to blob endpoint → `utun7` (Azure VPN client connected) → owner to disconnect VPN (doc 18 §18.1) |
+| 8 | `gh variable set` ×5 per env (dev, prod) | `AZURE_CLIENT_ID_APP_DEPLOY`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `WEB_APP_NAME`, `WEB_APP_RESOURCE_GROUP` | values read with `az identity show` / `az webapp show` (state unreachable) |
+| 9 | `actionlint` 1.7.12 (release checksum verified, temp dir) | no findings for `application-ci.yml`, `app-deploy.yml` | — |
+Pending: Terraform plan/apply of the Monitoring Reader assignment (dev, then prod with owner approval), bootstrap re-run for the ABAC
+allow-list (owner approval: privileged assignment), first `app-deploy` run after merge.

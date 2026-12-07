@@ -1,0 +1,96 @@
+# Builds the Orders API once and zip-deploys the same package to DEV, then PROD (required reviewer on the `prod` environment).
+# Azure access: OIDC per environment (id-gh-app-<env>-<suffix>, Website Contributor + Monitoring Reader on that web app only).
+# GitHub Environment variables (identifiers, not secrets): AZURE_CLIENT_ID_APP_DEPLOY, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# WEB_APP_NAME, WEB_APP_RESOURCE_GROUP (Terraform output `github_variables`, doc 13).
+name: app-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'global.json'
+      - '.github/workflows/app-deploy.yml'
+      - 'scripts/deployment/deploy-app.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET (version from global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build and test
+        run: |
+          dotnet build EnterpriseApiLifecycleLab.slnx -c Release
+          dotnet test EnterpriseApiLifecycleLab.slnx -c Release --no-build
+
+      - name: Publish
+        run: dotnet publish src/Orders.Api -c Release --no-build -o ./publish
+
+      - name: Upload application package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orders-api-${{ github.sha }}
+          path: publish/
+          retention-days: 30
+
+  deploy-dev:
+    name: deploy (dev)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    steps: &deploy-steps
+      - name: Checkout (deploy script)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/deployment
+
+      - name: Download application package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: orders-api-${{ github.sha }}
+          path: publish
+
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID_APP_DEPLOY }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy and verify health
+        env:
+          WEB_APP_NAME: ${{ vars.WEB_APP_NAME }}
+          WEB_APP_RESOURCE_GROUP: ${{ vars.WEB_APP_RESOURCE_GROUP }}
+        run: ./scripts/deployment/deploy-app.sh "${{ github.job == 'deploy-prod' && 'prod' || 'dev' }}" publish
+
+  deploy-prod:
+    name: deploy (prod)
+    needs: deploy-dev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: prod
+    permissions:
+      contents: read
+      id-token: write
+    steps: *deploy-steps
