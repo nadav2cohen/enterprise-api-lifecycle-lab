@@ -53,8 +53,8 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] `scripts/deployment/deploy-app.sh` (zip deploy, verify via `HealthCheckStatus` metric; J-6.1)
 - [x] Manual deploy DEV + PROD → `HealthCheckStatus = 100` both
 - [x] `app-deploy` workflow (build once → dev → prod with required reviewer) + GitHub environment variables
-- [ ] Terraform: Monitoring Reader for `id-gh-app-<env>` — plan/apply dev, (A) prod  [!] state blocked while the VPN is connected (doc 18 §18.1)
-- [ ] (A) Re-run bootstrap to add Monitoring Reader to the ABAC allow-list (ADR-016)
+- [x] Terraform: Monitoring Reader for `id-gh-app-<env>` — applied dev + prod; drift `No changes` ×3
+- [x] (A) Re-run bootstrap to add Monitoring Reader to the ABAC allow-list (ADR-016)
 - [ ] First `app-deploy` run after merge (DEV automatic, PROD approval in GitHub)
 ## Phase 7 — APIM bootstrap (Portal + CLI)
 ## Phase 8 — APIOps Toolkit (extract DEV → PR → publish PROD)

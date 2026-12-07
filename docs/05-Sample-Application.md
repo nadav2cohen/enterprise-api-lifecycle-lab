@@ -254,7 +254,7 @@ secrets) and runs `deploy-app.sh <env> publish` with `WEB_APP_NAME` / `WEB_APP_R
 gh variable set WEB_APP_NAME --env dev --body "<web-app-name>"     # repeat per variable and environment
 ```
 **Actual (2026-12-07):** variables set for `dev` and `prod` (5 each); `actionlint` 1.7.12 → no findings.
-First CI run: ⏳ pending the Monitoring Reader role (Terraform apply, journal J-6.1).
+Monitoring Reader applied (journal J-6.1). First CI run: see below.
 
 ### 5.11.3 Troubleshooting
 | Symptom | Cause | Fix |

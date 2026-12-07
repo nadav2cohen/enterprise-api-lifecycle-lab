@@ -411,5 +411,6 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 7 | `terraform init` dev/prod | `403 AuthorizationFailure` listing blobs; home IP is allowed | route to blob endpoint → `utun7` (Azure VPN client connected) → owner to disconnect VPN (doc 18 §18.1) |
 | 8 | `gh variable set` ×5 per env (dev, prod) | `AZURE_CLIENT_ID_APP_DEPLOY`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `WEB_APP_NAME`, `WEB_APP_RESOURCE_GROUP` | values read with `az identity show` / `az webapp show` (state unreachable) |
 | 9 | `actionlint` 1.7.12 (release checksum verified, temp dir) | no findings for `application-ci.yml`, `app-deploy.yml` | — |
-Pending: Terraform plan/apply of the Monitoring Reader assignment (dev, then prod with owner approval), bootstrap re-run for the ABAC
-allow-list (owner approval: privileged assignment), first `app-deploy` run after merge.
+| 10 | VPN disconnected by owner ("you can continue"); route to blob endpoint → `en0` | `terraform plan` dev/prod → `Plan: 1 to add` each (`Monitoring Reader`) | — |
+| 11 | `terraform apply tfplan` dev, prod | `Apply complete! Resources: 1 added` ×2; dev drift `No changes`; prod `1 to change`: removes tag `hidden-link: /app-insights-resource-id` (added by Azure when App Insights is opened from the web app in the portal) | `lifecycle.ignore_changes` for that tag in `modules/web-app` → `No changes` ×3 |
+| 12 | `bootstrap-azure.sh --dry-run`, then `--yes` | `updated: Role Based Access Control Administrator @ rg-api-lifecycle-{shared,dev,prod} (condition)`; all other items `exists` | condition contains Monitoring Reader (`43d0d8ad…`) on all 3 scopes |

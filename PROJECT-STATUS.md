@@ -20,7 +20,7 @@
 | 3 Sample application | ✅ 60/60 tests, 19/19 smoke checks; CI green |
 | 4 Terraform | ✅ Bootstrap + shared/dev/prod applied (8/13/13); drift `No changes` ×3 |
 | 5 Azure deployment | ✅ APIM ×2 (Developer), API Center, LAW, App Insights ×2, web apps ×2; smoke 403 direct / 200 APIM (portal docs pending) |
-| 6 App deployment | 🟡 DEV + PROD deployed, healthy; `app-deploy` workflow ready; Monitoring Reader apply pending (VPN blocks state) |
+| 6 App deployment | 🟡 DEV + PROD deployed, healthy; `app-deploy` workflow + Monitoring Reader applied; first CI run pending |
 | 7–15 | ⏳ |
 
 ## Azure resources created
@@ -34,7 +34,6 @@ Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each
 1. State-backend network access for GitHub-hosted runners (currently workstation IP only) — needed before Phase 12.
 2. The temporary storage network exception will need to be re-opened in later sessions when the workstation IP changes.
    Disconnect the corporate VPN for Terraform runs (its egress IP is not allowed, doc 18 §18.1).
-3. Approve: PROD Terraform apply (Monitoring Reader) and bootstrap re-run (ABAC allow-list).
 
 ## Resume instructions
 ```bash
