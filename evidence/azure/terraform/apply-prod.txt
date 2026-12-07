@@ -1,0 +1,46 @@
+# prod — apply of reviewed plan (APIM etc.; web app failed: plan not in West Europe)
+START 14:49:38
+Acquiring state lock. This may take a few moments...
+
+Error: creating Linux App Service (Subscription: "<subscription-id>"
+Resource Group Name: "rg-api-lifecycle-prod"
+Site Name: "app-orders-api-prod-nc01"): performing CreateOrUpdate: unexpected status 404 (404 Not Found) with response: {"Code":"NotFound","Message":"Cannot find serverFarm with name asp-api-lifecycle-nc01.","Target":null,"Details":[{"Message":"Cannot find serverFarm with name asp-api-lifecycle-nc01."},{"Code":"NotFound"},{"ErrorEntity":{"ExtendedCode":"51004","MessageTemplate":"Cannot find {0} with name {1}.","Parameters":["serverFarm","asp-api-lifecycle-nc01"],"Code":"NotFound","Message":"Cannot find serverFarm with name asp-api-lifecycle-nc01."}}],"Innererror":null}
+
+  with module.environment.module.web_app.azurerm_linux_web_app.this,
+  on ../../modules/web-app/main.tf line 5, in resource "azurerm_linux_web_app" "this":
+   5: resource "azurerm_linux_web_app" "this" {
+
+Resource Group Name: "rg-api-lifecycle-prod"
+Site Name: "app-orders-api-prod-nc01"): performing CreateOrUpdate: unexpected
+Releasing state lock. This may take a few moments...
+EXIT=1 15:19:20
+
+# prod — re-plan/apply with app_service_location=swedencentral
+Acquiring state lock. This may take a few moments...
+module.environment.module.web_app.azurerm_linux_web_app.this: Creating...
+module.environment.module.web_app.azurerm_linux_web_app.this: Creation complete after 1m50s [id=/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-prod/providers/Microsoft.Web/sites/app-orders-api-prod-nc01]
+module.environment.module.web_app.azurerm_monitor_diagnostic_setting.this: Creating...
+module.environment.module.id_app_deploy.azurerm_role_assignment.this["web-app"]: Creating...
+module.environment.module.id_app_deploy.azurerm_role_assignment.this["web-app"]: Creation complete after 30s [id=/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-prod/providers/Microsoft.Web/sites/app-orders-api-prod-nc01/providers/Microsoft.Authorization/roleAssignments/<guid>]
+module.environment.module.web_app.azurerm_monitor_diagnostic_setting.this: Creation complete after 55s [id=/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-prod/providers/Microsoft.Web/sites/app-orders-api-prod-nc01|to-log-analytics]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+apim_developer_portal_url = ""
+apim_gateway_url = "https://apim-api-lifecycle-prod-nc01.azure-api.net"
+apim_name = "apim-api-lifecycle-prod-nc01"
+apim_public_ip_addresses = tolist([
+  "48.207.94.198",
+])
+github_variables = {
+  "APIM_NAME" = "apim-api-lifecycle-prod-nc01"
+  "APIM_RESOURCE_GROUP" = "rg-api-lifecycle-prod"
+  "AZURE_CLIENT_ID_APIOPS" = "<guid>"
+  "AZURE_CLIENT_ID_APP_DEPLOY" = "<guid>"
+  "WEB_APP_NAME" = "app-orders-api-prod-nc01"
+}
+web_app_hostname = "app-orders-api-prod-nc01.azurewebsites.net"
+web_app_name = "app-orders-api-prod-nc01"

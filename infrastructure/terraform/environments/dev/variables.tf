@@ -39,3 +39,9 @@ variable "apim_sku_name" {
   type    = string
   default = "Developer_1"
 }
+
+variable "app_service_location" {
+  description = "Region for the App Service plan and web apps; null = var.location (ADR-019)."
+  type        = string
+  default     = null
+}

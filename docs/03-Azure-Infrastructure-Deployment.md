@@ -125,7 +125,7 @@ infrastructure/terraform/
     api-center/             # AzAPI: service, environments, metadata schemas
     github-oidc-identity/   # UAMI + federated credential(s) + role assignments
     environment/            # composition used by both DEV and PROD
-  shared/                   # Log Analytics, App Service plan (B1), API Center      → state key shared.tfstate
+  shared/                   # Log Analytics, App Service plan (B1, ADR-019), API Center → state key shared.tfstate
   environments/dev/         # module "environment" with environment = "dev"         → dev.tfstate
   environments/prod/        # module "environment" with environment = "prod"        → prod.tfstate
 ```
@@ -134,6 +134,11 @@ Design notes:
 - **No `*.tfvars` needed.** `scripts/setup/lab-shell.sh` exports `ARM_SUBSCRIPTION_ID`, `ARM_TENANT_ID` and `TF_VAR_location`,
   `TF_VAR_prefix`, `TF_VAR_suffix`, `TF_VAR_owner_tag`, `TF_VAR_apim_publisher_email`, `TF_VAR_github_repository` from
   `config/lab.env`. CI sets the same variables from GitHub Environment variables.
+- **App Service region.** `TF_VAR_app_service_location` (from `AZURE_APP_SERVICE_LOCATION`) places the App Service plan and both
+  web apps in a different region from the rest of the lab; unset = `TF_VAR_location`. This lab uses `swedencentral` because West Europe
+  had no B1 capacity and North Europe has zero Basic quota for the subscription (ADR-019). Check quota before choosing a region:
+  `az rest --method get --url "https://management.azure.com/subscriptions/$AZURE_SUBSCRIPTION_ID/providers/Microsoft.Web/locations/<region>/usages?api-version=2024-04-01"`
+  (`limit` `-1` = unlimited, `0` = blocked).
 - Environment roots reference the shared Log Analytics workspace and App Service plan by **deterministic ID** (from `modules/naming`),
   not by reading the shared state. This lets every layer be planned independently; `shared` outputs `naming_check` to prove the IDs match.
 - The App Service inbound default action is **Deny** with allow rules for the APIM public IP(s) (ADR-006); the SCM site stays open for

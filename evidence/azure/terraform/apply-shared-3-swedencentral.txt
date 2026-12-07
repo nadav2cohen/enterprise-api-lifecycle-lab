@@ -1,0 +1,23 @@
+# shared — app_service_location=swedencentral
+  # azurerm_service_plan.this will be created
+      + location                        = "swedencentral"
+      + sku_name                        = "B1"
+Plan: 1 to add, 0 to change, 0 to destroy.
+Acquiring state lock. This may take a few moments...
+azurerm_service_plan.this: Creating...
+azurerm_service_plan.this: Creation complete after 19s [id=/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared/providers/Microsoft.Web/serverFarms/asp-api-lifecycle-nc01]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+api_center_name = "apic-api-lifecycle-nc01"
+api_center_principal_id = "<guid>"
+log_analytics_workspace_id = "/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared/providers/Microsoft.OperationalInsights/workspaces/law-api-lifecycle-nc01"
+log_analytics_workspace_name = "law-api-lifecycle-nc01"
+naming_check = {
+  "log_analytics_id_matches" = true
+  "service_plan_id_matches" = true
+}
+service_plan_id = "/subscriptions/<subscription-id>/resourceGroups/rg-api-lifecycle-shared/providers/Microsoft.Web/serverFarms/asp-api-lifecycle-nc01"

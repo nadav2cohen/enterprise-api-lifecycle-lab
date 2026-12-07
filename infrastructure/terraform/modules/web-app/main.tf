@@ -56,10 +56,11 @@ resource "azurerm_linux_web_app" "this" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "this" {
-  name                           = "to-log-analytics"
-  target_resource_id             = azurerm_linux_web_app.this.id
-  log_analytics_workspace_id     = var.log_analytics_workspace_id
-  log_analytics_destination_type = "Dedicated"
+  name                       = "to-log-analytics"
+  target_resource_id         = azurerm_linux_web_app.this.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+  # No log_analytics_destination_type: App Service always writes resource-specific tables (AppServiceHTTPLogs, ...)
+  # and the API does not persist the property, so setting it causes a permanent plan diff.
 
   enabled_log {
     category_group = "allLogs"

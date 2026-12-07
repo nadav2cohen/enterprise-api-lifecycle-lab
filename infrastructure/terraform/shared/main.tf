@@ -43,7 +43,7 @@ resource "azurerm_log_analytics_workspace" "this" {
 
 resource "azurerm_service_plan" "this" {
   name                = local.n.service_plan
-  location            = var.location
+  location            = coalesce(var.app_service_location, var.location)
   resource_group_name = data.azurerm_resource_group.shared.name
   os_type             = "Linux"
   sku_name            = var.app_service_plan_sku

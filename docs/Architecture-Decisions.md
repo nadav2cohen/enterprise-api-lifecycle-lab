@@ -12,6 +12,7 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
   - APIM v2 tiers (Basic v2 / Standard v2) have **no price meters and no region-table entry** for Israel Central.
   - APIM Developer and App Service are available in both. Israel Central classic prices are ~10% higher (Basic $162 vs $147/mo).
 - **Decision:** Deploy every lab resource in **West Europe** (single region keeps networking, diagnostics and latency simple).
+  *Amended by ADR-019:* App Service plan and web apps run in Sweden Central.
 - **Alternative:** APIM + App Service in Israel Central and API Center in West Europe (supported: APIM→API Center sync only
   requires the same Entra tenant). Rejected for the lab because it adds cross-region complexity with no demo value; documented for customers
   with data-residency requirements.
@@ -175,3 +176,20 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
   `repo:<owner>/<repo>:environment:<env>`. GitHub Environment protection rules (PROD required reviewer) therefore gate Azure access.
 - **Consequences:** a workflow job can obtain PROD credentials only inside the `prod` environment. PR-time read-only access (e.g. APIOps
   extract/dry-run in PRs) will be added as a separate identity/subject when needed (Phase 9).
+
+## ADR-019 — App Service plan and web apps in Sweden Central
+- **Status:** Accepted (owner request 2026-12-07 15:01: "choose another Azure region, e.g. North Europe")
+- **Context:** Creating the B1 plan in West Europe failed repeatedly with `409 Conflict … No available instances to satisfy this request`
+  (ExtendedCode 03029, regional capacity). North Europe then failed with `401 … Current Limit (B1 App Service instances): 0`.
+  `GET /subscriptions/<sub>/providers/Microsoft.Web/locations/<region>/usages?api-version=2024-04-01` (2026-12-07) showed Basic,
+  Standard and Premium v2 limits of 0 in North Europe, Germany West Central, UK South, Italy North, Poland Central,
+  Switzerland North and Israel Central; unlimited (`-1`) in West Europe, Sweden Central and France Central.
+- **Decision:** New optional input `app_service_location` (`AZURE_APP_SERVICE_LOCATION` → `TF_VAR_app_service_location`; `null` = `location`).
+  This lab sets **`swedencentral`**. Only the App Service plan and both web apps use it (a web app must share its plan's region);
+  APIM, App Insights, Log Analytics, API Center and identities stay in West Europe (ADR-001). Same B1 SKU and price (Linux B1 $0.018/h in both regions, Retail Prices API 2026-12-07).
+- **Consequences:** APIM (West Europe) calls the backend in Sweden Central over the public endpoint (~30 ms extra latency, cross-region
+  egress on a demo volume is negligible). Inbound restriction to APIM IPs (ADR-006) is unaffected. Diagnostic settings to the West Europe
+  workspace are supported cross-region. CI must set `TF_VAR_app_service_location` in addition to `TF_VAR_location`.
+- **Alternative:** keep retrying West Europe (capacity usually returns, but blocked the apply), or P0v3 in North Europe (quota exists,
+  higher monthly cost).
+
