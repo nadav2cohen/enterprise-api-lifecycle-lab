@@ -260,3 +260,31 @@ git config --local user.email "$NR"
 - `./scripts/setup/verify-context.sh --azure-only` → passed.
 - `az provider register --namespace Microsoft.ApiCenter --wait` → **Actual:** `Microsoft.ApiCenter  Registered` (was `NotRegistered`).
 - Guide: `docs/03-Azure-Infrastructure-Deployment.md` §3.1.
+
+### J-2.3 First commit, public repository, push (2026-12-07 ~14:05)
+- Pre-commit scan found the owner's personal e-mail in 4 docs → sanitized (`<owner-personal-email>`); 4 obsolete `.gitkeep` removed; re-scan clean.
+- `git commit` → `4843b24`, 116 files, author `Nadav Cohen <…@users.noreply.github.com>`.
+- `./scripts/setup/verify-context.sh --github-only` → passed.
+- `gh repo create nadav2cohen/enterprise-api-lifecycle-lab --public --source . --remote origin --push` →
+  **Actual:** `https://github.com/nadav2cohen/enterprise-api-lifecycle-lab`, `visibility: PUBLIC`, `* [new branch] HEAD -> main`.
+- First workflow run `application-ci` (push) → **success** (run 47815728819). Dependabot version-update runs started automatically.
+
+### J-2.4 Repository security settings (actual API responses)
+| Setting | Result |
+|---|---|
+| Merge settings | `allow_squash_merge: true`, merge/rebase commits off, `delete_branch_on_merge: true`, wiki off |
+| Secret scanning / push protection | `enabled` / `enabled` |
+| Dependabot alerts / security fixes | enabled / enabled |
+| Workflow permissions | `default_workflow_permissions: read`, `can_approve_pull_request_reviews: false` |
+| Fork PR approval | `approval_policy: all_external_contributors` |
+- Action SHA resolution: `gh api repos/azure/login/...` → **HTTP 403 SAML enforcement** (token not SSO-authorized for that org). Not needed yet; to be resolved unauthenticated in Phase 12.
+
+### J-2.5 Ruleset `protect-main`
+`gh api -X POST repos/<owner>/<repo>/rulesets` (JSON in doc 04 §4.8) → **Actual:** id `28930637`, `enforcement: active`, `bypass_actors: []`,
+rules `deletion, non_fast_forward, pull_request (0 approvals, squash only, conversation resolution), required_status_checks (build-and-test)`.
+
+### J-2.6 Environments
+- `dev`: custom branch policy `main` → rules `[branch_policy]`.
+- `prod`: required reviewer `nadav2cohen`, `prevent_self_review: false`, branch policy `main` → rules `[required_reviewers, branch_policy]`.
+
+Guide: `docs/04-Git-and-GitHub-Setup.md`.
