@@ -1,0 +1,19 @@
+{
+  "id": "/products/orders",
+  "type": "Microsoft.ApiManagement/service/products",
+  "name": "orders",
+  "properties": {
+    "displayName": "Orders",
+    "description": "Access to the Orders API (all versions). Subscription key identifies the calling application. Support: orders-team@example.com.",
+    "terms": null,
+    "subscriptionRequired": true,
+    "approvalRequired": false,
+    "subscriptionsLimit": null,
+    "state": "published",
+    "groups": [],
+    "authenticationType": [
+      "subscription-key"
+    ],
+    "application": null
+  }
+}

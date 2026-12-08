@@ -477,3 +477,27 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 16 | `gh run rerun --failed` + approval (same commit) | `publish (prod)` ✓ 44 s, smoke `13 passed, 0 failed` | — |
 | 17 | DEV change (product `orders` description, `az rest PATCH`) → `apiops-toolkit-extract` run `48014728045` | ✓; branch `apiops/toolkit-extract-<run>` with 1 file; notice `GitHub Actions is not permitted to create or approve pull requests` → compare link | PR #16 opened by the owner account from the branch |
 | 18 | PR #16 merged → publish run `48015091265`; owner: "Approve this PROD change" | dev ✓; prod ✓ — commit mode published only `products/orders` (1 `Putting`; the configuration-defined overrides were **not** re-put, contrary to the v7.0.4 docs table); smoke `13 passed`; PROD product description updated | — |
+
+### J-9.1 Phase 9 — APIOps CLI 1.0.5 (init, extract, compare, dry run, publish, promote)
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `npx apiops --help`, README, v1.0.5 docs (`docs/commands`, `docs/guides`) | extract/publish/init/apic; `DefaultAzureCredential`; Toolkit-compatible overrides with `{#[TOKEN]#}` | — |
+| 2 | `apiops extract` (no filter, temp) | 35 resources in 18 s; named value `"value": "*** REDACTED ***"`; 29/37 files contain the subscription ID | filter + `normalize-artifacts.py` |
+| 3 | filter `namedValues: ['!Logger-Credentials--*']` | named value still extracted (filters match the random resource ID) | `namedValues: []` |
+| 4 | dry run publish (relative IDs, unfiltered named values) | plans `PUT NamedValue/<id>` (would write `*** REDACTED ***`) | named values excluded |
+| 5 | publish relative-ID artifacts to DEV → extract | publish OK, smoke 16/16; round trip differs only in regenerated `schemaId`/schema folder | — |
+| 6 | sub-filter `'*': {operations: [], schemas: []}` | ignored (wildcard key) | explicit names tested |
+| 7 | sub-filter `orders-v1: {operations: [], schemas: []}` | 14 files, **spec reduced to 209 lines** | — |
+| 8 | normalizer variant stripping `schemaId` from operations → publish DEV | **DEV contract degraded** (Toolkit view: refs/maxLength removed); smoke still 16/16 | variant removed |
+| 9 | restore: `toolkit.sh publish dev` | first attempt republished an already-degraded working-tree spec; after `git checkout` of the artifacts: Toolkit view = Git (0 changes) | always restore from committed artifacts |
+| 10 | `schemas: []` only / `operations: []` only | both export the reduced spec | no API sub-filters at all |
+| 11 | deterministic schema IDs → publish DEV | APIM created `orders-v1-schema-1`, contract changed | rejected; DEV restored from Git (spec re-import removed the extra schema); smoke 16/16 |
+| 12 | full CLI extract (ops + schemas, relative IDs) → publish DEV → Toolkit extract | **DEV contract identical to Git**, one schema per API, smoke 16/16 | chosen design |
+| 13 | `--delete-unmatched --dry-run` (full scope) | 8 deletes: 2 diagnostics, 2 loggers, logger named value, 3 subscriptions incl. `master` | only with `--commit-id` (ADR-022) |
+| 14 | `apiops init` (scratch repo) | workflows/configs/prompt files; `latest`, `@v5`, secrets for identifiers | evaluated, hardened copies instead |
+| 15 | CLI source `git-diff-service.js` | diff `<commit>~1..<commit>`; missing commit → warning, nothing published | `cli.sh` guard; pass `github.sha` |
+| 16 | `cli.sh extract` → `apim-artifacts` | 23 resources, 25 files, 0 absolute IDs | — |
+| 17 | `cli.sh publish prod --dry-run` | `15 creates/updates, 7 patches, 0 deletes`; overrides rendered | — |
+| 18 | CLI dry run of the Toolkit tree | 9 of 14 artifacts; version set and product links skipped silently | doc 22 §22.3 |
+| 19 | `COMMIT_ID=HEAD … --dry-run` (dev, prod); unknown SHA | OK, 0 deletes; guard `commit … not found` | — |
+| 20 | `actionlint` | no findings (6 workflows) | — |

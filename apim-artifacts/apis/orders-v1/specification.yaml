@@ -1,0 +1,828 @@
+openapi: 3.0.1
+info:
+  title: Orders API
+  description: "Design-first contract for the Orders API, version 1, as exposed to consumers through Azure API Management.\nSample API for the Enterprise API Lifecycle lab. Data is synthetic and held in memory.\n\n**Authentication:** every call requires an APIM subscription key (`Ocp-Apim-Subscription-Key`) that identifies the\ncalling application, and — once the security profile is enforced — a Microsoft Entra ID access token (`Authorization: Bearer`).\nResponses `401`, `403` and `429` are produced by the gateway, not by the backend.\n"
+  contact:
+    name: Orders Platform Team (sample)
+    url: https://github.com/example-org/enterprise-api-lifecycle-lab
+    email: orders-team@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  version: v1
+servers:
+  - url: https://apim-api-lifecycle-dev-nc01.azure-api.net/orders/v1
+paths:
+  /orders:
+    get:
+      tags:
+        - Orders
+      summary: List orders
+      description: 'Returns all orders, optionally filtered by status.'
+      operationId: listOrders
+      parameters:
+        - name: status
+          in: query
+          description: Return only orders in this status.
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - name: x-correlation-id
+          in: header
+          description: 'Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.'
+          schema:
+            maxLength: 64
+            pattern: '^[A-Za-z0-9._-]{1,64}$'
+            type: string
+      responses:
+        '200':
+          description: The list of orders.
+          headers:
+            x-correlation-id:
+              description: 'Correlation id for tracing the request across APIM, the backend and logs.'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+              example:
+                - id: string
+                  customerId: CUST-1001
+                  items:
+                    - sku: SKU-KEYBOARD-01
+                      quantity: 0
+                      unitPrice: 0
+                  status: Pending
+                  totalAmount: 0
+                  currency: USD
+                  createdAt: string
+                  updatedAt: string
+        '400':
+          description: The request is malformed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '401':
+          description: Missing or invalid subscription key or access token (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '403':
+          description: The caller is authenticated but not authorized (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '429':
+          description: Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '500':
+          description: An unexpected error occurred.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+    post:
+      tags:
+        - Orders
+      summary: Create an order
+      description: Creates a new order in Pending status.
+      operationId: createOrder
+      parameters:
+        - name: x-correlation-id
+          in: header
+          description: 'Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.'
+          schema:
+            maxLength: 64
+            pattern: '^[A-Za-z0-9._-]{1,64}$'
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            example:
+              customerId: CUST-2001
+              currency: EUR
+              items:
+                - sku: SKU-KEYBOARD-01
+                  quantity: 2
+                  unitPrice: 49.9
+      responses:
+        '201':
+          description: The order was created.
+          headers:
+            Location:
+              description: Relative URL of the new order.
+              schema:
+                type: string
+            x-correlation-id:
+              description: 'Correlation id for tracing the request across APIM, the backend and logs.'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: string
+                customerId: CUST-1001
+                items:
+                  - sku: SKU-KEYBOARD-01
+                    quantity: 0
+                    unitPrice: 0
+                status: Pending
+                totalAmount: 0
+                currency: USD
+                createdAt: string
+                updatedAt: string
+        '400':
+          description: The request failed validation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              example:
+                type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                title: One or more validation errors occurred.
+                status: 400
+                errors:
+                  customerId:
+                    - customerId is required.
+                correlationId: 5186b928496b41ba9db217d142767514
+        '401':
+          description: Missing or invalid subscription key or access token (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '403':
+          description: The caller is authenticated but not authorized (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '429':
+          description: Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '500':
+          description: An unexpected error occurred.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+  '/orders/{orderId}':
+    get:
+      tags:
+        - Orders
+      summary: Get an order
+      description: Returns a single order by its identifier.
+      operationId: getOrder
+      parameters:
+        - name: orderId
+          in: path
+          description: Order identifier.
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: 3f1c2a9e-1b7d-4c55-9a0e-000000000001
+        - name: x-correlation-id
+          in: header
+          description: 'Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.'
+          schema:
+            maxLength: 64
+            pattern: '^[A-Za-z0-9._-]{1,64}$'
+            type: string
+      responses:
+        '200':
+          description: The order.
+          headers:
+            x-correlation-id:
+              description: 'Correlation id for tracing the request across APIM, the backend and logs.'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: string
+                customerId: CUST-1001
+                items:
+                  - sku: SKU-KEYBOARD-01
+                    quantity: 0
+                    unitPrice: 0
+                status: Pending
+                totalAmount: 0
+                currency: USD
+                createdAt: string
+                updatedAt: string
+        '401':
+          description: Missing or invalid subscription key or access token (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '403':
+          description: The caller is authenticated but not authorized (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '404':
+          description: The order was not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '429':
+          description: Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '500':
+          description: An unexpected error occurred.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+    put:
+      tags:
+        - Orders
+      summary: Replace an order
+      description: 'Replaces the customer, items, currency and optionally the status of an existing order.'
+      operationId: updateOrder
+      parameters:
+        - name: orderId
+          in: path
+          description: Order identifier.
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: 3f1c2a9e-1b7d-4c55-9a0e-000000000001
+        - name: x-correlation-id
+          in: header
+          description: 'Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.'
+          schema:
+            maxLength: 64
+            pattern: '^[A-Za-z0-9._-]{1,64}$'
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOrderRequest'
+            example:
+              customerId: string
+              items:
+                - sku: SKU-KEYBOARD-01
+                  quantity: 0
+                  unitPrice: 0
+              currency: USD
+              status: Pending
+      responses:
+        '200':
+          description: The updated order.
+          headers:
+            x-correlation-id:
+              description: 'Correlation id for tracing the request across APIM, the backend and logs.'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: string
+                customerId: CUST-1001
+                items:
+                  - sku: SKU-KEYBOARD-01
+                    quantity: 0
+                    unitPrice: 0
+                status: Pending
+                totalAmount: 0
+                currency: USD
+                createdAt: string
+                updatedAt: string
+        '400':
+          description: The request failed validation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+              example:
+                type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+                title: One or more validation errors occurred.
+                status: 400
+                errors:
+                  customerId:
+                    - customerId is required.
+                correlationId: 5186b928496b41ba9db217d142767514
+        '401':
+          description: Missing or invalid subscription key or access token (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '403':
+          description: The caller is authenticated but not authorized (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '404':
+          description: The order was not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '429':
+          description: Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '500':
+          description: An unexpected error occurred.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+    delete:
+      tags:
+        - Orders
+      summary: Delete an order
+      description: Deletes an order.
+      operationId: deleteOrder
+      parameters:
+        - name: orderId
+          in: path
+          description: Order identifier.
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: 3f1c2a9e-1b7d-4c55-9a0e-000000000001
+        - name: x-correlation-id
+          in: header
+          description: 'Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.'
+          schema:
+            maxLength: 64
+            pattern: '^[A-Za-z0-9._-]{1,64}$'
+            type: string
+      responses:
+        '204':
+          description: The order was deleted.
+          headers:
+            x-correlation-id:
+              description: 'Correlation id for tracing the request across APIM, the backend and logs.'
+              schema:
+                type: string
+        '401':
+          description: Missing or invalid subscription key or access token (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '403':
+          description: The caller is authenticated but not authorized (produced by the gateway).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '404':
+          description: The order was not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '429':
+          description: Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+        '500':
+          description: An unexpected error occurred.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: string
+                title: string
+                status: 0
+                detail: string
+                instance: string
+                traceId: string
+                correlationId: string
+components:
+  schemas:
+    OrderStatus:
+      enum:
+        - Pending
+        - Confirmed
+        - Shipped
+        - Cancelled
+      type: string
+      description: Lifecycle status of an order.
+    OrderItem:
+      required:
+        - sku
+        - quantity
+        - unitPrice
+      type: object
+      properties:
+        sku:
+          maxLength: 40
+          type: string
+          description: Stock keeping unit.
+          example: SKU-KEYBOARD-01
+        quantity:
+          maximum: 1000.0
+          minimum: 1.0
+          type: integer
+          description: Quantity ordered.
+          format: int32
+        unitPrice:
+          maximum: 1000000.0
+          minimum: 0.0
+          exclusiveMinimum: true
+          type: number
+          description: Unit price in the order currency.
+          format: double
+      description: A line item in an order.
+    Order:
+      required:
+        - id
+        - customerId
+        - items
+        - status
+        - totalAmount
+        - currency
+        - createdAt
+      type: object
+      properties:
+        id:
+          type: string
+          description: Order identifier.
+          format: uuid
+        customerId:
+          type: string
+          description: Customer identifier.
+          example: CUST-1001
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          description: Line items.
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalAmount:
+          type: number
+          description: Sum of quantity × unitPrice.
+          format: double
+        currency:
+          type: string
+          description: ISO 4217 currency code.
+          example: USD
+        createdAt:
+          type: string
+          description: Creation time (UTC).
+          format: date-time
+        updatedAt:
+          type: string
+          description: 'Last update time (UTC), or null.'
+          format: date-time
+          nullable: true
+      description: An order (v1 representation).
+    CreateOrderRequest:
+      required:
+        - customerId
+        - items
+      type: object
+      properties:
+        customerId:
+          maxLength: 50
+          type: string
+          description: Customer identifier.
+        items:
+          maxItems: 50
+          minItems: 1
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          description: One to 50 line items.
+        currency:
+          enum:
+            - USD
+            - EUR
+            - GBP
+            - ILS
+          type: string
+          description: ISO 4217 currency code.
+          default: USD
+      description: Request body for creating an order.
+    UpdateOrderRequest:
+      required:
+        - customerId
+        - items
+      type: object
+      properties:
+        customerId:
+          maxLength: 50
+          type: string
+          description: Customer identifier.
+        items:
+          maxItems: 50
+          minItems: 1
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          description: One to 50 line items.
+        currency:
+          enum:
+            - USD
+            - EUR
+            - GBP
+            - ILS
+          type: string
+          description: ISO 4217 currency code. Unchanged when omitted.
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+      description: Request body for replacing an order.
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Problem type URI.
+        title:
+          type: string
+          description: Short summary.
+        status:
+          type: integer
+          description: HTTP status code.
+        detail:
+          type: string
+          description: Explanation specific to this occurrence.
+        instance:
+          type: string
+          description: Request path.
+        traceId:
+          type: string
+          description: W3C trace id.
+        correlationId:
+          type: string
+          description: Correlation id of the request.
+      description: RFC 9457 problem details.
+    ValidationProblemDetails:
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          properties:
+            errors:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+              description: Validation messages keyed by field path.
+      description: Problem details with field-level validation errors.
+  securitySchemes:
+    apiKeyHeader:
+      type: apiKey
+      name: Ocp-Apim-Subscription-Key
+      in: header
+    apiKeyQuery:
+      type: apiKey
+      name: subscription-key
+      in: query
+security:
+  - apiKeyHeader: [ ]
+  - apiKeyQuery: [ ]
+tags:
+  - name: Orders
+    description: 'Create, read, update and delete customer orders.'

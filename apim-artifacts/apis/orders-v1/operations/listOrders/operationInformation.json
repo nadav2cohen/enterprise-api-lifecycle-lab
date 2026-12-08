@@ -1,0 +1,233 @@
+{
+  "id": "/apis/orders-v1/operations/listOrders",
+  "type": "Microsoft.ApiManagement/service/apis/operations",
+  "name": "listOrders",
+  "properties": {
+    "displayName": "List orders",
+    "method": "GET",
+    "urlTemplate": "/orders",
+    "templateParameters": [],
+    "description": "Returns all orders, optionally filtered by status.",
+    "request": {
+      "queryParameters": [
+        {
+          "name": "status",
+          "description": "Return only orders in this status.",
+          "type": "string",
+          "values": [
+            "Pending",
+            "Confirmed",
+            "Shipped",
+            "Cancelled"
+          ],
+          "schemaId": "6b17c4c246346117d890ba2a",
+          "typeName": "OrderStatus"
+        }
+      ],
+      "headers": [
+        {
+          "name": "x-correlation-id",
+          "description": "Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.",
+          "type": "string",
+          "values": [],
+          "schemaId": "6b17c4c246346117d890ba2a",
+          "typeName": "OrdersGetRequest"
+        }
+      ],
+      "representations": []
+    },
+    "responses": [
+      {
+        "statusCode": 200,
+        "description": "The list of orders.",
+        "representations": [
+          {
+            "contentType": "application/json",
+            "examples": {
+              "default": {
+                "value": [
+                  {
+                    "id": "string",
+                    "customerId": "CUST-1001",
+                    "items": [
+                      {
+                        "sku": "SKU-KEYBOARD-01",
+                        "quantity": 0,
+                        "unitPrice": 0
+                      }
+                    ],
+                    "status": "Pending",
+                    "totalAmount": 0,
+                    "currency": "USD",
+                    "createdAt": "string",
+                    "updatedAt": "string"
+                  }
+                ]
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "OrdersGet200ApplicationJsonResponse",
+            "generatedSample": "[\r\n  {\r\n    \"id\": \"string\",\r\n    \"customerId\": \"CUST-1001\",\r\n    \"items\": [\r\n      {\r\n        \"sku\": \"SKU-KEYBOARD-01\",\r\n        \"quantity\": 0,\r\n        \"unitPrice\": 0\r\n      }\r\n    ],\r\n    \"status\": \"Pending\",\r\n    \"totalAmount\": 0,\r\n    \"currency\": \"USD\",\r\n    \"createdAt\": \"string\",\r\n    \"updatedAt\": \"string\"\r\n  }\r\n]",
+            "sample": "[\r\n  {\r\n    \"id\": \"string\",\r\n    \"customerId\": \"CUST-1001\",\r\n    \"items\": [\r\n      {\r\n        \"sku\": \"SKU-KEYBOARD-01\",\r\n        \"quantity\": 0,\r\n        \"unitPrice\": 0\r\n      }\r\n    ],\r\n    \"status\": \"Pending\",\r\n    \"totalAmount\": 0,\r\n    \"currency\": \"USD\",\r\n    \"createdAt\": \"string\",\r\n    \"updatedAt\": \"string\"\r\n  }\r\n]"
+          }
+        ],
+        "headers": [
+          {
+            "name": "x-correlation-id",
+            "description": "Correlation id for tracing the request across APIM, the backend and logs.",
+            "type": "string",
+            "values": [],
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "OrdersGet200x-correlation-idResponseHeader"
+          }
+        ]
+      },
+      {
+        "statusCode": 400,
+        "description": "The request is malformed.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 401,
+        "description": "Missing or invalid subscription key or access token (produced by the gateway).",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 403,
+        "description": "The caller is authenticated but not authorized (produced by the gateway).",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 429,
+        "description": "Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": [
+          {
+            "name": "Retry-After",
+            "description": "Seconds to wait before retrying.",
+            "type": "integer",
+            "values": [],
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "OrdersGet429Retry-AfterResponseHeader"
+          }
+        ]
+      },
+      {
+        "statusCode": 500,
+        "description": "An unexpected error occurred.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      }
+    ],
+    "policies": null,
+    "effectivePath": null
+  }
+}

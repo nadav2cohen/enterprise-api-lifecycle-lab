@@ -1,0 +1,205 @@
+{
+  "id": "/apis/orders-v1/operations/deleteOrder",
+  "type": "Microsoft.ApiManagement/service/apis/operations",
+  "name": "deleteOrder",
+  "properties": {
+    "displayName": "Delete an order",
+    "method": "DELETE",
+    "urlTemplate": "/orders/{orderId}",
+    "templateParameters": [
+      {
+        "name": "orderId",
+        "description": "Order identifier.",
+        "type": "string",
+        "format": "uuid",
+        "required": true,
+        "values": [],
+        "schemaId": "6b17c4c246346117d890ba2a",
+        "typeName": "Orders-orderId-DeleteRequest",
+        "examples": {
+          "default": {
+            "value": "3f1c2a9e-1b7d-4c55-9a0e-000000000001"
+          }
+        }
+      }
+    ],
+    "description": "Deletes an order.",
+    "request": {
+      "queryParameters": [],
+      "headers": [
+        {
+          "name": "x-correlation-id",
+          "description": "Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.",
+          "type": "string",
+          "values": [],
+          "schemaId": "6b17c4c246346117d890ba2a",
+          "typeName": "Orders-orderId-DeleteRequest-1"
+        }
+      ],
+      "representations": []
+    },
+    "responses": [
+      {
+        "statusCode": 204,
+        "description": "The order was deleted.",
+        "representations": [],
+        "headers": [
+          {
+            "name": "x-correlation-id",
+            "description": "Correlation id for tracing the request across APIM, the backend and logs.",
+            "type": "string",
+            "values": [],
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "Orders-orderId-Delete204x-correlation-idResponseHeader"
+          }
+        ]
+      },
+      {
+        "statusCode": 401,
+        "description": "Missing or invalid subscription key or access token (produced by the gateway).",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 403,
+        "description": "The caller is authenticated but not authorized (produced by the gateway).",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 404,
+        "description": "The order was not found.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 429,
+        "description": "Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": [
+          {
+            "name": "Retry-After",
+            "description": "Seconds to wait before retrying.",
+            "type": "integer",
+            "values": [],
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "Orders-orderId-Delete429Retry-AfterResponseHeader"
+          }
+        ]
+      },
+      {
+        "statusCode": 500,
+        "description": "An unexpected error occurred.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      }
+    ],
+    "policies": null,
+    "effectivePath": null
+  }
+}

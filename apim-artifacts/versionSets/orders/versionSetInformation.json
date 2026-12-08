@@ -1,0 +1,12 @@
+{
+  "id": "/apiVersionSets/orders",
+  "type": "Microsoft.ApiManagement/service/apiVersionSets",
+  "name": "orders",
+  "properties": {
+    "displayName": "Orders API",
+    "description": "Orders API versions; consumers call /orders/<version>/...",
+    "versioningScheme": "Segment",
+    "versionQueryName": null,
+    "versionHeaderName": null
+  }
+}

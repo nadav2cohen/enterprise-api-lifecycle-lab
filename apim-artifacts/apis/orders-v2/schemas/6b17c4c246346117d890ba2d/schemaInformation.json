@@ -1,0 +1,270 @@
+{
+  "id": "/apis/orders-v2/schemas/6b17c4c246346117d890ba2d",
+  "type": "Microsoft.ApiManagement/service/apis/schemas",
+  "name": "6b17c4c246346117d890ba2d",
+  "properties": {
+    "contentType": "application/vnd.oai.openapi.components+json",
+    "document": {
+      "components": {
+        "schemas": {
+          "OrderStatus": {
+            "enum": [
+              "Pending",
+              "Confirmed",
+              "Shipped",
+              "Cancelled"
+            ],
+            "type": "string",
+            "description": "Lifecycle status of an order."
+          },
+          "Money": {
+            "required": [
+              "amount",
+              "currency"
+            ],
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "description": "Amount.",
+                "format": "double"
+              },
+              "currency": {
+                "type": "string",
+                "description": "ISO 4217 currency code.",
+                "example": "USD"
+              }
+            },
+            "description": "Monetary amount with currency."
+          },
+          "CustomerReference": {
+            "required": [
+              "id"
+            ],
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Customer identifier.",
+                "example": "CUST-1001"
+              }
+            },
+            "description": "Reference to the customer that placed the order."
+          },
+          "OrderItem": {
+            "required": [
+              "sku",
+              "quantity",
+              "unitPrice",
+              "lineTotal"
+            ],
+            "type": "object",
+            "properties": {
+              "sku": {
+                "type": "string",
+                "description": "Stock keeping unit."
+              },
+              "quantity": {
+                "type": "integer",
+                "description": "Quantity ordered.",
+                "format": "int32"
+              },
+              "unitPrice": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "lineTotal": {
+                "$ref": "#/components/schemas/Money"
+              }
+            },
+            "description": "A line item in an order."
+          },
+          "Order": {
+            "required": [
+              "id",
+              "customer",
+              "items",
+              "status",
+              "total",
+              "createdAt"
+            ],
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Order identifier.",
+                "format": "uuid"
+              },
+              "customer": {
+                "$ref": "#/components/schemas/CustomerReference"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OrderItem"
+                },
+                "description": "Line items."
+              },
+              "status": {
+                "$ref": "#/components/schemas/OrderStatus"
+              },
+              "total": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "createdAt": {
+                "type": "string",
+                "description": "Creation time (UTC).",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "description": "Last update time (UTC), or null.",
+                "format": "date-time",
+                "nullable": true
+              }
+            },
+            "description": "An order (v2 representation)."
+          },
+          "OrderPage": {
+            "required": [
+              "items",
+              "page",
+              "pageSize",
+              "totalCount"
+            ],
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Order"
+                },
+                "description": "Orders on this page."
+              },
+              "page": {
+                "type": "integer",
+                "description": "Current page (1-based).",
+                "format": "int32"
+              },
+              "pageSize": {
+                "type": "integer",
+                "description": "Page size.",
+                "format": "int32"
+              },
+              "totalCount": {
+                "type": "integer",
+                "description": "Total number of matching orders.",
+                "format": "int32"
+              }
+            },
+            "description": "A page of orders."
+          },
+          "ProblemDetails": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Problem type URI."
+              },
+              "title": {
+                "type": "string",
+                "description": "Short summary."
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "detail": {
+                "type": "string",
+                "description": "Explanation specific to this occurrence."
+              },
+              "instance": {
+                "type": "string",
+                "description": "Request path."
+              },
+              "traceId": {
+                "type": "string",
+                "description": "W3C trace id."
+              },
+              "correlationId": {
+                "type": "string",
+                "description": "Correlation id of the request."
+              }
+            },
+            "description": "RFC 9457 problem details."
+          },
+          "ValidationProblemDetails": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "errors": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "Validation messages keyed by field path."
+                  }
+                }
+              }
+            ],
+            "description": "Problem details with field-level validation errors."
+          },
+          "OrdersGetRequest": {
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "default": 1,
+            "x-apim-inline": true
+          },
+          "OrdersGetRequest-1": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "default": 20,
+            "x-apim-inline": true
+          },
+          "OrdersGetRequest-2": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9._-]{1,64}$",
+            "type": "string",
+            "x-apim-inline": true
+          },
+          "OrdersGet200x-correlation-idResponseHeader": {
+            "type": "string",
+            "x-apim-inline": true
+          },
+          "OrdersGet429Retry-AfterResponseHeader": {
+            "type": "integer",
+            "x-apim-inline": true
+          },
+          "Orders-orderId-GetRequest": {
+            "type": "string",
+            "format": "uuid",
+            "x-apim-inline": true
+          },
+          "Orders-orderId-GetRequest-1": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9._-]{1,64}$",
+            "type": "string",
+            "x-apim-inline": true
+          },
+          "Orders-orderId-Get200x-correlation-idResponseHeader": {
+            "type": "string",
+            "x-apim-inline": true
+          },
+          "Orders-orderId-Get429Retry-AfterResponseHeader": {
+            "type": "integer",
+            "x-apim-inline": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "/backends/orders-api-v2",
+  "type": "Microsoft.ApiManagement/service/backends",
+  "name": "orders-api-v2",
+  "properties": {
+    "title": "Orders API v2 (DEV web app)",
+    "description": "Orders API v2 backend. URL differs per environment.",
+    "url": "https://app-orders-api-dev-nc01.azurewebsites.net/api/v2",
+    "protocol": "http",
+    "tls": {
+      "validateCertificateChain": true,
+      "validateCertificateName": true
+    }
+  }
+}

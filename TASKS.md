@@ -72,6 +72,12 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Merge PR #16 → publish DEV → approve PROD (completes the brownfield loop) — run `48015091265`
 - [ ] Owner: decide on the "Allow GitHub Actions to create and approve pull requests" setting
 ## Phase 9 — APIOps CLI (init, extract, compare, dry-run, publish, promote)
+- [x] `apiops init` evaluated (scratch repo); hardened workflows instead (doc 08 Step 1)
+- [x] Filter, normalization, overrides, `scripts/apiops/cli.sh` — design decisions tested on DEV (J-9.1, ADR-022)
+- [x] Extract → `apim-artifacts`; dry runs DEV/PROD; full publish DEV; Toolkit vs CLI comparison (doc 22)
+- [x] Workflows `apiops-cli-extract`, `apiops-cli-publish`; Toolkit publish manual-only; actionlint clean
+- [ ] Merge → `apiops-cli-publish` DEV → owner approves PROD (promotion with the CLI)
+- [ ] CLI extract → PR loop in CI
 ## Phase 10 — API Center + portal + APIM sync + design-only Payments API
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles
 ## Phase 12 — OIDC identities, workflows, environments/approvals

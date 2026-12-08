@@ -223,3 +223,18 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Consequences:** after Phase 8, portal edits in DEV are allowed only as the "brownfield change → extract → PR" demo; PROD portal
   edits are drift (Phase 13). The API `serviceUrl` is informational (routing uses the backend) but should also be overridden per
   environment to avoid confusion in the portal.
+
+## ADR-022 — APIOps CLI is the automatic publisher; artifacts use relative IDs; no full-scope deletion
+- **Status:** Accepted (2026-12-08, Phase 9)
+- **Context:** CLI 1.0.5 writes absolute ARM IDs (source subscription, RG, instance) into 29 of 37 artifact files; its
+  `--delete-unmatched` without `--commit-id` deletes every APIM resource absent from Git, including Terraform-owned loggers,
+  diagnostics, the logger named value and all subscriptions (dry run, J-9.1); API sub-filters reduce the exported specification.
+- **Decision:**
+  1. `apiops-cli-publish` (merge-triggered, DEV → approved PROD) is the only automatic publisher; `apiops-toolkit-publish` is
+     manual-only. Both share the `apim-dev` / `apim-prod` concurrency groups.
+  2. After every extract, `normalize-artifacts.py` rewrites absolute APIM ARM IDs to instance-relative IDs (verified publishable).
+  3. Deletions only incrementally: `--delete-unmatched` is passed only with `--commit-id` (what the commit removed). A full cleanup
+     requires a reviewed dry run and an explicit, manual decision.
+  4. The extract filter excludes Terraform-owned types and subscriptions/groups/gateways; no API sub-filters.
+- **Consequences:** schema-ID churn after spec re-imports is accepted and documented. Portal-only resources in APIM are not removed
+  automatically (drift detection, Phase 13, reports them instead).
