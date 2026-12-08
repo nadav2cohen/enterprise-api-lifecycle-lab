@@ -1,0 +1,57 @@
+# ./scripts/apim/bootstrap-apim-dev.sh  (first run, 2026-12-08 ~08:40 local; policy echo trimmed)
+apim-api-lifecycle-dev-nc01	Developer	https://apim-api-lifecycle-dev-nc01.azure-api.net
+==> Backends (DEV web app app-orders-api-dev-nc01.azurewebsites.net)
+  created: backends/orders-api-v1
+  created: backends/orders-api-v2
+==> Version set
+  created: apiVersionSets/orders
+==> APIs (import openapi/orders-<version>.yaml)
+  created: apis/orders-v1
+           5 operations
+  created: apis/orders-v2
+           2 operations
+==> Policies
+  updated: policies/policy
+  created: apis/orders-v1/policies/policy
+  created: apis/orders-v2/policies/policy
+==> Product
+  created: products/orders
+  created: products/orders/apis/orders-v1
+  created: products/orders/apis/orders-v2
+==> Test subscription (keys are never printed)
+  created: subscriptions/orders-dev-smoke
+==> Summary
+Api        Path    Version    SubscriptionRequired
+---------  ------  ---------  ----------------------
+orders-v1  orders  v1         True
+orders-v2  orders  v2         True
+Next: ./scripts/validation/apim-smoke-test.sh dev
+
+# re-run (idempotency), 2026-12-08
+apim-api-lifecycle-dev-nc01	Developer	https://apim-api-lifecycle-dev-nc01.azure-api.net
+==> Backends (DEV web app app-orders-api-dev-nc01.azurewebsites.net)
+  updated: backends/orders-api-v1
+  updated: backends/orders-api-v2
+==> Version set
+  updated: apiVersionSets/orders
+==> APIs (import openapi/orders-<version>.yaml)
+  updated: apis/orders-v1
+           5 operations
+  updated: apis/orders-v2
+           2 operations
+==> Policies
+  updated: policies/policy
+  updated: apis/orders-v1/policies/policy
+  updated: apis/orders-v2/policies/policy
+==> Product
+  updated: products/orders
+  created: products/orders/apis/orders-v1
+  created: products/orders/apis/orders-v2
+==> Test subscription (keys are never printed)
+  updated: subscriptions/orders-dev-smoke
+==> Summary
+Api        Path    Version    SubscriptionRequired
+---------  ------  ---------  ----------------------
+orders-v1  orders  v1         True
+orders-v2  orders  v2         True
+Next: ./scripts/validation/apim-smoke-test.sh dev

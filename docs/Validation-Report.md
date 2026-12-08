@@ -10,13 +10,13 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 4 | Approved GitHub account verified | Passed | `gh api user`, `gh api user/emails` | 2026-12-07 | `nadav2cohen`, email primary+verified | evidence/phase-0/github-account-verification.md | Plan Free — ADR-010 |
 | 5 | Private GitHub repo created under correct owner | Not Tested | | | | | Awaiting approval |
 | 6 | Application runs locally | Passed | `local-smoke-test.sh` (19 checks) + `dotnet test` (60 unit/integration/contract tests) | 2026-12-07 | 19/19 and 60/60 passed | evidence/local/phase3-smoke-test.txt, evidence/local/phase3-test-results.txt | In-memory data only |
-| 7 | Application runs in Azure | Not Tested | | | | | |
-| 8 | APIM DEV operational | Not Tested | | | | | |
-| 9 | APIM PROD operational | Not Tested | | | | | |
-| 10 | Orders API accessible through APIM | Not Tested | | | | | |
+| 7 | Application runs in Azure | Passed | `deploy-app.sh` + `app-deploy` run `47907626305`; `HealthCheckStatus` metric; `/health` | 2026-12-07 | DEV and PROD `HealthCheckStatus = 100`, `/health` 200 `Healthy` | Implementation-Journal J-6.1, J-6.2 | |
+| 8 | APIM DEV operational | Passed | `apim-smoke-test.sh dev` | 2026-12-08 | 16/16 checks | evidence/azure/phase-7/apim-dev-smoke-test.txt | |
+| 9 | APIM PROD operational | Not Tested | Gateway status endpoint only (`/status-0123456789abcdef` → 200, J-4.7) | 2026-12-07 | Service up; no APIs yet by design (ADR-021) | | Full test after APIOps publish (Phases 8–9) |
+| 10 | Orders API accessible through APIM | Passed (DEV) | `apim-smoke-test.sh dev`: v1/v2 list, CRUD round trip, 401 without key, direct backend 403 | 2026-12-08 | 16/16 checks | evidence/azure/phase-7/apim-dev-smoke-test.txt | PROD after Phases 8–9 |
 | 11 | Repo contains all relevant code | Not Tested | | | | | |
 | 12 | Terraform infrastructure reproducible | Not Tested | | | | | |
-| 13 | GitHub OIDC authentication works | Not Tested | | | | | |
+| 13 | GitHub OIDC authentication works | Passed | `app-deploy` run `47907626305` (`azure/login` with `id-gh-app-<env>`) | 2026-12-07 | DEV and PROD login ✓ after immutable-subject fix | Implementation-Journal J-6.2, ADR-020 | APIOps/Terraform identities tested in Phases 8–12 |
 | 14 | Toolkit extraction works | Not Tested | | | | | |
 | 15 | Toolkit publishing works | Not Tested | | | | | |
 | 16 | CLI extraction works | Not Tested | | | | | |
@@ -33,7 +33,7 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 27 | API security policies enforced | Not Tested | | | | | |
 | 28 | Reusable policy fragments demonstrated | Not Tested | | | | | |
 | 29 | Rate limiting demonstrated | Not Tested | | | | | |
-| 30 | API versioning demonstrated | Not Tested | | | | | |
+| 30 | API versioning demonstrated | Not Tested | Partial: `/orders/v1` and `/orders/v2` via version set `orders` return 200 | 2026-12-08 | Segment versioning works in DEV | evidence/azure/phase-7/apim-dev-smoke-test.txt | Revisions + retirement in Phase 13 |
 | 31 | Environment promotion demonstrated | Not Tested | | | | | |
 | 32 | Drift detection demonstrated | Not Tested | | | | | |
 | 33 | Rollback demonstrated | Not Tested | | | | | |

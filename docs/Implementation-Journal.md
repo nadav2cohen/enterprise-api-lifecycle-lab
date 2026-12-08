@@ -427,3 +427,20 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 7 | `prod` environment gate | owner approved ("Approve PROD now"); agent submitted approval via `pending_deployments` API with comment | — |
 | 8 | `deploy (prod)` | ✓ 6m12s; `HealthCheckStatus` `<no post-deploy bucket yet>` ×7 then `100.0` (~4 min); `/health` → 200 `Healthy`, same version | — |
 | 9 | `terraform plan -detailed-exitcode` shared, dev, prod | shared `No changes`; dev/prod `1 to change`: web app `ip_restriction` has an extra workstation `/32` (3 `Microsoft.Web/sites/write` from the Azure portal by the admin account, 20:09–20:31 UTC) | owner (22:38): keep for now → recorded as known drift; no apply in dev/prod without confirming (PROJECT-STATUS) |
+
+## Session 2026-12-08 morning (owner: "lets continue"; network egress `167.220.x.x`, not the home IP)
+
+### J-7.1 Phase 7 — APIM DEV bootstrap (CLI) and gateway smoke test
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `verify-context.sh` | passed | — |
+| 2 | Original prompt for Phase 7 | the saved transcript keeps only the first 2,000 characters; scope derived from TASKS title, ADR-007/008/016, doc 01 §1.4–1.5 | ADR-021 records the scope |
+| 3 | `az apim api/product/nv list` (dev, prod) | 0 APIs, 0 products, 1 named value `Logger-Credentials--<id>` on each | clean starting point |
+| 4 | `bootstrap-apim-dev.sh --dry-run` | all `would be created`, global policy `would be updated` (default policy exists) | existence probe printed the default policy XML → output discarded |
+| 5 | `bootstrap-apim-dev.sh` | all created; import 5 ops (v1), 2 ops (v2); policy PUTs echoed XML + `WARNING: Not a json response`; the multi-line `@{…}` expression was stored with `&#xA;` | `--output-file /dev/null`; expression made single-line `@(…)` |
+| 6 | `apim-smoke-test.sh dev` (1st) | stopped silently after 2 checks, exit hidden by `tee` | a failing `curl` inside `$(…)` under `set -e`; now recorded as a FAIL with the curl exit code, timeout 60 s |
+| 7 | manual `curl` with key | `200`, seed orders returned via APIM → backend `/api/v1/orders` | — |
+| 8 | `apim-smoke-test.sh dev` (2nd, 3rd) | `16 passed, 0 failed`; direct web app `/health` → `403` (this network's IP is not allow-listed) | — |
+| 9 | `bootstrap-apim-dev.sh` re-run | all `updated`, product links `linked` (link resources have no GET), exit 0 | idempotent |
+| 10 | `GET apis/orders-v1` | `serviceUrl https://<dev-app>/api/v1`, path `orders`, version `v1`, version set `/apiVersionSets/orders`; global policy has no `&#xA;` | — |
+| 11 | `xmllint --noout` policies | `global.xml`: attribute/tag errors — APIM `rawxml` accepts `"` inside a double-quoted attribute and `<string>` generics in text, strict XML does not | single-quoted attribute, `ContainsKey` instead of `GetValueOrDefault<string>`; re-applied; smoke `16 passed, 0 failed` |
