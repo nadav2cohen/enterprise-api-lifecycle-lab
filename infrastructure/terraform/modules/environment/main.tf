@@ -83,6 +83,8 @@ module "id_apiops" {
   federated_subjects  = { "gh-environment-${var.environment}" = local.github_subject }
   role_assignments = {
     apim = { role = "API Management Service Contributor", scope = module.apim.id }
+    # Read-only: the APIOps CLI pre-flight check reads the resource group before every extract/publish (Phase 9, J-9.2).
+    resource-group = { role = "Reader", scope = data.azurerm_resource_group.this.id }
   }
   tags = local.tags
 }

@@ -79,10 +79,13 @@ git status -- apim-artifacts
   Reason: 29 of 37 extracted files contained the source subscription ID (`id`, `apiVersionSetId`, `tagId`, `scope`, `loggerId`),
   which must not be committed to a public repository (CLAUDE.md rule 8) and is noise in PR diffs. The relative form was published
   to DEV and verified (contract unchanged, smoke 16/16).
-- **Expected churn:** APIM regenerates the API **schema ID** on every specification import. After a publish that re-imports a
-  specification, the next extract shows a renamed `apis/<api>/schemas/<id>/` folder and changed `schemaId` values in operation
-  files — no functional change. Rewriting schema IDs to fixed names was tested and **rejected** (APIM created an extra schema and the
-  contract changed; J-9.1).
+- **Schema-ID churn:** APIM regenerates the API **schema ID** on every specification import, so after any publish the next
+  extract renames `apis/<api>/schemas/<id>/` and rewrites `schemaId` in every operation file. Publishing that churn incrementally
+  to PROD would PUT operations referencing a schema ID PROD does not have (J-9.2 #7). `cli.sh extract` therefore runs
+  `suppress-schema-churn.py`: for each API whose **specification is unchanged** against `HEAD`, operation files that differ only in
+  `schemaId`/`typeName` and an unchanged schema document are restored from Git. Real changes are kept (a changed specification
+  keeps all its operation/schema changes and the publish re-imports the spec). Rewriting schema IDs to fixed names was tested and
+  **rejected** (APIM created an extra schema and the contract changed; J-9.1).
 
 ## Step 4 — Dry run and publish
 ```bash
@@ -97,6 +100,8 @@ COMMIT_ID=$(git rev-parse HEAD) ./scripts/apiops/cli.sh publish dev --dry-run   
   `cli.sh` adds `--delete-unmatched` only together with `--commit-id` (deletes what the commit removed).
 - **Never run a full-scope `--delete-unmatched` here:** the dry run planned 8 deletes — both Terraform loggers and diagnostics,
   the logger named value and all subscriptions including `master` (it cannot be combined with `--filter`).
+- **Permissions:** besides API Management Service Contributor on the instance, the CLI needs **Reader on the resource group**
+  (its pre-flight check reads the RG; not skippable in 1.0.5). Terraform grants both to `id-gh-apiops-<env>` (ADR-018, J-9.2).
 - **Actual (2026-12-08):** DEV dry run `15 creates/updates, 7 patches, 0 deletes`; PROD dry run identical, overrides rendered;
   real full publish to DEV → Toolkit view of DEV identical to Git, smoke 16/16; incremental dry runs (dev, prod) OK; guard
   `commit … not found` for an unknown SHA.

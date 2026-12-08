@@ -501,3 +501,16 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 18 | CLI dry run of the Toolkit tree | 9 of 14 artifacts; version set and product links skipped silently | doc 22 §22.3 |
 | 19 | `COMMIT_ID=HEAD … --dry-run` (dev, prod); unknown SHA | OK, 0 deletes; guard `commit … not found` | — |
 | 20 | `actionlint` | no findings (6 workflows) | — |
+
+### J-9.2 CLI in CI: Reader for the APIOps identities, first CLI promotion, schema-ID churn
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | PR #19 merged → `apiops-cli-publish` run `48024538024` | `publish (dev)` ✗ at dry run: `Insufficient permissions to read resource group 'rg-api-lifecycle-dev'` | CLI pre-flight (`ApimClient.validatePreFlight`) always GETs the RG — not skippable |
+| 2 | Terraform: `Reader` on the environment RG for `id-gh-apiops-<env>`; bootstrap ABAC allow-list + Reader (`acdd72a7…`) | targeted plans `-target=module.environment.module.id_apiops`: `1 to add` each (no web-app IP change) | owner approved ("Approve Reader on env RGs") |
+| 3 | `terraform apply tfplan-reader` dev, prod; `bootstrap-azure.sh --yes` | `1 added` ×2; `updated: … (condition)` ×3 | — |
+| 4 | `gh run rerun --failed` | `publish (dev)` ✓ dry run, publish, smoke; DEV contract vs Git (Toolkit view) 0 changes | — |
+| 5 | PROD dry run (local, same commit); owner: "Approve CLI PROD publish" | `15 creates/updates, 7 patches, 0 deletes` → `publish (prod)` ✓, smoke `13 passed`; PROD backends/serviceUrl PROD; spec 828 lines in DEV and PROD | — |
+| 6 | DEV backend description change → `apiops-cli-extract` run `48030390399` | branch with the real change **plus 9 schema-ID churn files** (spec re-import by the previous publish) | — |
+| 7 | incremental dry run of that branch commit (dev, prod) | PROD would get DEV's schema ID + 7 operation PUTs without spec re-import (the J-9.1 #11 failure mode) | branch not merged, deleted |
+| 8 | `suppress-schema-churn.py` (in `cli.sh extract`) on the branch tree | 9 items restored; only `backends/orders-api-v2` remains; negative test (spec change) keeps spec + operation change | — |
+| 9 | incremental dry run of the 1-file commit | dev and prod: `PUT Backend/orders-api-v2` only | — |
