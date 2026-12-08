@@ -1,7 +1,7 @@
 {
   "properties": {
     "displayName": "Orders",
-    "description": "Access to the Orders API (all versions). Subscription key identifies the calling application.",
+    "description": "Access to the Orders API (all versions). Subscription key identifies the calling application. Support: orders-team@example.com.",
     "approvalRequired": false,
     "state": "published",
     "subscriptionRequired": true
