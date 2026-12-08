@@ -552,3 +552,5 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 10 | PR #24 → `api-governance` run `48070613775` | ✓ all steps; `sha256 OK oasdiff_1.42.0_linux_amd64.tar.gz`; self-test `PASS` ×3; lint 0 errors; gate vs `origin/main` `PASS` ×3 | — |
 | 11 | demo draft PR #25 (v1 `DELETE /orders/{orderId}` removed) → run `48070796602` | ✗ only at *Breaking-change gate*: `FAIL openapi/orders-v1.yaml (stage production)`; annotation `openapi/orders-v1.yaml api-removed-without-deprecation` on the PR | PR closed unmerged, branch deleted |
 | 12 | owner approved: `orders-v2.yaml` `x-lifecycle-stage` → `production` | lint 0 errors; gate vs `origin/main` `PASS` (base stage still `development`); from now on v2 is protected | — |
+| 13 | PR #24 (+ v2 stage) runs `48074724028` / `48074724192` ✓ → squash-merged `653dd05`; `main` runs `48074895619`, `48074895513` ✓ | — | — |
+| 14 | ruleset `protect-main` read → add `api-governance` (app 15368) → `PUT` | before/after: only `rules` changed; `rules/branches/main` → `["build-and-test","api-governance"]` | owner approved |
