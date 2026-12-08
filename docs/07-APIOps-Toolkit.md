@@ -114,6 +114,8 @@ DRY_RUN=true ./scripts/apiops/toolkit.sh publish prod   # renders configuration.
     now waits for the key; re-run ✓ (`13 passed`).
   - Extract run `48014728045` after a DEV product-description change: branch with exactly one changed file
     (`products/orders/productInformation.json`); PR opened from the compare page (PR #16).
+  - PR #16 merged → run `48015091265`: DEV ✓, PROD ✓ after approval. Commit mode sent **only** `products/orders` to each instance
+    (the v7.0.4 docs say configuration-defined artifacts are also included; v7.0.4 did not re-put them). PROD description verified.
 
 ## Troubleshooting
 | Symptom | Cause / fix |
