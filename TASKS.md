@@ -94,7 +94,7 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] 11a Workflow `api-governance` (every PR, no credentials); actionlint clean
 - [x] 11a CI run green on PR #24 (`48070613775`); demo PR #25 with a breaking change failed (`48070796602`), closed
 - [ ] (A) 11a Add `api-governance` to the required status checks of `protect-main`
-- [ ] (A) 11a Decide `orders-v2.yaml` `x-lifecycle-stage` (`development` in Git vs `production` in PROD/API Center)
+- [x] (A) 11a `orders-v2.yaml` `x-lifecycle-stage` → `production` (owner approved)
 - [ ] 11b Policy fragments + security profiles (JWT, rate limit, CORS) — DEV via APIOps, PROD after approval (doc 12)
 - [ ] 11c API Center API analysis (linting) — Free plan
 ## Phase 12 — OIDC identities, workflows, environments/approvals

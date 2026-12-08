@@ -551,3 +551,4 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 9 | stage check `x-lifecycle-stage` | orders-v2 `development` in Git vs `production` in API Center (PROD sync) | owner decision |
 | 10 | PR #24 → `api-governance` run `48070613775` | ✓ all steps; `sha256 OK oasdiff_1.42.0_linux_amd64.tar.gz`; self-test `PASS` ×3; lint 0 errors; gate vs `origin/main` `PASS` ×3 | — |
 | 11 | demo draft PR #25 (v1 `DELETE /orders/{orderId}` removed) → run `48070796602` | ✗ only at *Breaking-change gate*: `FAIL openapi/orders-v1.yaml (stage production)`; annotation `openapi/orders-v1.yaml api-removed-without-deprecation` on the PR | PR closed unmerged, branch deleted |
+| 12 | owner approved: `orders-v2.yaml` `x-lifecycle-stage` → `production` | lint 0 errors; gate vs `origin/main` `PASS` (base stage still `development`); from now on v2 is protected | — |

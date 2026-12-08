@@ -97,8 +97,9 @@ git fetch origin main && ./scripts/governance/check-breaking.sh            # bas
 | v1 removal + `DELETE /orders/{orderId} API removed without deprecation` in `err-ignore.txt` | `PASS` | 0 |
 | `OASDIFF_FORMAT=githubactions` | `::error title=api-removed-without-deprecation,file=openapi/orders-v1.yaml::…` | 1 |
 
-- **Observation — v2 stage:** `orders-v2.yaml` declares `x-lifecycle-stage: development` while v2 is published to APIM PROD and appears
-  in API Center as `production` (synced). With `development` the gate does **not** protect v2 (see PROJECT-STATUS, owner decision).
+- **v2 stage corrected:** `orders-v2.yaml` declared `x-lifecycle-stage: development` although v2 is published to APIM PROD (API Center:
+  `production`), so the gate did not protect it. Owner approved `production` (2026-12-08); metadata only, nothing is deployed
+  (APIM is published from `apim-artifacts/`, API Center gets Orders from the PROD sync).
 
 ## Step 3 — CI workflow `api-governance`
 - Trigger: **every** pull request to `main` (no path filter, so the check can be required without blocking unrelated PRs), pushes to

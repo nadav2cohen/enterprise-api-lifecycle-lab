@@ -49,9 +49,7 @@ Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each
 
 3. **API Center:** do not press *Synchronize APIs* on the APIM PROD → API Center blade (doc 09 Step 3) — it would add an unmanaged second source.
 
-4. **Phase 11a decisions (owner):** (a) make `api-governance` a required status check of `protect-main`; (b) `orders-v2.yaml`
-   `x-lifecycle-stage` is `development` but v2 runs in PROD (`production` in API Center) — with `development` the breaking-change
-   gate does not protect v2.
+4. **Phase 11a:** owner approved (2026-12-08): v2 stage `production`, merge, `api-governance` as a required status check.
 
 ## Resume instructions
 ```bash
