@@ -23,10 +23,10 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 17 | CLI dry run works | Passed | `cli.sh publish dev|prod --dry-run`, incremental dry runs | 2026-12-08 | DEV/PROD `15 creates/updates, 7 patches, 0 deletes` | Implementation-Journal J-9.1 | |
 | 18 | CLI publishing works | Passed | workflow `apiops-cli-publish` run `48024538024` (dev → approved prod) | 2026-12-08 | DEV/PROD contract intact (828-line spec), PROD overrides verified, smoke 16/16 and 13/13 | Implementation-Journal J-9.1, J-9.2 | |
 | 19 | Toolkit/CLI artifact compatibility evaluated | Passed | file-tree/JSON/spec/policy comparison; CLI dry run of Toolkit tree | 2026-12-08 | specs and policies identical; CLI skips Toolkit version sets and product links | docs/22-APIOps-Toolkit-vs-CLI.md | Not interchangeable — re-extract to migrate |
-| 20 | API Center contains registered APIs | Not Tested | | | | | |
-| 21 | Design-only API visible in API Center | Not Tested | | | | | |
-| 22 | APIM→API Center sync verified | Not Tested | | | | | |
-| 23 | API Center portal operational | Not Tested | | | | | |
+| 20 | API Center contains registered APIs | Passed | `az apic api list`; spec export + diff | 2026-12-08 | `payments-api` (design, from Git) and Orders API v1/v2 (production, synced); sample `swagger-petstore` removed | Implementation-Journal J-10.1, doc 09 | |
+| 21 | Design-only API visible in API Center | Passed | `register-design-apis.sh` (×3, idempotent); `az apic api show`; spec round trip | 2026-12-08 | stage `design`, 3 custom properties, spec identical to Git | Implementation-Journal J-10.1 | Portal view after doc 10 Step 2 |
+| 22 | APIM→API Center sync verified | Passed | Terraform `apiSources/apim-prod`; `az apic api list`, deployments, spec export | 2026-12-08 | Orders v1/v2 in `production`, deployed to `prod`, OpenAPI imported | Implementation-Journal J-10.1 | `linkState` stays `syncing`; APIM blade does not show the link |
+| 23 | API Center portal operational | Passed | doc 10 Step 3: portal URL, app registration, RBAC, anonymous view, signed-in view (owner, lab account) | 2026-12-08 | Published (200); anonymous: "Sign in required"; signed in: Orders API + Payments API listed | evidence/azure/phase-10/api-center-portal-signed-in.png, Implementation-Journal J-10.1 #15–16 | Synced Orders card has no summary (cosmetic) |
 | 24 | OpenAPI documentation accessible | Not Tested | Locally: /openapi/v1.json, /openapi/v2.json, /swagger return 200 | 2026-12-07 | Local only | evidence/local/phase3-smoke-test.txt | Pending API Center portal / APIM developer portal |
 | 25 | Governance passes for compliant spec | Not Tested | | | | | |
 | 26 | Governance fails for noncompliant spec | Not Tested | | | | | |

@@ -42,7 +42,8 @@ resource "azapi_resource" "environment" {
       description = each.value.description
       kind        = each.value.kind
       server = {
-        type                = "Azure API Management"
+        # Canonical value: an APIM integration rewrites "Azure API Management" to this on its target environment (J-10.1).
+        type                = "azure-api-management"
         managementPortalUri = [each.value.management_portal_uri]
       }
       onboarding = {
@@ -70,4 +71,39 @@ resource "azapi_resource" "metadata_schema" {
       }]
     }
   }
+}
+
+# APIM -> API Center synchronization (one-way). Uses the preview api-version: apiSources do not exist in 2024-03-01.
+resource "azurerm_role_assignment" "apim_reader" {
+  for_each = var.api_sources
+
+  scope                = each.value.apim_id
+  role_definition_name = "API Management Service Reader Role"
+  principal_id         = azapi_resource.service.identity[0].principal_id
+  principal_type       = "ServicePrincipal"
+  description          = "API Center ${var.name}: read APIs for integration ${each.key}"
+}
+
+resource "azapi_resource" "api_source" {
+  for_each = var.api_sources
+
+  type      = "Microsoft.ApiCenter/services/workspaces/apiSources@2024-06-01-preview"
+  name      = each.key
+  parent_id = local.workspace_id
+
+  body = {
+    properties = {
+      importSpecification = each.value.import_specification
+      # Service-relative ID: the API rejects a full ARM ID ("correct format is /workspaces/{0}/environments/{1}", J-10.1).
+      targetEnvironmentId  = "/workspaces/default/environments/${each.value.environment_key}"
+      targetLifecycleStage = each.value.lifecycle_stage
+      azureApiManagementSource = {
+        resourceId = each.value.apim_id
+      }
+    }
+  }
+  response_export_values = ["properties.linkState"]
+
+  # RBAC propagation: the link validates access to APIM when it is created.
+  depends_on = [azurerm_role_assignment.apim_reader, azapi_resource.environment]
 }
