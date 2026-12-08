@@ -69,7 +69,7 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Workflows `apiops-toolkit-extract`, `apiops-toolkit-publish`; GitHub env variables; actionlint clean
 - [x] Merge PR → `publish (dev)` → owner approves `publish (prod)` → PROD smoke (read-only) — run `48013853696` (re-run after key-propagation fix)
 - [x] Run `apiops-toolkit-extract` in CI (product description change) → PR #16
-- [ ] Merge PR #16 → publish DEV → approve PROD (completes the brownfield loop)
+- [x] Merge PR #16 → publish DEV → approve PROD (completes the brownfield loop) — run `48015091265`
 - [ ] Owner: decide on the "Allow GitHub Actions to create and approve pull requests" setting
 ## Phase 9 — APIOps CLI (init, extract, compare, dry-run, publish, promote)
 ## Phase 10 — API Center + portal + APIM sync + design-only Payments API
