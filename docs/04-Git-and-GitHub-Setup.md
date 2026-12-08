@@ -147,6 +147,20 @@ a green status check but 0 approvals. **With a team, set `required_approving_rev
 **Actual:** ruleset id `28930637`, `enforcement: active`, `bypass_actors: []`, rules `deletion, non_fast_forward, pull_request, required_status_checks`.
 Validation of enforcement: see 4.9.
 
+**Update (Phase 11a, 2026-12-08, owner approved):** `api-governance` (doc 11) added as a second required check. Read-modify-write so no
+other rule changes:
+```bash
+RS=$(gh api repos/<owner>/<repo>/rulesets --jq '.[]|select(.name=="protect-main")|.id')
+gh api repos/<owner>/<repo>/rulesets/$RS \
+ | jq '{name,target,enforcement,conditions,bypass_actors,rules} | (.rules[]|select(.type=="required_status_checks").parameters.required_status_checks)
+       += [{"context":"api-governance","integration_id":15368}]' \
+ | gh api -X PUT repos/<owner>/<repo>/rulesets/$RS --input -
+gh api repos/<owner>/<repo>/rules/branches/main --jq '.[]|select(.type=="required_status_checks")|[.parameters.required_status_checks[].context]'
+```
+**GitHub UI:** Settings → Rules → Rulesets → `protect-main` → *Require status checks to pass* → **Add checks** → `api-governance` → **Save changes**.
+**Actual:** only `rules` changed (before/after comparison); effective rules for `main`: `["build-and-test","api-governance"]`.
+The workflow has no path filter, so every PR produces the check; PRs opened before the change need a new push/rebase to get it.
+
 ## 4.9 Step 8 — GitHub Environments (DEV and simulated PROD)
 ```bash
 # dev: deployable only from main

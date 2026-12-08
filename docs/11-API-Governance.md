@@ -110,7 +110,7 @@ git fetch origin main && ./scripts/governance/check-breaking.sh            # bas
 - **Actual (CI, 2026-12-08):** PR #24 run `48070613775` ✓ (oasdiff Linux checksum OK, self-test, lint, gate vs `origin/main`).
   Demo draft PR #25 removing `DELETE /orders/{orderId}` from v1 → run `48070796602` ✗ at *Breaking-change gate* with the annotation
   `api-removed-without-deprecation` on `openapi/orders-v1.yaml`; closed without merging.
-- **Making it blocking:** add `api-governance` to the required status checks of ruleset `protect-main` (owner approval, repo setting).
+- **Blocking:** `api-governance` is a required status check of ruleset `protect-main` since 2026-12-08 (owner approved; doc 04 §4.8).
 
 ## Troubleshooting
 - `npm run lint:openapi` → `ENOENT … .spectral.yaml`: run from the repository root.
