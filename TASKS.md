@@ -84,8 +84,9 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] `api-center/metadata/design-apis.json` + `register-design-apis.sh` — Payments API in stage `design`, metadata, spec round trip (J-10.1)
 - [x] (A) APIM PROD → API Center integration via Terraform (role + `apiSources`) — Orders v1/v2 synced as `production` (J-10.1)
 - [x] (A) Delete auto-created sample API `swagger-petstore`
-- [ ] (A) Apply targeted shared plan: environment `dev` `server.type` → `azure-api-management` (metadata only, J-10.1 #10)
-- [ ] (A) Owner: configure portal Entra ID sign-in in the Azure portal (doc 10 Step 2) → agent validates (doc 10 Step 3)
+- [x] (A) Apply targeted shared plan: environment `dev` `server.type` → `azure-api-management` — applied, `No changes` (J-10.1 #14)
+- [x] (A) Owner: configure portal Entra ID sign-in in the Azure portal (doc 10 Step 2) — published, Entra-only (J-10.1 #15)
+- [ ] Owner: sign in to the portal with the lab account and confirm both APIs are listed (doc 10 Step 3)
 - [ ] Portal screenshots (doc 10)
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles
 ## Phase 12 — OIDC identities, workflows, environments/approvals

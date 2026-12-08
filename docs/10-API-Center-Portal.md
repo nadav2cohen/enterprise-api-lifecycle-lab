@@ -1,7 +1,7 @@
 # 10 — API Center Portal
 
 > Status: **Phase 10 — portal setup documented; owner performs the Entra ID step in the Azure portal** (no API/CLI/Terraform
-> support for the automatic app registration). Baseline captured before setup; post-setup validation in Step 3.
+> support for the automatic app registration). Owner configured it 2026-12-08; signed-in browser check pending (Step 3).
 > Every step follows the standard template below. *Expected* and *Actual* results are kept separate.
 
 <!--
@@ -37,13 +37,13 @@ manual step in Phase 10 and is deliberately not automated (it needs Entra app-re
 source scripts/setup/lab-shell.sh && ./scripts/setup/verify-context.sh
 N=apic-<prefix>-<suffix>; LOC=westeurope
 curl -s -o /dev/null -w "%{http_code}\n" "https://$N.portal.$LOC.azure-apicenter.ms"
-T=$(az account get-access-token --resource https://azure-apicenter.net --query accessToken -o tsv)
-curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $T" "https://$N.data.$LOC.azure-apicenter.ms/workspaces/default/apis"
 az ad app list --display-name "$N-apic-aad" --query "[].appId" -o tsv
 az role assignment list --scope "$(az apic show -g rg-<prefix>-shared -n $N --query id -o tsv)" -o table
 ```
-- **Actual (2026-12-08 15:10, owner account):** portal `404` (not published); data plane `401`; no app registration; no role
-  assignments on the API center.
+- **Actual (2026-12-08 15:10, owner account):** portal `404` (not published); no app registration; no role assignments on the API center.
+- **Note — no CLI check of the data plane:** `az account get-access-token --resource https://azure-apicenter.net` fails with
+  `AADSTS65002` (the Azure CLI client is not pre-authorized for the API Center data plane), so a `curl` with that token sends an empty
+  bearer and returns `401` regardless of the setup. Validate data access in the browser (Step 3).
 
 ## Step 2 — Configure Entra ID sign-in (Azure portal, owner)
 - **Prerequisites:** permission to create app registrations in the tenant (default user setting, or Application Developer) and to
@@ -67,10 +67,17 @@ az role assignment create --role "Azure API Center Data Reader" --assignee-objec
 
 ## Step 3 — Validation (after setup)
 Re-run the Step 1 commands, then sign in to the portal.
-- **Expected:** portal `200`; data plane `200` listing `payments-api` and the Orders API; app registration present; the owner holds
-  *Azure API Center Data Reader*; in the browser, after sign-in, both APIs are listed and filterable by lifecycle stage
-  (`design`, `production`), and the Payments API shows its OpenAPI definition.
-- **Actual:** *pending — owner performs Step 2.*
+```bash
+az ad app list --display-name "$N-apic-aad" --query "[].{appId:appId,aud:signInAudience,spa:spa.redirectUris,secrets:length(passwordCredentials)}"
+```
+- **Expected:** portal `200`; app registration present (single tenant, SPA redirect = portal URL, no secret); the owner holds
+  *Azure API Center Data Reader*; anonymous visitors see no APIs; after sign-in both APIs are listed and filterable by lifecycle
+  stage (`design`, `production`), and the Payments API shows its OpenAPI definition.
+- **Actual (2026-12-08 15:16):** portal `200`; `apic-<prefix>-<suffix>-apic-aad`, `AzureADMyOrg`, SPA redirect
+  `https://apic-<prefix>-<suffix>.portal.westeurope.azure-apicenter.ms`, 0 secrets; *Azure API Center Data Reader* → owner (user);
+  anonymous browser: "Sign in required — Sign in or create an account to view APIs" (no APIs listed). The sign-in popup requests
+  `https://azure-apicenter.net/Data.Read.All` from the lab tenant.
+- **Signed-in check:** *pending — owner signs in with the lab account* (the agent's browser holds only non-lab accounts; CLAUDE.md rule 1).
 
 ## Troubleshooting
 - Portal shows no APIs after sign-in → the user lacks *Azure API Center Data Reader* (assignment can take a few minutes), or
