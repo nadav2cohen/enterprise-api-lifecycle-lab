@@ -1,0 +1,438 @@
+openapi: 3.0.3
+info:
+  title: Payments API
+  version: 0.1.0
+  description: |
+    **Design-stage contract — not implemented and not deployed to any gateway.**
+    Proposed API for authorizing and capturing payments for orders, and for refunds. Published in Azure API Center
+    with lifecycle stage `design` so that consumers can review the contract before any implementation starts
+    (Enterprise API Lifecycle lab, Phase 10). Data, amounts and identifiers are synthetic.
+
+    **Authentication (planned):** APIM subscription key (`Ocp-Apim-Subscription-Key`) for the calling application and
+    a Microsoft Entra ID access token (`Authorization: Bearer`) with app roles `Payments.Read` / `Payments.Write`.
+  contact:
+    name: Payments Platform Team (sample)
+    email: payments-team@example.com
+    url: https://github.com/example-org/enterprise-api-lifecycle-lab
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  x-lifecycle-stage: design
+  x-owning-team: payments-platform
+  x-data-classification: confidential
+servers:
+  - url: https://{apimHost}/payments/v1
+    description: API Management gateway (planned)
+    variables:
+      apimHost:
+        default: apim-api-lifecycle-dev-example.azure-api.net
+        description: Host name of the APIM gateway for the target environment.
+tags:
+  - name: Payments
+    description: Authorize, capture and query payments for orders.
+  - name: Refunds
+    description: Refund captured payments.
+security:
+  - subscriptionKey: []
+    bearerAuth: []
+paths:
+  /payments:
+    post:
+      operationId: createPayment
+      summary: Authorize a payment
+      description: Authorizes a payment for an order. Idempotent per `Idempotency-Key`.
+      tags: [Payments]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+            example:
+              orderId: 3f1c2a9e-1b7d-4c55-9a0e-000000000001
+              amount: { value: 124.80, currency: USD }
+              method: card
+      responses:
+        '201':
+          description: The payment was authorized.
+          headers:
+            Location:
+              description: URL of the new payment.
+              schema:
+                type: string
+                format: uri
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    get:
+      operationId: listPayments
+      summary: List payments for an order
+      description: Returns the payments of one order, newest first.
+      tags: [Payments]
+      parameters:
+        - name: orderId
+          in: query
+          required: true
+          description: Order whose payments are returned.
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The payments of the order.
+          headers:
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /payments/{paymentId}:
+    get:
+      operationId: getPayment
+      summary: Get a payment
+      description: Returns one payment.
+      tags: [Payments]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The payment.
+          headers:
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /payments/{paymentId}/capture:
+    post:
+      operationId: capturePayment
+      summary: Capture an authorized payment
+      description: Captures the full authorized amount. Only payments in status `Authorized` can be captured.
+      tags: [Payments]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The payment was captured.
+          headers:
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /payments/{paymentId}/refunds:
+    post:
+      operationId: createRefund
+      summary: Refund a captured payment
+      description: Refunds part or all of a captured payment. The sum of refunds cannot exceed the captured amount.
+      tags: [Refunds]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRefundRequest'
+            example:
+              amount: { value: 25.00, currency: USD }
+              reason: Item returned
+      responses:
+        '201':
+          description: The refund was created.
+          headers:
+            x-correlation-id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    subscriptionKey:
+      type: apiKey
+      in: header
+      name: Ocp-Apim-Subscription-Key
+      description: APIM subscription key. Identifies the calling application; it is not user authentication.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Microsoft Entra ID access token for the Payments API audience (app roles Payments.Read / Payments.Write).
+  parameters:
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      description: Payment identifier.
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated key (UUID recommended). Repeating a request with the same key returns the first result.
+      schema:
+        type: string
+        maxLength: 64
+    CorrelationId:
+      name: x-correlation-id
+      in: header
+      required: false
+      description: Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.
+      schema:
+        type: string
+        maxLength: 64
+        pattern: '^[A-Za-z0-9._-]{1,64}$'
+  headers:
+    CorrelationId:
+      description: Correlation id for tracing the request across APIM, the backend and logs.
+      schema:
+        type: string
+  responses:
+    ValidationFailed:
+      description: The request failed validation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Unauthorized:
+      description: Missing or invalid subscription key or access token (produced by the gateway).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: The caller is authenticated but not authorized (produced by the gateway).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: The payment was not found.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflict:
+      description: The payment is not in a state that allows the operation, or the idempotency key was reused with a different body.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    TooManyRequests:
+      description: Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ServerError:
+      description: An unexpected error occurred.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+  schemas:
+    Money:
+      type: object
+      description: An amount in a currency.
+      required: [value, currency]
+      properties:
+        value:
+          type: number
+          format: double
+          minimum: 0.01
+          description: Amount in major units.
+          example: 124.80
+        currency:
+          type: string
+          description: ISO 4217 currency code.
+          pattern: '^[A-Z]{3}$'
+          example: USD
+    PaymentMethod:
+      type: string
+      description: Payment method.
+      enum: [card, bankTransfer, wallet]
+    PaymentStatus:
+      type: string
+      description: Lifecycle status of a payment.
+      enum: [Authorized, Captured, Declined, Refunded, PartiallyRefunded, Voided]
+    CreatePaymentRequest:
+      type: object
+      description: Request to authorize a payment for an order.
+      required: [orderId, amount, method]
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          description: Order being paid (Orders API).
+        amount:
+          $ref: '#/components/schemas/Money'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+    Payment:
+      type: object
+      description: A payment for an order.
+      required: [id, orderId, amount, method, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Payment identifier.
+        orderId:
+          type: string
+          format: uuid
+          description: Order being paid.
+        amount:
+          $ref: '#/components/schemas/Money'
+        refundedAmount:
+          $ref: '#/components/schemas/Money'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        createdAt:
+          type: string
+          format: date-time
+          description: Authorization time (UTC).
+        capturedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Capture time (UTC), if captured.
+    CreateRefundRequest:
+      type: object
+      description: Request to refund part or all of a captured payment.
+      required: [amount]
+      properties:
+        amount:
+          $ref: '#/components/schemas/Money'
+        reason:
+          type: string
+          maxLength: 200
+          description: Free-text reason shown to support staff.
+    Refund:
+      type: object
+      description: A refund of a captured payment.
+      required: [id, paymentId, amount, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Refund identifier.
+        paymentId:
+          type: string
+          format: uuid
+          description: Refunded payment.
+        amount:
+          $ref: '#/components/schemas/Money'
+        reason:
+          type: string
+          description: Reason given by the caller.
+        createdAt:
+          type: string
+          format: date-time
+          description: Refund time (UTC).
+    ProblemDetails:
+      type: object
+      description: RFC 9457 problem details.
+      properties:
+        type:
+          type: string
+          description: URI reference identifying the problem type.
+        title:
+          type: string
+          description: Short summary of the problem.
+        status:
+          type: integer
+          description: HTTP status code.
+        detail:
+          type: string
+          description: Explanation specific to this occurrence.
+        instance:
+          type: string
+          description: URI reference of this occurrence.
+        correlationId:
+          type: string
+          description: Correlation id of the request.

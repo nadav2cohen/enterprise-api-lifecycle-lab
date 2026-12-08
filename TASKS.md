@@ -80,6 +80,13 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Schema-ID churn suppression at extract (J-9.2)
 - [x] CLI extract → PR loop in CI — PR #21 → run `48031562709` (approved PROD)
 ## Phase 10 — API Center + portal + APIM sync + design-only Payments API
+- [x] Design-first contract `openapi/payments-v1.yaml` (spectral:oas clean)
+- [x] `api-center/metadata/design-apis.json` + `register-design-apis.sh` — Payments API in stage `design`, metadata, spec round trip (J-10.1)
+- [x] (A) APIM PROD → API Center integration via Terraform (role + `apiSources`) — Orders v1/v2 synced as `production` (J-10.1)
+- [x] (A) Delete auto-created sample API `swagger-petstore`
+- [ ] (A) Apply targeted shared plan: environment `dev` `server.type` → `azure-api-management` (metadata only, J-10.1 #10)
+- [ ] (A) Owner: configure portal Entra ID sign-in in the Azure portal (doc 10 Step 2) → agent validates (doc 10 Step 3)
+- [ ] Portal screenshots (doc 10)
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles
 ## Phase 12 — OIDC identities, workflows, environments/approvals
 ## Phase 13 — Versions/revisions, monitoring KQL, drift, rollback, retirement

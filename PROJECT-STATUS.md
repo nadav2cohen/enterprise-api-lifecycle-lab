@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-08 10:30 · **Current phase:** 10 (API Center) · **State:** ▶ Phase 9 complete: CLI is the automatic publisher; brownfield loop DEV → PR → approved PROD
+**Last updated:** 2026-12-08 15:20 · **Current phase:** 10 (API Center) · **State:** ▶ Inventory complete (Payments design-only from Git, Orders synced from APIM PROD); portal Entra setup pending (owner)
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -24,7 +24,8 @@
 | 7 APIM bootstrap | ✅ DEV: backends, version set, APIs v1/v2, policies, product, test subscription; smoke 16/16 (portal screenshots pending) |
 | 8 APIOps Toolkit | ✅ Extract/publish workflows; PROD promotion with overrides (approved ×2); brownfield loop PR #16; open: Actions-create-PR setting |
 | 9 APIOps CLI | ✅ Extract/dry run/publish/promote in CI; Reader on env RG; schema-ID churn suppression; brownfield loop PR #21 (approved PROD) |
-| 10–15 | ⏳ |
+| 10 API Center | 🟡 Payments API (design) from Git; APIM PROD integration (Terraform) → Orders v1/v2 `production`; sample removed (J-10.1, ADR-023). Open: portal Entra setup (owner, doc 10), `dev` env `server.type` plan |
+| 11–15 | ⏳ |
 
 ## Azure resources created
 See `docs/Deployment-Inventory.md`: 4 RGs, state storage, 2 Terraform CI identities, 11 role assignments (bootstrap) + 34 Terraform resources.
@@ -44,6 +45,10 @@ Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each
 1. State-backend network access for GitHub-hosted runners (currently workstation IP only) — needed before Phase 12.
 2. The temporary storage network exception will need to be re-opened in later sessions when the workstation IP changes.
    Disconnect the corporate VPN for Terraform runs (its egress IP is not allowed, doc 18 §18.1).
+
+3. **Phase 10 open items:** (a) owner configures API Center portal sign-in in the Azure portal (doc 10 Step 2), then the agent
+   validates (doc 10 Step 3); (b) approve the targeted shared plan `-target=module.api_center` (environment `dev` `server.type`
+   metadata only). Do not press *Synchronize APIs* on the APIM PROD → API Center blade (doc 09 Step 3).
 
 ## Resume instructions
 ```bash

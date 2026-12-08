@@ -76,6 +76,15 @@ module "api_center" {
     }
   }
 
+  # Runtime inventory: APIM PROD only (ADR-004 — Free plan allows one source). DEV and design-stage APIs come from Git.
+  api_sources = {
+    apim-prod = {
+      apim_id         = local.apim_ids.prod
+      environment_key = "prod"
+      lifecycle_stage = "production"
+    }
+  }
+
   metadata_schemas = {
     business-owner = {
       schema      = jsonencode({ type = "string", title = "Business owner", description = "Accountable business owner (team or person)." })

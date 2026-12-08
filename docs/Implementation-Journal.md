@@ -516,3 +516,19 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 9 | incremental dry run of the 1-file commit | dev and prod: `PUT Backend/orders-api-v2` only | — |
 | 10 | PR #20 merged (no artifact change → no publish); `apiops-cli-extract` run `48031244618` from `main` | `schema-ID churn suppressed in 9 item(s)`; branch with exactly `backends/orders-api-v2` → PR #21 | — |
 | 11 | PR #21 merged → `apiops-cli-publish` run `48031562709`; owner: "Approve this PROD change" | dev ✓; prod ✓: dry run `1 creates/updates`, `PUT Backend/orders-api-v2`, smoke `13 passed`; PROD description updated, PROD URL/title kept (overrides) | — |
+
+### J-10.1 Phase 10 — API Center: design-only Payments API, APIM PROD sync, sample removal, portal preparation
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `openapi/payments-v1.yaml` → `spectral lint` with `extends: ["spectral:oas"]` | `No results with a severity of 'error' found!`, 0 warnings | lab ruleset follows in Phase 11 (`npm run lint:openapi` → `ENOENT` until then) |
+| 2 | `register-design-apis.sh` (1st real run) | version ID `v1` rejected: API Center names need 3–90 chars `[a-zA-Z0-9-]` | `versionId` `v1-0` in `design-apis.json` |
+| 3 | `register-design-apis.sh` (2nd and 3rd run), `--dry-run` | API, version, definition `created/updated`; catalog `payments-api  design`; dry run changes nothing | — |
+| 4 | `az apic api show`, `definition export-specification` + `diff` | stage `design`; `business-owner`, `data-classification=confidential`, `api-audience=internal`; spec identical to Git except trailing newline | — |
+| 5 | Terraform `api_sources` (module api-center), targeted plan (role + apiSource) | `2 to add, 0 to change, 0 to destroy`; no App Service plan / web app change | owner: "Approve APIM PROD sync" |
+| 6 | `terraform apply` (1st) | role assignment created; apiSource rejected: `targetEnvironmentId` full ARM ID — `correct format is /workspaces/{0}/environments/{1}` | service-relative `/workspaces/default/environments/<env>` |
+| 7 | `terraform apply` (2nd) | apiSource `apim-prod` created 12:15 UTC; Orders API (IDs generated, numeric) with versions `v1`, `v2`, stage `production`, deployments to `prod` (`…/orders/v1`, `…/orders/v2`), OpenAPI 3.0.0 specs imported (2 paths each) | — |
+| 8 | `linkState` (14:21, 14:59, 15:15 local) | `syncing` throughout although the inventory was complete | documented (doc 09 Step 3); success judged by inventory |
+| 9 | APIM PROD → *API Center* blade (owner screenshot) | onboarding card "Synchronize APIs" still shown — the blade does not display API-Center-side integrations | doc 09: do not press it (would create a 2nd, unmanaged source) |
+| 10 | targeted plan `-target=module.api_center` | `1 to change`: environment `prod` `server.type` `azure-api-management` → `Azure API Management`; the integration had rewritten it at 12:15:54 UTC | module uses `azure-api-management`; plan now: `dev` metadata-only in-place update (owner approval pending) |
+| 11 | `az rest DELETE …/apis/swagger-petstore` (owner approved) | deleted; `GET` → `404`; inventory: `payments-api`, Orders API | — |
+| 12 | portal baseline: portal URL, data plane `GET /workspaces/default/apis`, `az ad app list`, role assignments on the API center | `404`; `401`; no `apic-<prefix>-<suffix>-apic-aad`; none | owner configures Entra ID in the Azure portal (doc 10 Step 2) |

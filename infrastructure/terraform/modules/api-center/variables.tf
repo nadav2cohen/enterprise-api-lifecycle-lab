@@ -44,3 +44,17 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "api_sources" {
+  description = <<-EOT
+    API Management instances synchronized into the inventory (API Center "integrations", Phase 10). Key = integration name.
+    The service's system identity gets API Management Service Reader on each instance. Free plan: at most 1 source.
+  EOT
+  type = map(object({
+    apim_id              = string
+    environment_key      = string                     # key of var.environments the synchronized APIs are deployed to
+    lifecycle_stage      = string                     # design, development, testing, preview, production, deprecated, retired
+    import_specification = optional(string, "always") # always | ondemand | never
+  }))
+  default = {}
+}

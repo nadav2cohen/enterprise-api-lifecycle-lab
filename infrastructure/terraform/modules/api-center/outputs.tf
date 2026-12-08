@@ -14,3 +14,7 @@ output "principal_id" {
 output "environment_ids" {
   value = { for k, e in azapi_resource.environment : k => e.id }
 }
+
+output "api_source_link_states" {
+  value = { for k, s in azapi_resource.api_source : k => try(s.output.properties.linkState, null) }
+}

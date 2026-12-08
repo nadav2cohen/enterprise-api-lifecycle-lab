@@ -57,6 +57,18 @@ Totals: shared 8 · dev 13 · prod 13 resources. Drift check: `No changes` ×3. 
 
 APIM PROD: no APIs/products by design (ADR-021) until APIOps publish (Phases 8–9). Cost impact: none.
 
+## API Center content (actual, 2026-12-08, Phase 10 — doc 09, ADR-023)
+| Entity | Created by | Notes |
+|---|---|---|
+| Role assignment *API Management Service Reader Role* on APIM PROD → API center system identity | Terraform (`module.api_center`) | read-only |
+| Integration `apim-prod` (`apiSources`, `2024-06-01-preview`) → environment `prod`, stage `production` | Terraform | Free plan: the single allowed source |
+| Orders API, versions `v1`/`v2`, deployments to `prod` | integration (sync from APIM PROD) | generated numeric IDs |
+| `payments-api`, version `v1-0`, definition `openapi` (stage `design`) | `api-center/scripts/register-design-apis.sh` | from `openapi/payments-v1.yaml` |
+| ~~`swagger-petstore`~~ | auto-created sample | **deleted** 2026-12-08 (owner approval) |
+| Portal Entra app registration `apic-<prefix>-<suffix>-apic-aad` | owner, Azure portal (doc 10) | *pending* |
+
+Cost impact: none (API Center Free plan).
+
 ## GitHub resources (actual)
 Public repository `<owner>/enterprise-api-lifecycle-lab`; ruleset `protect-main`; environments `dev`, `prod` (required reviewer);
 secret scanning + push protection; Dependabot (doc 04).

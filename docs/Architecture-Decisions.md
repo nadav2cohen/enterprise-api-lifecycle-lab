@@ -240,3 +240,22 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
   5. Schema-ID churn is removed at extract time when an API's specification is unchanged (`suppress-schema-churn.py`).
 - **Consequences:** schema-ID churn after spec re-imports is accepted and documented. Portal-only resources in APIM are not removed
   automatically (drift detection, Phase 13, reports them instead).
+
+## ADR-023 — API Center inventory sources: APIM PROD sync for runtime, Git for design-stage APIs; Entra-only portal
+- **Status:** Accepted (2026-12-08, Phase 10; owner approved the PROD integration and the portal/sample-API steps)
+- **Context:** The Free plan allows **one** linked API source (ADR-004). The inventory must show both what runs in PROD and APIs that
+  exist only as reviewed contracts. The portal's automatic Entra app registration has no ARM/CLI/Terraform API.
+- **Decision:**
+  1. **Runtime inventory = APIM PROD integration** (`apiSources/apim-prod`, `importSpecification = always`, environment `prod`,
+     stage `production`), owned by Terraform together with its *API Management Service Reader Role* assignment for the API
+     center's system identity. Entries created by the sync are never edited by hand or by scripts.
+  2. **Design-stage APIs are registered from Git**: `api-center/metadata/design-apis.json` + `openapi/*.yaml`, applied by the
+     idempotent `api-center/scripts/register-design-apis.sh` (create-or-update; no deletes). Custom metadata keys must match the
+     Terraform metadata schemas. When such an API is implemented and published to PROD through APIOps, the sync adds the runtime
+     entry; the design entry is then retired (stage `retired`) or deleted by an explicit change.
+  3. **Portal access = Microsoft Entra ID only** (no anonymous access); users/groups get *Azure API Center Data Reader*. The app
+     registration is created once by the owner in the Azure portal (doc 10).
+  4. Auto-created sample content (`swagger-petstore`) is removed.
+- **Consequences:** DEV APIs are not in the inventory (pre-production copy of PROD). Synchronized API/version IDs are generated
+  (numeric) — scripts query by title. The integration normalizes environment `server.type` to `azure-api-management`; Terraform uses
+  that value. The `apiSources` type exists only in a preview api-version (`2024-06-01-preview`) and may change.

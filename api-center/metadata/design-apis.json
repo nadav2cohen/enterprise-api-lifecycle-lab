@@ -1,0 +1,30 @@
+{
+  "$comment": "Design-stage APIs registered in Azure API Center from Git (Phase 10, doc 09, ADR-023). IDs need 3-90 chars [a-zA-Z0-9-] (hence v1-0). Runtime APIs come from the APIM PROD integration instead. customProperties keys must match the Terraform metadata schemas (business-owner, data-classification, api-audience).",
+  "apis": [
+    {
+      "apiId": "payments-api",
+      "title": "Payments API",
+      "type": "rest",
+      "summary": "Proposed API to authorize, capture and refund payments for orders (design stage, not implemented).",
+      "description": "Design-first contract published for review before implementation. No backend and no gateway deployment exist yet.",
+      "contacts": [{ "name": "Payments Platform Team (sample)", "email": "payments-team@example.com" }],
+      "license": { "name": "MIT", "url": "https://opensource.org/licenses/MIT" },
+      "customProperties": {
+        "business-owner": "Payments Platform Team (sample)",
+        "data-classification": "confidential",
+        "api-audience": "internal"
+      },
+      "versions": [
+        {
+          "versionId": "v1-0",
+          "title": "v1 (design)",
+          "lifecycleStage": "design",
+          "definitionId": "openapi",
+          "definitionTitle": "OpenAPI 3.0",
+          "specification": { "name": "openapi", "version": "3.0.3" },
+          "file": "openapi/payments-v1.yaml"
+        }
+      ]
+    }
+  ]
+}

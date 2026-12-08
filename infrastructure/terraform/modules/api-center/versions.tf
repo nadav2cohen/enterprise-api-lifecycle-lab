@@ -4,5 +4,8 @@ terraform {
       source  = "Azure/azapi"
       version = "~> 2.14"
     }
+    azurerm = {
+      source = "hashicorp/azurerm"
+    }
   }
 }
