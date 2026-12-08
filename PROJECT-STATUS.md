@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-08 15:25 · **Current phase:** 11 (Governance) · **State:** ▶ Phase 10 complete: API Center inventory (Git + APIM PROD sync) and Entra-only portal validated
+**Last updated:** 2026-12-08 15:50 · **Current phase:** 11 (Governance) · **State:** ▶ 11a design-time governance built and validated locally; PR + CI pending
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -25,7 +25,8 @@
 | 8 APIOps Toolkit | ✅ Extract/publish workflows; PROD promotion with overrides (approved ×2); brownfield loop PR #16; open: Actions-create-PR setting |
 | 9 APIOps CLI | ✅ Extract/dry run/publish/promote in CI; Reader on env RG; schema-ID churn suppression; brownfield loop PR #21 (approved PROD) |
 | 10 API Center | ✅ Payments API (design) from Git; APIM PROD integration (Terraform) → Orders v1/v2 `production`; sample removed; portal Entra-only, signed-in view verified (J-10.1, ADR-023) |
-| 11–15 | ⏳ |
+| 11 Governance | 🟡 11a: Spectral ruleset + self-test, oasdiff stage-aware gate, `api-governance` workflow (J-11.1, ADR-024). 11b/11c open |
+| 12–15 | ⏳ |
 
 ## Azure resources created
 See `docs/Deployment-Inventory.md`: 4 RGs, state storage, 2 Terraform CI identities, 11 role assignments (bootstrap) + 34 Terraform resources.
@@ -47,6 +48,8 @@ Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each
    Disconnect the corporate VPN for Terraform runs (its egress IP is not allowed, doc 18 §18.1).
 
 3. **API Center:** do not press *Synchronize APIs* on the APIM PROD → API Center blade (doc 09 Step 3) — it would add an unmanaged second source.
+
+4. **Phase 11a:** owner approved (2026-12-08): v2 stage `production`, merge, `api-governance` as a required status check.
 
 ## Resume instructions
 ```bash

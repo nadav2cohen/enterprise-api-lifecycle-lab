@@ -89,6 +89,14 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Owner: sign in to the portal with the lab account — both APIs listed (J-10.1 #16)
 - [x] Portal screenshot `evidence/azure/phase-10/api-center-portal-signed-in.png`
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles
+- [x] 11a Spectral lab ruleset + negative fixtures + self-test (`npm run lint:openapi` works)
+- [x] 11a oasdiff stage-aware breaking-change gate + exceptions file
+- [x] 11a Workflow `api-governance` (every PR, no credentials); actionlint clean
+- [x] 11a CI run green on PR #24 (`48070613775`); demo PR #25 with a breaking change failed (`48070796602`), closed
+- [ ] (A) 11a Add `api-governance` to the required status checks of `protect-main`
+- [x] (A) 11a `orders-v2.yaml` `x-lifecycle-stage` → `production` (owner approved)
+- [ ] 11b Policy fragments + security profiles (JWT, rate limit, CORS) — DEV via APIOps, PROD after approval (doc 12)
+- [ ] 11c API Center API analysis (linting) — Free plan
 ## Phase 12 — OIDC identities, workflows, environments/approvals
 ## Phase 13 — Versions/revisions, monitoring KQL, drift, rollback, retirement
 ## Phase 14 — 13 demo scenarios end-to-end, evidence, validation matrix

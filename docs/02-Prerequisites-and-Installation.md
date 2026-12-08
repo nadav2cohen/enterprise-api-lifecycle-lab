@@ -119,7 +119,7 @@ Directory: repository root.
 
 ```bash
 npm ci                                       # APIOps CLI + Spectral from package-lock.json
-./scripts/prerequisites/install-tools.sh     # oasdiff + Toolkit binaries (macOS arm64/x64, Linux x64); --force to reinstall
+./scripts/prerequisites/install-tools.sh     # oasdiff + Toolkit binaries (macOS arm64/x64, Linux x64); --force to reinstall; --oasdiff-only (CI)
 source scripts/setup/lab-shell.sh            # adds tools/bin and node_modules/.bin to PATH
 apiops --version; spectral --version; oasdiff --version
 ```

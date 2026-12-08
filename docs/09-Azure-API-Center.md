@@ -44,7 +44,7 @@ DEV is therefore not synchronized; it is a short-lived pre-production copy of wh
 - Operations: authorize, capture, list, get, refund (`/payments`, `/payments/{paymentId}`, `…/capture`, `…/refunds`).
 - **Validation (2026-12-08):** `npx spectral lint --ruleset <tmp>/.spectral.yaml openapi/payments-v1.yaml` with
   `extends: ["spectral:oas"]` → `No results with a severity of 'error' found!`, no warnings. The lab ruleset
-  (`governance/spectral/.spectral.yaml`) is added in Phase 11 (doc 11); until then `npm run lint:openapi` fails with `ENOENT`.
+  (`governance/spectral/.spectral.yaml`, doc 11) was added in Phase 11a; `npm run lint:openapi` → 0 errors, 0 warnings.
 
 ## Step 2 — Register design-stage APIs from Git
 - **Prerequisites:** `az extension add --name apic-extension`; **Azure API Center Service Contributor** (or Contributor) on the API center.

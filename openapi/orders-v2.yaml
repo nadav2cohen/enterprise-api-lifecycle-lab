@@ -17,7 +17,7 @@ info:
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
-  x-lifecycle-stage: development
+  x-lifecycle-stage: production
   x-owning-team: orders-platform
   x-data-classification: internal
 servers:

@@ -1,0 +1,76 @@
+# Design-time API governance (Phase 11, doc 11, ADR-024): Spectral lint + oasdiff breaking-change gate for openapi/*.yaml.
+# Runs on every pull request (no path filter) so it can be a required status check; it finishes in seconds when nothing
+# relevant changed. No cloud credentials: safe for pull requests from forks.
+name: api-governance
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'openapi/**'
+      - 'governance/**'
+      - 'scripts/governance/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/api-governance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-governance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-governance:
+    name: api-governance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (full history for the base comparison)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install pinned Spectral (package-lock.json)
+        run: npm ci --no-audit --no-fund
+
+      - name: Install pinned oasdiff (SHA-256 verified)
+        run: ./scripts/prerequisites/install-tools.sh --oasdiff-only
+
+      - name: Ruleset self-test (negative fixtures must fail as expected)
+        run: ./scripts/governance/test-ruleset.sh
+
+      - name: Spectral lint (annotations)
+        run: npx spectral lint --ruleset governance/spectral/.spectral.yaml --format github-actions --fail-severity error openapi/*.yaml
+
+      - name: Spectral lint (report)
+        if: always()
+        run: npm run lint:openapi -- --format text
+
+      - name: Breaking-change gate (oasdiff)
+        env:
+          OASDIFF_FORMAT: githubactions
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT_NAME" in
+            pull_request) base="origin/$BASE_REF" ;;
+            push) base="$BEFORE" ;;
+            *) base="HEAD~1" ;;
+          esac
+          if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
+            echo "No base commit to compare against; skipping."; exit 0
+          fi
+          echo "Base: $base"
+          ./scripts/governance/check-breaking.sh "$base"

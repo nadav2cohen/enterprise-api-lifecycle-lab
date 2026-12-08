@@ -536,3 +536,19 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 14 | owner: "approve" → `terraform apply /tmp/tfplan-apic-envtype`; plan `-target=module.api_center` | `0 added, 1 changed`; then `No changes` | — |
 | 15 | owner configured portal Entra ID; re-check | portal `200`; app registration single tenant, SPA redirect = portal URL, 0 secrets; Data Reader → owner; anonymous view "Sign in required", no APIs | signed-in check by the owner (lab account not in the agent's browser) |
 | 16 | owner signs in to the portal (lab account), consent once | Orders API and Payments API listed; screenshot `evidence/azure/phase-10/api-center-portal-signed-in.png` (browser bar cropped) | Orders card empty: synced `summary` = null, `description` = APIM version set description (cosmetic) |
+
+### J-11.1 Phase 11a — Spectral ruleset, oasdiff gate, `api-governance` workflow
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | spec survey (`js-yaml`): info keys, servers, security, error responses of the 3 contracts | consistent: `x-` metadata, `https://{apimHost}/<api>/v<n>`, `subscriptionKey`+`bearerAuth`, problem+json, 401/429 everywhere | rules encode these conventions |
+| 2 | `spectral lint` with the lab ruleset on `openapi/*.yaml` | `No results with a severity of 'error' found!`, 0 warnings | — |
+| 3 | lint `noncompliant.yaml` (`-f json`) | 20 findings; all lab rules except `lab-security-subscription-key`, `lab-info-owning-team` (need security present / a value) | 2nd fixture `noncompliant-security.yaml` |
+| 4 | `test-ruleset.sh` | `PASS` ×3; with a wrong `# expect:` → `FAIL`, `missing: lab-made-up-rule`, `unexpected: lab-security-subscription-key`, exit 1 | — |
+| 5 | `check-breaking.sh` cases (no change / v1 operation removed / design operation removed / v1 file deleted / err-ignore entry) | `PASS` / `FAIL` exit 1 / `WARN` / `FAIL … removed while stage production` / `PASS` | — |
+| 6 | `OASDIFF_FORMAT=githubactions` | annotation indented by the script and pointing at the temp base copy | no indent for non-text formats; temp path → `openapi/` |
+| 7 | `install-tools.sh --oasdiff-only`; full run | oasdiff only; full run unchanged | — |
+| 8 | `actionlint` 1.7.12 (darwin_arm64, checksum OK, temp dir) | no findings, 7 workflows | — |
+| 9 | stage check `x-lifecycle-stage` | orders-v2 `development` in Git vs `production` in API Center (PROD sync) | owner decision |
+| 10 | PR #24 → `api-governance` run `48070613775` | ✓ all steps; `sha256 OK oasdiff_1.42.0_linux_amd64.tar.gz`; self-test `PASS` ×3; lint 0 errors; gate vs `origin/main` `PASS` ×3 | — |
+| 11 | demo draft PR #25 (v1 `DELETE /orders/{orderId}` removed) → run `48070796602` | ✗ only at *Breaking-change gate*: `FAIL openapi/orders-v1.yaml (stage production)`; annotation `openapi/orders-v1.yaml api-removed-without-deprecation` on the PR | PR closed unmerged, branch deleted |
+| 12 | owner approved: `orders-v2.yaml` `x-lifecycle-stage` → `production` | lint 0 errors; gate vs `origin/main` `PASS` (base stage still `development`); from now on v2 is protected | — |

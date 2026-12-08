@@ -1,0 +1,145 @@
+# Lab API design ruleset (Phase 11, doc 11, ADR-024). Applies to the design-first contracts in openapi/.
+# Severity: error = blocks the pull request; warn = reported only.
+# Run (repo root): npm run lint:openapi   — CI: .github/workflows/api-governance.yml
+extends:
+  - [spectral:oas, all]
+
+rules:
+  # --- Built-in rules made blocking -------------------------------------------------------------
+  info-contact: error
+  info-description: error
+  info-license: error
+  operation-description: error
+  operation-operationId: error
+  operation-tags: error
+  operation-tag-defined: error
+  contact-properties: error
+  oas3-api-servers: error
+  # Server URLs use a {apimHost} variable; the example host in the default is not a real endpoint.
+  oas3-server-not-example.com: off
+
+  # --- Ownership metadata (mirrors the API Center metadata schemas, ADR-023) --------------------
+  lab-info-owning-team:
+    description: info.x-owning-team names the accountable team.
+    message: "info.x-owning-team is required (kebab-case team id)."
+    severity: error
+    given: $.info
+    then:
+      field: x-owning-team
+      function: pattern
+      functionOptions: { match: "^[a-z][a-z0-9-]+$" }
+  lab-info-data-classification:
+    description: info.x-data-classification uses the API Center data-classification values.
+    message: "info.x-data-classification must be one of public, internal, confidential, restricted."
+    severity: error
+    given: $.info
+    then:
+      field: x-data-classification
+      function: enumeration
+      functionOptions: { values: [public, internal, confidential, restricted] }
+  lab-info-lifecycle-stage:
+    description: info.x-lifecycle-stage uses the API Center lifecycle stages.
+    message: "info.x-lifecycle-stage must be an API Center lifecycle stage."
+    severity: error
+    given: $.info
+    then:
+      field: x-lifecycle-stage
+      function: enumeration
+      functionOptions: { values: [design, development, testing, preview, production, deprecated, retired] }
+  lab-info-metadata-present:
+    description: Ownership metadata is mandatory.
+    severity: error
+    given: $.info
+    then:
+      - { field: x-owning-team, function: truthy }
+      - { field: x-data-classification, function: truthy }
+      - { field: x-lifecycle-stage, function: truthy }
+
+  # --- Gateway contract (APIM, segment versioning ADR-021) --------------------------------------
+  lab-server-apim-versioned:
+    description: Consumers call the APIM gateway over HTTPS; the major version is the last path segment.
+    message: "Server URL must be https://{apimHost}/<api-path>/v<major>: {{value}}"
+    severity: error
+    given: $.servers[*].url
+    then:
+      function: pattern
+      functionOptions: { match: "^https://\\{apimHost\\}/[a-z][a-z0-9-]*/v[0-9]+$" }
+  lab-security-subscription-key:
+    description: Every API requires an APIM subscription key (global security requirement).
+    message: "Global security must include subscriptionKey."
+    severity: error
+    given: $.security[*]
+    then:
+      field: subscriptionKey
+      function: defined
+  lab-security-global-defined:
+    description: A global security requirement is mandatory.
+    severity: error
+    given: $
+    then:
+      field: security
+      function: truthy
+
+  # --- Naming ------------------------------------------------------------------------------------
+  lab-path-kebab-case:
+    description: Path segments are lower-case kebab-case; parameters are camelCase.
+    message: "Path {{property}} is not kebab-case."
+    severity: error
+    given: $.paths
+    then:
+      field: "@key"
+      function: pattern
+      functionOptions: { match: "^(/([a-z][a-z0-9-]*|\\{[a-z][a-zA-Z0-9]*\\}))+$" }
+  lab-operation-id-camel-case:
+    description: operationId is camelCase (used for SDK method and APIM operation names).
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch,head,options].operationId
+    then:
+      function: casing
+      functionOptions: { type: camel }
+  lab-schema-properties-camel-case:
+    description: Schema property names are camelCase.
+    severity: warn
+    given: $.components.schemas[*].properties
+    then:
+      field: "@key"
+      function: casing
+      functionOptions: { type: camel }
+
+  # --- Errors: RFC 9457 problem details, gateway responses documented ----------------------------
+  lab-error-problem-json:
+    description: 4xx/5xx responses use application/problem+json (RFC 9457).
+    message: "Error response {{path}} must use application/problem+json."
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch].responses[?(@property.match(/^[45]/))].content
+    then:
+      field: "@key"
+      function: pattern
+      functionOptions: { match: "^application/problem\\+json$" }
+  lab-operation-gateway-errors:
+    description: The gateway can answer 401 (no/invalid key or token) and 429 (rate limit) on every operation.
+    message: "Operation must document {{property}} (produced by APIM)."
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch].responses
+    then:
+      - { field: "401", function: truthy }
+      - { field: "429", function: truthy }
+  lab-429-retry-after:
+    description: 429 responses document the Retry-After header.
+    severity: warn
+    given: $.paths[*][get,put,post,delete,patch].responses.429
+    then:
+      field: headers.Retry-After
+      function: truthy
+  lab-operation-success-response:
+    description: Every operation documents at least one 2xx response.
+    severity: error
+    given: $.paths[*][get,put,post,delete,patch].responses
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          patternProperties: { "^2[0-9]{2}$": {} }
+          minProperties: 1
+          anyOf: [{ required: ["200"] }, { required: ["201"] }, { required: ["202"] }, { required: ["204"] }]
