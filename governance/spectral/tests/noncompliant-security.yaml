@@ -1,0 +1,35 @@
+# Negative fixture: global security without subscriptionKey; malformed team id.
+# expect: lab-info-owning-team lab-security-subscription-key
+openapi: 3.0.3
+info:
+  title: Noncompliant security
+  version: 1.0.0
+  description: Fixture.
+  contact: { name: Team, email: team@example.com, url: https://example.org }
+  license: { name: MIT, url: https://opensource.org/licenses/MIT }
+  x-owning-team: Orders Team
+  x-data-classification: internal
+  x-lifecycle-stage: design
+servers:
+  - url: https://{apimHost}/fixture/v1
+    variables:
+      apimHost: { default: apim.example.net }
+tags:
+  - name: Fixture
+    description: Fixture.
+security:
+  - bearerAuth: []
+paths:
+  /items:
+    get:
+      operationId: listItems
+      summary: List items
+      description: Lists items.
+      tags: [Fixture]
+      responses:
+        "200": { description: OK. }
+        "401": { description: Unauthorized. }
+        "429": { description: Too many requests., headers: { Retry-After: { schema: { type: integer } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }

@@ -1,0 +1,33 @@
+# Negative fixture: every lab rule is violated at least once. Used by scripts/governance/test-ruleset.sh.
+# expect: info-contact info-description info-license lab-429-retry-after lab-error-problem-json lab-info-data-classification lab-info-lifecycle-stage lab-info-metadata-present lab-operation-gateway-errors lab-operation-id-camel-case lab-operation-success-response lab-path-kebab-case lab-schema-properties-camel-case lab-security-global-defined lab-server-apim-versioned operation-description
+openapi: 3.0.3
+info:
+  title: Noncompliant API
+  version: 1.0.0
+  x-data-classification: secret
+  x-lifecycle-stage: live
+servers:
+  - url: http://example.com/api
+tags:
+  - name: Things
+    description: Things.
+paths:
+  /Things_List/:
+    get:
+      operationId: List_Things
+      summary: List things
+      tags: [Things]
+      responses:
+        "400":
+          description: Bad request.
+          content:
+            application/json:
+              schema: { type: object }
+        "429":
+          description: Too many requests.
+components:
+  schemas:
+    Thing:
+      type: object
+      properties:
+        Thing_Name: { type: string }

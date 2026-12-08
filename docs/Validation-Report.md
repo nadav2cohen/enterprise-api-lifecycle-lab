@@ -28,8 +28,8 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 22 | APIM→API Center sync verified | Passed | Terraform `apiSources/apim-prod`; `az apic api list`, deployments, spec export | 2026-12-08 | Orders v1/v2 in `production`, deployed to `prod`, OpenAPI imported | Implementation-Journal J-10.1 | `linkState` stays `syncing`; APIM blade does not show the link |
 | 23 | API Center portal operational | Passed | doc 10 Step 3: portal URL, app registration, RBAC, anonymous view, signed-in view (owner, lab account) | 2026-12-08 | Published (200); anonymous: "Sign in required"; signed in: Orders API + Payments API listed | evidence/azure/phase-10/api-center-portal-signed-in.png, Implementation-Journal J-10.1 #15–16 | Synced Orders card has no summary (cosmetic) |
 | 24 | OpenAPI documentation accessible | Not Tested | Locally: /openapi/v1.json, /openapi/v2.json, /swagger return 200 | 2026-12-07 | Local only | evidence/local/phase3-smoke-test.txt | Pending API Center portal / APIM developer portal |
-| 25 | Governance passes for compliant spec | Not Tested | | | | | |
-| 26 | Governance fails for noncompliant spec | Not Tested | | | | | |
+| 25 | Governance passes for compliant spec | Passed | `npm run lint:openapi`; `check-breaking.sh` (no change); `test-ruleset.sh` | 2026-12-08 | 3 contracts: 0 errors, 0 warnings; gate `PASS` ×3 | Implementation-Journal J-11.1, doc 11 | CI run: J-11.1 |
+| 26 | Governance fails for noncompliant spec | Passed | negative fixtures (self-test); oasdiff on a temporarily broken v1 | 2026-12-08 | fixtures fail with exactly the expected rule codes; v1 operation removal → `FAIL`, exit 1 | Implementation-Journal J-11.1, doc 11 | Required status check pending owner decision |
 | 27 | API security policies enforced | Not Tested | | | | | |
 | 28 | Reusable policy fragments demonstrated | Not Tested | | | | | |
 | 29 | Rate limiting demonstrated | Not Tested | | | | | |

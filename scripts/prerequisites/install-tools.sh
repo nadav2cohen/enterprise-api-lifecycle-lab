@@ -4,12 +4,14 @@
 #   - APIOps Toolkit v7.0.4      -> tools/apiops-toolkit/{extractor,publisher}
 # Every download is verified against a pinned SHA-256 (oasdiff: published checksums.txt; Toolkit: GitHub release digests).
 # Node tools (APIOps CLI, Spectral) are installed separately with `npm ci` (package.json / package-lock.json).
-# Usage (from repo root): ./scripts/prerequisites/install-tools.sh [--force]
+# Usage (from repo root): ./scripts/prerequisites/install-tools.sh [--force] [--oasdiff-only]
+#   --oasdiff-only: skip the Toolkit (CI governance job, Phase 11)
 # Supported: macOS (arm64, x64), Linux x64. Windows: see docs/02 (PowerShell alternative).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TOOLS="$ROOT/tools"
-FORCE="${1:-}"
+FORCE=""; OASDIFF_ONLY=false
+for a in "$@"; do case "$a" in --force) FORCE=--force ;; --oasdiff-only) OASDIFF_ONLY=true ;; *) echo "unknown option $a" >&2; exit 2 ;; esac; done
 
 OASDIFF_VERSION="1.42.0"
 TOOLKIT_VERSION="v7.0.4"
@@ -57,6 +59,8 @@ else
   tar -xzf "$tmp/$OASDIFF_ASSET" -C "$tmp" oasdiff
   install -m 0755 "$tmp/oasdiff" "$TOOLS/bin/oasdiff"
 fi
+
+if $OASDIFF_ONLY; then "$TOOLS/bin/oasdiff" --version; exit 0; fi
 
 # ---- APIOps Toolkit (extractor + publisher) ----
 for tool in extractor publisher; do

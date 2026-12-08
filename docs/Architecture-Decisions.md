@@ -259,3 +259,19 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Consequences:** DEV APIs are not in the inventory (pre-production copy of PROD). Synchronized API/version IDs are generated
   (numeric) — scripts query by title. The integration normalizes environment `server.type` to `azure-api-management`; Terraform uses
   that value. The `apiSources` type exists only in a preview api-version (`2024-06-01-preview`) and may change.
+
+## ADR-024 — Design-time governance: Spectral ruleset + stage-aware oasdiff gate on every pull request
+- **Status:** Accepted (2026-12-08, Phase 11a)
+- **Context:** Contracts in `openapi/` are the source for APIM (via APIOps) and API Center. Style problems and breaking changes must be
+  caught before merge, but design-stage contracts (e.g. Payments) must stay free to change.
+- **Decision:**
+  1. One lab ruleset `governance/spectral/.spectral.yaml`: `spectral:oas` (all) + `lab-*` rules for ownership metadata (same values
+     as the API Center metadata schemas), APIM server URL with the major version segment, subscription-key security, naming,
+     RFC 9457 error bodies and gateway responses (401/429). `error` blocks; `warn` informs.
+  2. The ruleset is tested: negative fixtures declare the exact rule codes they must trigger (`scripts/governance/test-ruleset.sh`).
+  3. oasdiff compares each contract with the PR base. Breaking changes fail only when the **base** stage is `preview`, `production` or
+     `deprecated`; earlier stages are reported. Released files cannot be deleted. Breaking redesigns become a new major version file.
+  4. Exceptions are explicit lines in `governance/oasdiff/err-ignore.txt`, reviewed through CODEOWNERS.
+  5. Workflow `api-governance` runs on every PR (no path filter) without cloud credentials, so it can be a required check.
+- **Consequences:** `info.x-lifecycle-stage` in Git becomes load-bearing and must match reality (API Center shows the synced stage).
+  Generated backend OpenAPI documents are not linted (they are verified by contract tests, doc 05).

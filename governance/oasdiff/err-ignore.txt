@@ -1,0 +1,4 @@
+# Approved exceptions to the breaking-change gate (oasdiff --err-ignore, Phase 11, doc 11, ADR-024).
+# One line per accepted change, copied from the oasdiff text output, e.g.:
+#   GET /orders api removed without deprecation
+# Every entry needs a reviewed pull request (CODEOWNERS: /governance/). Prefer a new major version file instead.
