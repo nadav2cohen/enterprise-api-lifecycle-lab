@@ -1,0 +1,12 @@
+{
+  "id": "/apis/orders-v1/tagDescriptions/Orders",
+  "type": "Microsoft.ApiManagement/service/apis/tagDescriptions",
+  "name": "Orders",
+  "properties": {
+    "tagId": "/tags/Orders",
+    "displayName": "Orders",
+    "description": "Create, read, update and delete customer orders.",
+    "externalDocsDescription": null,
+    "externalDocsUrl": null
+  }
+}

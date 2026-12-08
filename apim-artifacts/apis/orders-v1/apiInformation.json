@@ -1,0 +1,46 @@
+{
+  "id": "/apis/orders-v1",
+  "type": "Microsoft.ApiManagement/service/apis",
+  "name": "orders-v1",
+  "properties": {
+    "displayName": "Orders API",
+    "apiRevision": "1",
+    "description": "Design-first contract for the Orders API, version 1, as exposed to consumers through Azure API Management.\nSample API for the Enterprise API Lifecycle lab. Data is synthetic and held in memory.\n\n**Authentication:** every call requires an APIM subscription key (`Ocp-Apim-Subscription-Key`) that identifies the\ncalling application, and — once the security profile is enforced — a Microsoft Entra ID access token (`Authorization: Bearer`).\nResponses `401`, `403` and `429` are produced by the gateway, not by the backend.\n",
+    "subscriptionRequired": true,
+    "serviceUrl": "https://app-orders-api-dev-nc01.azurewebsites.net/api/v1",
+    "backendId": null,
+    "path": "orders",
+    "protocols": [
+      "https"
+    ],
+    "mcpProperties": null,
+    "a2aProperties": null,
+    "isAgent": false,
+    "agent": null,
+    "jsonRpcProperties": null,
+    "authenticationSettings": {
+      "oAuth2": null,
+      "openid": null,
+      "oAuth2AuthenticationSettings": [],
+      "openidAuthenticationSettings": []
+    },
+    "subscriptionKeyParameterNames": {
+      "header": "Ocp-Apim-Subscription-Key",
+      "query": "subscription-key",
+      "bearer": null
+    },
+    "contact": {
+      "name": "Orders Platform Team (sample)",
+      "url": "https://github.com/example-org/enterprise-api-lifecycle-lab",
+      "email": "orders-team@example.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "isCurrent": true,
+    "apiVersion": "v1",
+    "apiVersionSetId": "/apiVersionSets/orders",
+    "effectivePath": null
+  }
+}

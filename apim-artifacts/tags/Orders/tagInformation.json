@@ -1,0 +1,8 @@
+{
+  "id": "/tags/Orders",
+  "type": "Microsoft.ApiManagement/service/tags",
+  "name": "Orders",
+  "properties": {
+    "displayName": "Orders"
+  }
+}

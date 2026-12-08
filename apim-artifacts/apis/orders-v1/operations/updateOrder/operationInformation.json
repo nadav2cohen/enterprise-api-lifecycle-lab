@@ -1,0 +1,286 @@
+{
+  "id": "/apis/orders-v1/operations/updateOrder",
+  "type": "Microsoft.ApiManagement/service/apis/operations",
+  "name": "updateOrder",
+  "properties": {
+    "displayName": "Replace an order",
+    "method": "PUT",
+    "urlTemplate": "/orders/{orderId}",
+    "templateParameters": [
+      {
+        "name": "orderId",
+        "description": "Order identifier.",
+        "type": "string",
+        "format": "uuid",
+        "required": true,
+        "values": [],
+        "schemaId": "6b17c4c246346117d890ba2a",
+        "typeName": "Orders-orderId-PutRequest",
+        "examples": {
+          "default": {
+            "value": "3f1c2a9e-1b7d-4c55-9a0e-000000000001"
+          }
+        }
+      }
+    ],
+    "description": "Replaces the customer, items, currency and optionally the status of an existing order.",
+    "request": {
+      "queryParameters": [],
+      "headers": [
+        {
+          "name": "x-correlation-id",
+          "description": "Optional caller-supplied correlation id (1–64 chars, `[A-Za-z0-9._-]`). Generated when absent.",
+          "type": "string",
+          "values": [],
+          "schemaId": "6b17c4c246346117d890ba2a",
+          "typeName": "Orders-orderId-PutRequest-1"
+        }
+      ],
+      "representations": [
+        {
+          "contentType": "application/json",
+          "examples": {
+            "default": {
+              "value": {
+                "customerId": "string",
+                "items": [
+                  {
+                    "sku": "SKU-KEYBOARD-01",
+                    "quantity": 0,
+                    "unitPrice": 0
+                  }
+                ],
+                "currency": "USD",
+                "status": "Pending"
+              }
+            }
+          },
+          "schemaId": "6b17c4c246346117d890ba2a",
+          "typeName": "UpdateOrderRequest",
+          "generatedSample": "{\r\n  \"customerId\": \"string\",\r\n  \"items\": [\r\n    {\r\n      \"sku\": \"SKU-KEYBOARD-01\",\r\n      \"quantity\": 0,\r\n      \"unitPrice\": 0\r\n    }\r\n  ],\r\n  \"currency\": \"USD\",\r\n  \"status\": \"Pending\"\r\n}",
+          "sample": "{\r\n  \"customerId\": \"string\",\r\n  \"items\": [\r\n    {\r\n      \"sku\": \"SKU-KEYBOARD-01\",\r\n      \"quantity\": 0,\r\n      \"unitPrice\": 0\r\n    }\r\n  ],\r\n  \"currency\": \"USD\",\r\n  \"status\": \"Pending\"\r\n}"
+        }
+      ]
+    },
+    "responses": [
+      {
+        "statusCode": 200,
+        "description": "The updated order.",
+        "representations": [
+          {
+            "contentType": "application/json",
+            "examples": {
+              "default": {
+                "value": {
+                  "id": "string",
+                  "customerId": "CUST-1001",
+                  "items": [
+                    {
+                      "sku": "SKU-KEYBOARD-01",
+                      "quantity": 0,
+                      "unitPrice": 0
+                    }
+                  ],
+                  "status": "Pending",
+                  "totalAmount": 0,
+                  "currency": "USD",
+                  "createdAt": "string",
+                  "updatedAt": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "Order",
+            "generatedSample": "{\r\n  \"id\": \"string\",\r\n  \"customerId\": \"CUST-1001\",\r\n  \"items\": [\r\n    {\r\n      \"sku\": \"SKU-KEYBOARD-01\",\r\n      \"quantity\": 0,\r\n      \"unitPrice\": 0\r\n    }\r\n  ],\r\n  \"status\": \"Pending\",\r\n  \"totalAmount\": 0,\r\n  \"currency\": \"USD\",\r\n  \"createdAt\": \"string\",\r\n  \"updatedAt\": \"string\"\r\n}",
+            "sample": "{\r\n  \"id\": \"string\",\r\n  \"customerId\": \"CUST-1001\",\r\n  \"items\": [\r\n    {\r\n      \"sku\": \"SKU-KEYBOARD-01\",\r\n      \"quantity\": 0,\r\n      \"unitPrice\": 0\r\n    }\r\n  ],\r\n  \"status\": \"Pending\",\r\n  \"totalAmount\": 0,\r\n  \"currency\": \"USD\",\r\n  \"createdAt\": \"string\",\r\n  \"updatedAt\": \"string\"\r\n}"
+          }
+        ],
+        "headers": [
+          {
+            "name": "x-correlation-id",
+            "description": "Correlation id for tracing the request across APIM, the backend and logs.",
+            "type": "string",
+            "values": [],
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "Orders-orderId-Put200x-correlation-idResponseHeader"
+          }
+        ]
+      },
+      {
+        "statusCode": 400,
+        "description": "The request failed validation.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "customerId": [
+                      "customerId is required."
+                    ]
+                  },
+                  "correlationId": "5186b928496b41ba9db217d142767514"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ValidationProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\r\n  \"title\": \"One or more validation errors occurred.\",\r\n  \"status\": 400,\r\n  \"errors\": {\r\n    \"customerId\": [\r\n      \"customerId is required.\"\r\n    ]\r\n  },\r\n  \"correlationId\": \"5186b928496b41ba9db217d142767514\"\r\n}",
+            "sample": "{\r\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\r\n  \"title\": \"One or more validation errors occurred.\",\r\n  \"status\": 400,\r\n  \"errors\": {\r\n    \"customerId\": [\r\n      \"customerId is required.\"\r\n    ]\r\n  },\r\n  \"correlationId\": \"5186b928496b41ba9db217d142767514\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 401,
+        "description": "Missing or invalid subscription key or access token (produced by the gateway).",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 403,
+        "description": "The caller is authenticated but not authorized (produced by the gateway).",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 404,
+        "description": "The order was not found.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      },
+      {
+        "statusCode": 429,
+        "description": "Rate limit exceeded (produced by the gateway). Retry after the number of seconds in `Retry-After`.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": [
+          {
+            "name": "Retry-After",
+            "description": "Seconds to wait before retrying.",
+            "type": "integer",
+            "values": [],
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "Orders-orderId-Put429Retry-AfterResponseHeader"
+          }
+        ]
+      },
+      {
+        "statusCode": 500,
+        "description": "An unexpected error occurred.",
+        "representations": [
+          {
+            "contentType": "application/problem+json",
+            "examples": {
+              "default": {
+                "value": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "traceId": "string",
+                  "correlationId": "string"
+                }
+              }
+            },
+            "schemaId": "6b17c4c246346117d890ba2a",
+            "typeName": "ProblemDetails",
+            "generatedSample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}",
+            "sample": "{\r\n  \"type\": \"string\",\r\n  \"title\": \"string\",\r\n  \"status\": 0,\r\n  \"detail\": \"string\",\r\n  \"instance\": \"string\",\r\n  \"traceId\": \"string\",\r\n  \"correlationId\": \"string\"\r\n}"
+          }
+        ],
+        "headers": []
+      }
+    ],
+    "policies": null,
+    "effectivePath": null
+  }
+}

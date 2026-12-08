@@ -1,0 +1,12 @@
+{
+  "id": "/apis/orders-v2/tagDescriptions/Orders",
+  "type": "Microsoft.ApiManagement/service/apis/tagDescriptions",
+  "name": "Orders",
+  "properties": {
+    "tagId": "/tags/Orders",
+    "displayName": "Orders",
+    "description": "Read customer orders.",
+    "externalDocsDescription": null,
+    "externalDocsUrl": null
+  }
+}

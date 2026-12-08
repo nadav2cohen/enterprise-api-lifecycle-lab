@@ -19,10 +19,10 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 13 | GitHub OIDC authentication works | Passed | `app-deploy` run `47907626305` (`azure/login` with `id-gh-app-<env>`) | 2026-12-07 | DEV and PROD login ✓ after immutable-subject fix | Implementation-Journal J-6.2, ADR-020 | APIOps/Terraform identities tested in Phases 8–12 |
 | 14 | Toolkit extraction works | Passed | local `toolkit.sh extract`; workflow `apiops-toolkit-extract` run `48014728045` | 2026-12-08 | 14 files, round trip identical; CI extract captured a portal-style change as a 1-file diff | Implementation-Journal J-8.1 | PR creation by Actions disabled (compare link) |
 | 15 | Toolkit publishing works | Passed | workflow `apiops-toolkit-publish` run `48013853696` (dev → approved prod) | 2026-12-08 | 12 artifacts per env; PROD overrides verified; smoke dev 16/16, prod 13/13 (read-only) | Implementation-Journal J-8.1 | |
-| 16 | CLI extraction works | Not Tested | | | | | |
-| 17 | CLI dry run works | Not Tested | | | | | |
-| 18 | CLI publishing works | Not Tested | | | | | |
-| 19 | Toolkit/CLI artifact compatibility evaluated | Not Tested | | | | | Known folder-name difference |
+| 16 | CLI extraction works | Passed (local) | `cli.sh extract` with filter + normalization | 2026-12-08 | 23 resources, 25 files, no absolute IDs | Implementation-Journal J-9.1 | CI extract run pending |
+| 17 | CLI dry run works | Passed | `cli.sh publish dev|prod --dry-run`, incremental dry runs | 2026-12-08 | DEV/PROD `15 creates/updates, 7 patches, 0 deletes` | Implementation-Journal J-9.1 | |
+| 18 | CLI publishing works | Passed (DEV, local) | full publish to DEV; Toolkit view compared with Git; smoke | 2026-12-08 | contract identical, smoke 16/16 | Implementation-Journal J-9.1 | PROD via workflow pending |
+| 19 | Toolkit/CLI artifact compatibility evaluated | Passed | file-tree/JSON/spec/policy comparison; CLI dry run of Toolkit tree | 2026-12-08 | specs and policies identical; CLI skips Toolkit version sets and product links | docs/22-APIOps-Toolkit-vs-CLI.md | Not interchangeable — re-extract to migrate |
 | 20 | API Center contains registered APIs | Not Tested | | | | | |
 | 21 | Design-only API visible in API Center | Not Tested | | | | | |
 | 22 | APIM→API Center sync verified | Not Tested | | | | | |
