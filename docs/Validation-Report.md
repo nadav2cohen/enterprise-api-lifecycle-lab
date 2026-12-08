@@ -17,8 +17,8 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 11 | Repo contains all relevant code | Not Tested | | | | | |
 | 12 | Terraform infrastructure reproducible | Not Tested | | | | | |
 | 13 | GitHub OIDC authentication works | Passed | `app-deploy` run `47907626305` (`azure/login` with `id-gh-app-<env>`) | 2026-12-07 | DEV and PROD login ✓ after immutable-subject fix | Implementation-Journal J-6.2, ADR-020 | APIOps/Terraform identities tested in Phases 8–12 |
-| 14 | Toolkit extraction works | Not Tested | | | | | |
-| 15 | Toolkit publishing works | Not Tested | | | | | |
+| 14 | Toolkit extraction works | Passed (local) | `toolkit.sh extract` with filter; `diff -r` after publish/re-extract | 2026-12-08 | 14 files; round trip identical | Implementation-Journal J-8.1 | CI run of `apiops-toolkit-extract` pending |
+| 15 | Toolkit publishing works | Passed (DEV, local) | `toolkit.sh publish dev`; dry run DEV/PROD | 2026-12-08 | 12 PUTs, smoke 16/16; dry run non-mutating | Implementation-Journal J-8.1 | PROD publish via workflow (approval) pending |
 | 16 | CLI extraction works | Not Tested | | | | | |
 | 17 | CLI dry run works | Not Tested | | | | | |
 | 18 | CLI publishing works | Not Tested | | | | | |

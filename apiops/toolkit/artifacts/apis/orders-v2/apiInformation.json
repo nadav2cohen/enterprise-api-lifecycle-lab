@@ -1,0 +1,30 @@
+{
+  "properties": {
+    "path": "orders",
+    "apiRevision": "1",
+    "apiVersion": "v2",
+    "apiVersionSetId": "/apiVersionSets/orders",
+    "authenticationSettings": {},
+    "contact": {
+      "email": "orders-team@example.com",
+      "name": "Orders Platform Team (sample)",
+      "url": "https://github.com/example-org/enterprise-api-lifecycle-lab"
+    },
+    "description": "Design-first contract for the Orders API, version 2, as exposed through Azure API Management.\n\n**Breaking changes versus v1** (therefore a new API *version*, not a revision):\n- \u0060GET /orders\u0060 returns a paged envelope (\u0060OrderPage\u0060) instead of a bare array, with \u0060page\u0060 / \u0060pageSize\u0060 query parameters.\n- Monetary values are \u0060Money\u0060 objects (\u0060amount\u0060 \u002B \u0060currency\u0060) instead of \u0060totalAmount\u0060 / \u0060unitPrice\u0060 numbers.\n- The customer is a \u0060customer\u0060 reference object instead of a \u0060customerId\u0060 string.\n- v2 is read-only in this lab; create/update/delete remain on v1.\n",
+    "displayName": "Orders API",
+    "isCurrent": true,
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "protocols": [
+      "https"
+    ],
+    "serviceUrl": "https://app-orders-api-dev-nc01.azurewebsites.net/api/v2",
+    "subscriptionKeyParameterNames": {
+      "header": "Ocp-Apim-Subscription-Key",
+      "query": "subscription-key"
+    },
+    "subscriptionRequired": true
+  }
+}

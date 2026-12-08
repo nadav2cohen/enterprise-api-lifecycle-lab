@@ -1,0 +1,78 @@
+# APIOps Toolkit v7.0.4 (archived, ADR-008) — publish apiops/toolkit/artifacts to APIM DEV, then PROD (required reviewer).
+# PROD values come from apiops/toolkit/configuration.prod.yaml (ADR-021). On push, only the artifacts changed by the commit
+# are published and removed artifacts are deleted (Toolkit COMMIT_ID mode); a manual run publishes every artifact.
+# Azure access: OIDC as id-gh-apiops-<env>-<suffix> (API Management Service Contributor on that APIM only, ADR-018).
+# GitHub Environment variables (dev, prod): AZURE_CLIENT_ID_APIOPS, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, APIM_NAME,
+# APIM_RESOURCE_GROUP, WEB_APP_NAME.
+name: apiops-toolkit-publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apiops/toolkit/artifacts/**'
+      - 'apiops/toolkit/configuration.*.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-dev:
+    name: publish (dev)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: dev
+    concurrency:
+      group: apim-dev
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      APIM_NAME: ${{ vars.APIM_NAME }}
+      APIM_RESOURCE_GROUP: ${{ vars.APIM_RESOURCE_GROUP }}
+      WEB_APP_NAME: ${{ vars.WEB_APP_NAME }}
+      COMMIT_ID: ${{ github.event_name == 'push' && github.sha || '' }}
+    steps: &publish-steps
+      - name: Checkout (full history for COMMIT_ID mode)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install pinned tools (checksum-verified)
+        run: ./scripts/prerequisites/install-tools.sh
+
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID_APIOPS }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Publish
+        run: ./scripts/apiops/toolkit.sh publish "${{ github.job == 'publish-prod' && 'prod' || 'dev' }}"
+
+      - name: Smoke test through the gateway
+        env:
+          READ_ONLY: ${{ github.job == 'publish-prod' && 'true' || 'false' }}
+        run: ./scripts/validation/apim-smoke-test.sh "${{ github.job == 'publish-prod' && 'prod' || 'dev' }}"
+
+  publish-prod:
+    name: publish (prod)
+    needs: publish-dev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: prod
+    concurrency:
+      group: apim-prod
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      APIM_NAME: ${{ vars.APIM_NAME }}
+      APIM_RESOURCE_GROUP: ${{ vars.APIM_RESOURCE_GROUP }}
+      WEB_APP_NAME: ${{ vars.WEB_APP_NAME }}
+      COMMIT_ID: ${{ github.event_name == 'push' && github.sha || '' }}
+    steps: *publish-steps

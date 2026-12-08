@@ -51,3 +51,22 @@ Step template:
   `terraform plan` (expect only in-place `subject` updates on `azurerm_federated_identity_credential`) and `apply` in dev and prod, then
   `./scripts/setup/bootstrap-azure.sh --yes` (updates the Terraform CI identities' credentials). Re-run the failed jobs.
 - **Actual (2026-12-07):** dev/prod plan `0 to add, 2 to change, 0 to destroy` each; bootstrap `updated` ×2; re-run → `Azure login` ✓.
+
+## 18.3 Web app returns `403` "Web App - Unavailable … has blocked your access" although your IP is allow-listed
+- **Cause:** the request reaches App Service from a different public IP than `curl https://api.ipify.org` reports (corporate
+  networks use several egress IPs, often per destination).
+- **Diagnose:** App Service logs every access-restriction decision to Log Analytics (diagnostic setting, Phase 4):
+  ```kusto
+  AppServiceIPSecAuditLogs | where TimeGenerated > ago(1h) | summarize count() by CIp, Result, _ResourceId
+  ```
+- **Fix:** allow the IP shown as `Denied` (temporary, known drift), or test through APIM.
+- **Note:** `az webapp config access-restriction add` (CLI 2.90.0) can report `Bad Request` after the rule was written — check
+  with `az webapp config access-restriction show` before retrying.
+- **Actual (2026-12-08):** denied `<workstation-egress-2>` while `api.ipify.org` returned `<workstation-egress-1>`.
+
+## 18.4 App Service plan changed to F1 (Free) without a Terraform change
+- **Symptom:** `terraform plan` (shared) → `~ sku_name = "F1" -> "B1"`.
+- **Diagnose:** `az monitor activity-log list -g rg-<prefix>-shared --offset 2d --query "[?contains(operationName.value,'serverfarms/write')]"`
+  → caller application `MCAPSGovernance-AutomationApp` (Microsoft-internal subscription governance; customers' tenants do not have it).
+- **Impact:** F1 has a daily CPU quota (60 CPU-minutes/day per app), no Always On and no SLA; the lab still worked (smoke 16/16).
+- **Fix:** owner decision — re-apply Terraform (B1; the automation may downgrade it again) or accept F1 for the lab.

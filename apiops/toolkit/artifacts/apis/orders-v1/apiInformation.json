@@ -1,0 +1,30 @@
+{
+  "properties": {
+    "path": "orders",
+    "apiRevision": "1",
+    "apiVersion": "v1",
+    "apiVersionSetId": "/apiVersionSets/orders",
+    "authenticationSettings": {},
+    "contact": {
+      "email": "orders-team@example.com",
+      "name": "Orders Platform Team (sample)",
+      "url": "https://github.com/example-org/enterprise-api-lifecycle-lab"
+    },
+    "description": "Design-first contract for the Orders API, version 1, as exposed to consumers through Azure API Management.\nSample API for the Enterprise API Lifecycle lab. Data is synthetic and held in memory.\n\n**Authentication:** every call requires an APIM subscription key (\u0060Ocp-Apim-Subscription-Key\u0060) that identifies the\ncalling application, and \u2014 once the security profile is enforced \u2014 a Microsoft Entra ID access token (\u0060Authorization: Bearer\u0060).\nResponses \u0060401\u0060, \u0060403\u0060 and \u0060429\u0060 are produced by the gateway, not by the backend.\n",
+    "displayName": "Orders API",
+    "isCurrent": true,
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "protocols": [
+      "https"
+    ],
+    "serviceUrl": "https://app-orders-api-dev-nc01.azurewebsites.net/api/v1",
+    "subscriptionKeyParameterNames": {
+      "header": "Ocp-Apim-Subscription-Key",
+      "query": "subscription-key"
+    },
+    "subscriptionRequired": true
+  }
+}

@@ -1,0 +1,23 @@
+# APIOps Toolkit v7.0.4 — overrides applied when publishing to APIM PROD (Phase 8, doc 07, ADR-021).
+# Placeholders (hash-brace tokens, e.g. APIM_NAME) are rendered by scripts/apiops/toolkit.sh from GitHub Environment variables (CI) or
+# config/lab.env (local). Only environment-specific values belong here; everything else comes from the DEV extract.
+apimServiceName: "{#APIM_NAME#}"
+
+backends:
+  - name: orders-api-v1
+    properties:
+      title: Orders API v1 (PROD web app)
+      url: "https://{#WEB_APP_HOST#}/api/v1"
+  - name: orders-api-v2
+    properties:
+      title: Orders API v2 (PROD web app)
+      url: "https://{#WEB_APP_HOST#}/api/v2"
+
+apis:
+  # serviceUrl is informational (routing uses the backend entity) but must not point PROD at the DEV web app.
+  - name: orders-v1
+    properties:
+      serviceUrl: "https://{#WEB_APP_HOST#}/api/v1"
+  - name: orders-v2
+    properties:
+      serviceUrl: "https://{#WEB_APP_HOST#}/api/v2"

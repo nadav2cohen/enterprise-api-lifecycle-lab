@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-08 09:00 · **Current phase:** 7 (APIM bootstrap) · **State:** ▶ APIM DEV configured and smoke-tested (16/16); PROD empty by design until APIOps
+**Last updated:** 2026-12-08 10:30 · **Current phase:** 8 (APIOps Toolkit) · **State:** ▶ Toolkit extract/publish validated on DEV; PROD publish via workflow awaits approval
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -22,18 +22,22 @@
 | 5 Azure deployment | ✅ APIM ×2 (Developer), API Center, LAW, App Insights ×2, web apps ×2; smoke 403 direct / 200 APIM (portal docs pending) |
 | 6 App deployment | 🟡 `app-deploy` run `47907626305` green: DEV ✓, PROD ✓ after approval, `HealthCheckStatus` 100 both; OIDC immutable subjects (ADR-020). Known drift: workstation IP on web apps |
 | 7 APIM bootstrap | ✅ DEV: backends, version set, APIs v1/v2, policies, product, test subscription; smoke 16/16 (portal screenshots pending) |
-| 8–15 | ⏳ |
+| 8 APIOps Toolkit | 🟡 Local extract/publish + dry runs validated; workflows ready; PROD publish pending approval |
+| 9–15 | ⏳ |
 
 ## Azure resources created
 See `docs/Deployment-Inventory.md`: 4 RGs, state storage, 2 Terraform CI identities, 11 role assignments (bootstrap) + 34 Terraform resources.
 `Microsoft.Quota` resource provider registered (side effect of the quota check, J-4.7).
 
 ## GitHub resources created
-Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#14 (Dependabot #1–#3, #5, #6 open).
+Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#15 (Dependabot #1–#3, #5, #6 open).
 
 ## Pending decisions (owner)
-0. **Known drift (owner: keep for now, 2026-12-07 22:38):** both web apps have an extra workstation `/32` in their access
-   restrictions, added in the Azure portal (J-6.2 #9). `/health` is reachable directly (bypasses APIM, ADR-006) and `terraform plan`
+0. **App Service plan downgraded B1 → F1** by `MCAPSGovernance-AutomationApp` (2026-12-07 22:37 UTC, J-7.2, doc 18 §18.4).
+   Terraform shared plan shows `F1 -> B1`. Options: re-apply B1 (may be downgraded again) or accept F1 for the lab.
+   ⚠ Do not run `terraform apply` in shared without deciding.
+0. **Known drift (owner: keep for now, 2026-12-07 22:38; updated 2026-12-08):** both web apps allow workstation IPs in their
+   access restrictions: `<workstation-egress-1>/32` (owner, portal) and `<workstation-egress-2>/32` (`workstation-egress-2`, agent, J-7.2). `/health` is reachable directly (bypasses APIM, ADR-006) and `terraform plan`
    shows `1 to change` (`ip_restriction`) in dev and prod. ⚠ Any dev/prod `terraform apply` removes it — confirm with the owner first.
    Revisit: remove via Terraform, or make it an explicit temporary input.
 1. State-backend network access for GitHub-hosted runners (currently workstation IP only) — needed before Phase 12.
