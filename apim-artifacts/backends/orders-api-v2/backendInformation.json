@@ -4,7 +4,7 @@
   "name": "orders-api-v2",
   "properties": {
     "title": "Orders API v2 (DEV web app)",
-    "description": "Orders API v2 backend. URL differs per environment.",
+    "description": "Orders API v2 backend (read-only operations). URL differs per environment.",
     "url": "https://app-orders-api-dev-nc01.azurewebsites.net/api/v2",
     "protocol": "http",
     "tls": {
