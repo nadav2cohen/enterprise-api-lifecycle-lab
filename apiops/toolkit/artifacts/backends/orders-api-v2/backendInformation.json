@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "description": "Orders API v2 backend. URL differs per environment.",
+    "protocol": "http",
+    "title": "Orders API v2 (DEV web app)",
+    "tls": {
+      "validateCertificateChain": true,
+      "validateCertificateName": true
+    },
+    "url": "https://app-orders-api-dev-nc01.azurewebsites.net/api/v2"
+  }
+}

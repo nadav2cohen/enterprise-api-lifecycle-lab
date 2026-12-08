@@ -64,6 +64,11 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Doc 06 (CLI path, portal path, validation, rollback), inventory, validation report
 - [ ] Portal walkthrough screenshots (doc 06 Step 3) — owner or agent with browser session
 ## Phase 8 — APIOps Toolkit (extract DEV → PR → publish PROD)
+- [x] Extractor filter, PROD overrides, `scripts/apiops/toolkit.sh` (J-8.1)
+- [x] Local extract → publish DEV → re-extract identical; dry runs DEV/PROD non-mutating
+- [x] Workflows `apiops-toolkit-extract`, `apiops-toolkit-publish`; GitHub env variables; actionlint clean
+- [ ] Merge PR → `publish (dev)` → owner approves `publish (prod)` → PROD smoke (read-only)
+- [ ] Run `apiops-toolkit-extract` in CI (portal-change demo); decide on the "Actions can create PRs" setting
 ## Phase 9 — APIOps CLI (init, extract, compare, dry-run, publish, promote)
 ## Phase 10 — API Center + portal + APIM sync + design-only Payments API
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles

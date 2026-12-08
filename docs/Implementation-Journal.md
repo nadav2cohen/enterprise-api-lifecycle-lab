@@ -428,7 +428,7 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 8 | `deploy (prod)` | ✓ 6m12s; `HealthCheckStatus` `<no post-deploy bucket yet>` ×7 then `100.0` (~4 min); `/health` → 200 `Healthy`, same version | — |
 | 9 | `terraform plan -detailed-exitcode` shared, dev, prod | shared `No changes`; dev/prod `1 to change`: web app `ip_restriction` has an extra workstation `/32` (3 `Microsoft.Web/sites/write` from the Azure portal by the admin account, 20:09–20:31 UTC) | owner (22:38): keep for now → recorded as known drift; no apply in dev/prod without confirming (PROJECT-STATUS) |
 
-## Session 2026-12-08 morning (owner: "lets continue"; network egress `167.220.x.x`, not the home IP)
+## Session 2026-12-08 morning (owner: "lets continue"; network egress `<corporate egress>`, not the home IP)
 
 ### J-7.1 Phase 7 — APIM DEV bootstrap (CLI) and gateway smoke test
 | # | Command | Actual result | Fix |
@@ -444,3 +444,30 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 9 | `bootstrap-apim-dev.sh` re-run | all `updated`, product links `linked` (link resources have no GET), exit 0 | idempotent |
 | 10 | `GET apis/orders-v1` | `serviceUrl https://<dev-app>/api/v1`, path `orders`, version `v1`, version set `/apiVersionSets/orders`; global policy has no `&#xA;` | — |
 | 11 | `xmllint --noout` policies | `global.xml`: attribute/tag errors — APIM `rawxml` accepts `"` inside a double-quoted attribute and `<string>` generics in text, strict XML does not | single-quoted attribute, `ContainsKey` instead of `GetValueOrDefault<string>`; re-applied; smoke `16 passed, 0 failed` |
+
+### J-7.2 Owner network changes and an external SKU downgrade (2026-12-08 09:31, owner: "i handled the storage and the access")
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `az storage account show` (state) / `az webapp config access-restriction show` | state IP rules: 3 workstation IPs; web apps: APIM IP + `<workstation-egress-1>/32` (home IP replaced) | — |
+| 2 | `curl` web app `/health` | `403` "Web App - Unavailable … has blocked your access" on both | see #5 |
+| 3 | `terraform plan` shared/dev/prod | state reachable; shared `~ sku_name "F1" -> "B1"`; dev/prod `ip_restriction` (workstation IP, known drift) | see #4 |
+| 4 | Activity log `serverfarms/write` | 2026-12-07 22:37 UTC by app `MCAPSGovernance-AutomationApp` (Microsoft tenant): plan **B1 → F1**, both sites rewritten; APIM untouched | owner decision (PROJECT-STATUS) |
+| 5 | `AppServiceIPSecAuditLogs` (LAW) | denied `<workstation-egress-2>` (second corporate egress IP; `api.ipify.org` shows `<workstation-egress-1>`) | rule `workstation-egress-2` (priority 200) on both apps; CLI returned `Bad Request` although the DEV write succeeded — verified with `show` |
+| 6 | `curl` `/health` ×3 | DEV `200`, PROD `200` | — |
+| 7 | `apim-smoke-test.sh dev` on F1 | `16 passed`; F1 `CpuTime` usage 0 | — |
+
+### J-8.1 Phase 8 — APIOps Toolkit v7.0.4 (extract DEV → PR → publish PROD)
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | v7.0.4 docs, samples and workflows read from the tag (`docs/apiops/3-apimTools`, `configuration.*.yaml`, `tools/github_workflows`) | env-var configuration, `{#TOKEN#}` overrides, filter syntax | — |
+| 2 | extractor, no filter (temp dir) | 22 files incl. loggers, diagnostics, `named values/<id>` (secret flag, no value), 2 subscriptions (no keys) | filter `apiops/toolkit/configuration.extractor.yaml` |
+| 3 | extractor with filter, `ARM_API_VERSION=2024-05-01` | 14 files; API files identical to the default api-version extract; 12 `Skipping …` warnings (exactly the exclusions) | — |
+| 4 | `toolkit.sh extract` (1st) | `tools/apiops-toolkit/extract/extract not found` | binary names `extractor`/`publisher` |
+| 5 | `DRY_RUN=true … publish dev` after editing a backend title in the artifacts | 12 `Putting …`, `Running in dry-run mode`; DEV title unchanged | dry run is non-mutating |
+| 6 | `DRY_RUN=true … publish prod` (1st) | `unresolved tokens …: TOKEN` | literal token in a comment; comment reworded |
+| 7 | `DRY_RUN=true … publish prod` (2nd, trace log) | 12 planned PUTs; `Found override for` both backends and both APIs; PROD 0 APIs afterwards | — |
+| 8 | `toolkit.sh publish dev` (real) → `extract` → `diff -r` | exit 0, 12 PUTs; re-extract **identical**; smoke 16/16 and `READ_ONLY` 13/13 | — |
+| 9 | `gh variable set` (dev, prod) | `AZURE_CLIENT_ID_APIOPS`, `APIM_NAME`, `APIM_RESOURCE_GROUP` from Terraform `github_variables` | — |
+| 10 | role check `id-gh-apiops-<env>` | API Management Service Contributor on its own APIM only | — |
+| 11 | `actionlint` 1.7.12 (checksum OK) | no findings (4 workflows) | — |
+| 12 | Repo Actions setting | `can_approve_pull_request_reviews: false` → extract workflow falls back to a compare link | owner may enable (doc 07 Step 5) |

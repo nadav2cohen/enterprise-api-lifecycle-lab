@@ -1,0 +1,20 @@
+# APIOps Toolkit v7.0.4 — extractor filter for APIM DEV (Phase 8, doc 07).
+# A missing key extracts everything of that type. A list with a name that does not exist ("ignore") extracts nothing:
+# an empty list cannot be used because .NET configuration treats it as a missing key.
+#
+# Excluded because they are not APIOps-owned or must not be promoted:
+#   loggers, diagnostics    Terraform-owned, environment-bound (ADR-016)
+#   namedValues             only Terraform's auto-generated Logger-Credentials--<id> exists today; list APIOps-owned
+#                           named values explicitly when Phase 11 adds them
+#   subscriptions           keys are per environment and never promoted (ADR-021)
+#   groups                  built-in groups (administrators, developers, guests) exist in every instance
+loggers:
+  - ignore
+diagnostics:
+  - ignore
+namedValues:
+  - ignore
+subscriptions:
+  - ignore
+groups:
+  - ignore

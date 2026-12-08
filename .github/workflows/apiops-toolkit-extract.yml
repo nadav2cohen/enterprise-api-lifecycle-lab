@@ -1,0 +1,73 @@
+# APIOps Toolkit v7.0.4 (archived, ADR-008) — extract APIM DEV into apiops/toolkit/artifacts and propose the change as a PR.
+# Demo flow (doc 07): change APIM DEV in the portal -> run this workflow -> review the PR -> merge -> apiops-toolkit-publish.
+# Azure access: OIDC as id-gh-apiops-dev-<suffix> (API Management Service Contributor on APIM DEV only, ADR-018).
+# GitHub Environment variables (dev): AZURE_CLIENT_ID_APIOPS, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, APIM_NAME,
+# APIM_RESOURCE_GROUP, WEB_APP_NAME.
+# PR creation needs Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests"; when it is
+# off, the branch is pushed and the job summary links to the compare page instead.
+name: apiops-toolkit-extract
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apim-dev   # shared with every job that writes APIM DEV (Toolkit and CLI never run concurrently, ADR-008)
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    name: extract (dev)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    env:
+      APIM_NAME: ${{ vars.APIM_NAME }}
+      APIM_RESOURCE_GROUP: ${{ vars.APIM_RESOURCE_GROUP }}
+      WEB_APP_NAME: ${{ vars.WEB_APP_NAME }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned tools (checksum-verified)
+        run: ./scripts/prerequisites/install-tools.sh
+
+      - name: Azure login (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID_APIOPS }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Extract APIM DEV
+        run: ./scripts/apiops/toolkit.sh extract
+
+      - name: Propose changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -z "$(git status --porcelain -- apiops/toolkit/artifacts)" ]]; then
+            echo "APIM DEV matches \`apiops/toolkit/artifacts\` on \`${GITHUB_REF_NAME}\`; nothing to propose." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="apiops/toolkit-extract-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A apiops/toolkit/artifacts
+          git commit -q -m "chore(apiops): Toolkit extract from APIM DEV (run ${GITHUB_RUN_ID})"
+          git push -q origin "$branch"
+          { echo "### Changes extracted from APIM DEV"; echo '```'; git show --stat --format= HEAD; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          body="Extracted from \`${APIM_NAME}\` by run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Review the diff; merging publishes to DEV, then PROD after approval."
+          if url="$(gh pr create --base "${GITHUB_REF_NAME}" --head "$branch" --title "chore(apiops): Toolkit extract from APIM DEV" --body "$body" 2>&1)"; then
+            echo "Pull request: $url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice::Could not open a PR ($url). Open it from the compare page."
+            echo "Open a PR: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${GITHUB_REF_NAME}...${branch}?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          fi
