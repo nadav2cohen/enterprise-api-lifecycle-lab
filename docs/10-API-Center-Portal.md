@@ -1,7 +1,7 @@
 # 10 — API Center Portal
 
 > Status: **Phase 10 — portal setup documented; owner performs the Entra ID step in the Azure portal** (no API/CLI/Terraform
-> support for the automatic app registration). Owner configured it 2026-12-08; signed-in browser check pending (Step 3).
+> support for the automatic app registration). Configured and validated 2026-12-08 (Step 3).
 > Every step follows the standard template below. *Expected* and *Actual* results are kept separate.
 
 <!--
@@ -77,7 +77,11 @@ az ad app list --display-name "$N-apic-aad" --query "[].{appId:appId,aud:signInA
   `https://apic-<prefix>-<suffix>.portal.westeurope.azure-apicenter.ms`, 0 secrets; *Azure API Center Data Reader* → owner (user);
   anonymous browser: "Sign in required — Sign in or create an account to view APIs" (no APIs listed). The sign-in popup requests
   `https://azure-apicenter.net/Data.Read.All` from the lab tenant.
-- **Signed-in check:** *pending — owner signs in with the lab account* (the agent's browser holds only non-lab accounts; CLAUDE.md rule 1).
+- **Signed-in check (2026-12-08 15:20, owner with the lab account; the agent's browser holds only non-lab accounts, CLAUDE.md rule 1):**
+  first sign-in asked for consent once; both APIs are listed — **Orders API** (REST) and **Payments API** (REST, with its summary).
+  Screenshot: `evidence/azure/phase-10/api-center-portal-signed-in.png`.
+- **Observation:** the Orders API card has no text: cards show the API `summary`, which the integration leaves empty; it maps the
+  APIM version set description to `description` instead. Cosmetic; give the version set a short description if the card should show one.
 
 ## Troubleshooting
 - Portal shows no APIs after sign-in → the user lacks *Azure API Center Data Reader* (assignment can take a few minutes), or

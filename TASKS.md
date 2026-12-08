@@ -86,8 +86,8 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] (A) Delete auto-created sample API `swagger-petstore`
 - [x] (A) Apply targeted shared plan: environment `dev` `server.type` → `azure-api-management` — applied, `No changes` (J-10.1 #14)
 - [x] (A) Owner: configure portal Entra ID sign-in in the Azure portal (doc 10 Step 2) — published, Entra-only (J-10.1 #15)
-- [ ] Owner: sign in to the portal with the lab account and confirm both APIs are listed (doc 10 Step 3)
-- [ ] Portal screenshots (doc 10)
+- [x] Owner: sign in to the portal with the lab account — both APIs listed (J-10.1 #16)
+- [x] Portal screenshot `evidence/azure/phase-10/api-center-portal-signed-in.png`
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles
 ## Phase 12 — OIDC identities, workflows, environments/approvals
 ## Phase 13 — Versions/revisions, monitoring KQL, drift, rollback, retirement

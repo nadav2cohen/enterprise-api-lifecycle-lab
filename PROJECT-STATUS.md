@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-08 15:20 · **Current phase:** 10 (API Center) · **State:** ▶ Inventory complete; portal published (Entra-only); signed-in check pending (owner)
+**Last updated:** 2026-12-08 15:25 · **Current phase:** 11 (Governance) · **State:** ▶ Phase 10 complete: API Center inventory (Git + APIM PROD sync) and Entra-only portal validated
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -24,7 +24,7 @@
 | 7 APIM bootstrap | ✅ DEV: backends, version set, APIs v1/v2, policies, product, test subscription; smoke 16/16 (portal screenshots pending) |
 | 8 APIOps Toolkit | ✅ Extract/publish workflows; PROD promotion with overrides (approved ×2); brownfield loop PR #16; open: Actions-create-PR setting |
 | 9 APIOps CLI | ✅ Extract/dry run/publish/promote in CI; Reader on env RG; schema-ID churn suppression; brownfield loop PR #21 (approved PROD) |
-| 10 API Center | 🟡 Payments API (design) from Git; APIM PROD integration (Terraform) → Orders v1/v2 `production`; sample removed (J-10.1, ADR-023). Portal published, Entra-only. Open: owner signed-in check (doc 10 Step 3) |
+| 10 API Center | ✅ Payments API (design) from Git; APIM PROD integration (Terraform) → Orders v1/v2 `production`; sample removed; portal Entra-only, signed-in view verified (J-10.1, ADR-023) |
 | 11–15 | ⏳ |
 
 ## Azure resources created
@@ -46,8 +46,7 @@ Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each
 2. The temporary storage network exception will need to be re-opened in later sessions when the workstation IP changes.
    Disconnect the corporate VPN for Terraform runs (its egress IP is not allowed, doc 18 §18.1).
 
-3. **Phase 10 open item:** owner signs in to the API Center portal with the lab account and confirms both APIs are listed (doc 10 Step 3).
-   Do not press *Synchronize APIs* on the APIM PROD → API Center blade (doc 09 Step 3).
+3. **API Center:** do not press *Synchronize APIs* on the APIM PROD → API Center blade (doc 09 Step 3) — it would add an unmanaged second source.
 
 ## Resume instructions
 ```bash
