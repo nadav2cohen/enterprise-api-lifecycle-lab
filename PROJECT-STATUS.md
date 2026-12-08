@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-08 10:30 · **Current phase:** 8 (APIOps Toolkit) · **State:** ▶ Toolkit extract/publish validated on DEV; PROD publish via workflow awaits approval
+**Last updated:** 2026-12-08 10:30 · **Current phase:** 8 (APIOps Toolkit) · **State:** ▶ Toolkit promotion DEV → PROD done (approved); brownfield change PR #16 open
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -22,7 +22,7 @@
 | 5 Azure deployment | ✅ APIM ×2 (Developer), API Center, LAW, App Insights ×2, web apps ×2; smoke 403 direct / 200 APIM (portal docs pending) |
 | 6 App deployment | 🟡 `app-deploy` run `47907626305` green: DEV ✓, PROD ✓ after approval, `HealthCheckStatus` 100 both; OIDC immutable subjects (ADR-020). Known drift: workstation IP on web apps |
 | 7 APIM bootstrap | ✅ DEV: backends, version set, APIs v1/v2, policies, product, test subscription; smoke 16/16 (portal screenshots pending) |
-| 8 APIOps Toolkit | 🟡 Local extract/publish + dry runs validated; workflows ready; PROD publish pending approval |
+| 8 APIOps Toolkit | 🟡 PROD published via workflow (approved), smoke 13/13; CI extract → PR #16 (merge + PROD approval pending) |
 | 9–15 | ⏳ |
 
 ## Azure resources created
@@ -30,7 +30,7 @@ See `docs/Deployment-Inventory.md`: 4 RGs, state storage, 2 Terraform CI identit
 `Microsoft.Quota` resource provider registered (side effect of the quota check, J-4.7).
 
 ## GitHub resources created
-Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#15 (Dependabot #1–#3, #5, #6 open).
+Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#17 (Dependabot #1–#3, #5, #6 open).
 
 ## Pending decisions (owner)
 0. **App Service plan downgraded B1 → F1** by `MCAPSGovernance-AutomationApp` (2026-12-07 22:37 UTC, J-7.2, doc 18 §18.4).

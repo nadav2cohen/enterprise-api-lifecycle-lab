@@ -108,6 +108,12 @@ DRY_RUN=true ./scripts/apiops/toolkit.sh publish prod   # renders configuration.
   folders are deleted in APIM); manual runs publish everything. Each job runs the gateway smoke test (PROD: `READ_ONLY=true`,
   which skips the create/delete round trip). The smoke test creates its `orders-<env>-smoke` subscription when missing.
 - **Validation:** `actionlint` 1.7.12 → no findings.
+- **Actual (2026-12-08):**
+  - Publish run `48013853696`: `publish (dev)` ✓; `publish (prod)` (approved) published 12 artifacts with PROD overrides; the first
+    smoke attempt failed because a newly created subscription key was not yet accepted by the gateway (`401`), so the smoke test
+    now waits for the key; re-run ✓ (`13 passed`).
+  - Extract run `48014728045` after a DEV product-description change: branch with exactly one changed file
+    (`products/orders/productInformation.json`); PR opened from the compare page (PR #16).
 
 ## Troubleshooting
 | Symptom | Cause / fix |
