@@ -12,13 +12,13 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 6 | Application runs locally | Passed | `local-smoke-test.sh` (19 checks) + `dotnet test` (60 unit/integration/contract tests) | 2026-12-07 | 19/19 and 60/60 passed | evidence/local/phase3-smoke-test.txt, evidence/local/phase3-test-results.txt | In-memory data only |
 | 7 | Application runs in Azure | Passed | `deploy-app.sh` + `app-deploy` run `47907626305`; `HealthCheckStatus` metric; `/health` | 2026-12-07 | DEV and PROD `HealthCheckStatus = 100`, `/health` 200 `Healthy` | Implementation-Journal J-6.1, J-6.2 | |
 | 8 | APIM DEV operational | Passed | `apim-smoke-test.sh dev` | 2026-12-08 | 16/16 checks | evidence/azure/phase-7/apim-dev-smoke-test.txt | |
-| 9 | APIM PROD operational | Not Tested | Gateway status endpoint only (`/status-0123456789abcdef` → 200, J-4.7) | 2026-12-07 | Service up; no APIs yet by design (ADR-021) | | Full test after APIOps publish (Phases 8–9) |
-| 10 | Orders API accessible through APIM | Passed (DEV) | `apim-smoke-test.sh dev`: v1/v2 list, CRUD round trip, 401 without key, direct backend 403 | 2026-12-08 | 16/16 checks | evidence/azure/phase-7/apim-dev-smoke-test.txt | PROD after Phases 8–9 |
+| 9 | APIM PROD operational | Passed | `READ_ONLY=true apim-smoke-test.sh prod` (local + workflow) | 2026-12-08 | 13/13 | Implementation-Journal J-8.1 | |
+| 10 | Orders API accessible through APIM | Passed | `apim-smoke-test.sh dev`: v1/v2 list, CRUD round trip, 401 without key, direct backend 403 | 2026-12-08 | 16/16 checks | evidence/azure/phase-7/apim-dev-smoke-test.txt | PROD after Phases 8–9 |
 | 11 | Repo contains all relevant code | Not Tested | | | | | |
 | 12 | Terraform infrastructure reproducible | Not Tested | | | | | |
 | 13 | GitHub OIDC authentication works | Passed | `app-deploy` run `47907626305` (`azure/login` with `id-gh-app-<env>`) | 2026-12-07 | DEV and PROD login ✓ after immutable-subject fix | Implementation-Journal J-6.2, ADR-020 | APIOps/Terraform identities tested in Phases 8–12 |
-| 14 | Toolkit extraction works | Passed (local) | `toolkit.sh extract` with filter; `diff -r` after publish/re-extract | 2026-12-08 | 14 files; round trip identical | Implementation-Journal J-8.1 | CI run of `apiops-toolkit-extract` pending |
-| 15 | Toolkit publishing works | Passed (DEV, local) | `toolkit.sh publish dev`; dry run DEV/PROD | 2026-12-08 | 12 PUTs, smoke 16/16; dry run non-mutating | Implementation-Journal J-8.1 | PROD publish via workflow (approval) pending |
+| 14 | Toolkit extraction works | Passed | local `toolkit.sh extract`; workflow `apiops-toolkit-extract` run `48014728045` | 2026-12-08 | 14 files, round trip identical; CI extract captured a portal-style change as a 1-file diff | Implementation-Journal J-8.1 | PR creation by Actions disabled (compare link) |
+| 15 | Toolkit publishing works | Passed | workflow `apiops-toolkit-publish` run `48013853696` (dev → approved prod) | 2026-12-08 | 12 artifacts per env; PROD overrides verified; smoke dev 16/16, prod 13/13 (read-only) | Implementation-Journal J-8.1 | |
 | 16 | CLI extraction works | Not Tested | | | | | |
 | 17 | CLI dry run works | Not Tested | | | | | |
 | 18 | CLI publishing works | Not Tested | | | | | |
@@ -34,7 +34,7 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 28 | Reusable policy fragments demonstrated | Not Tested | | | | | |
 | 29 | Rate limiting demonstrated | Not Tested | | | | | |
 | 30 | API versioning demonstrated | Not Tested | Partial: `/orders/v1` and `/orders/v2` via version set `orders` return 200 | 2026-12-08 | Segment versioning works in DEV | evidence/azure/phase-7/apim-dev-smoke-test.txt | Revisions + retirement in Phase 13 |
-| 31 | Environment promotion demonstrated | Not Tested | | | | | |
+| 31 | Environment promotion demonstrated | Passed (Toolkit) | DEV extract → PR → publish DEV → approved PROD with overrides | 2026-12-08 | PROD backends/serviceUrl point to the PROD web app | Implementation-Journal J-8.1 | CLI promotion in Phase 9 |
 | 32 | Drift detection demonstrated | Not Tested | | | | | |
 | 33 | Rollback demonstrated | Not Tested | | | | | |
 | 34 | Monitoring verified | Not Tested | | | | | |

@@ -41,6 +41,14 @@ check() {
 header() { grep -i "^$1:" "$hdr" | head -1 | cut -d' ' -f2- | tr -d '\r'; }
 K=(-H "Ocp-Apim-Subscription-Key: $KEY")
 
+# A new subscription key takes a short time to reach the gateway (2026-12-08: first PROD run got 401 for ~30 s).
+for i in $(seq 1 24); do
+  code="$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${K[@]}" "$GW/orders/v1/orders" || true)"
+  [[ "$code" != "401" ]] && break
+  [[ $i -eq 1 ]] && echo "==> waiting for the subscription key to reach the gateway"
+  sleep 5
+done
+
 echo "==> $GW ($ENV_NAME)"
 check "v1 list without key"                401 "$GW/orders/v1/orders"
 check "v1 list with invalid key"           401 -H "Ocp-Apim-Subscription-Key: invalid" "$GW/orders/v1/orders"

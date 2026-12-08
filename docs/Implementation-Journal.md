@@ -471,3 +471,8 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 10 | role check `id-gh-apiops-<env>` | API Management Service Contributor on its own APIM only | — |
 | 11 | `actionlint` 1.7.12 (checksum OK) | no findings (4 workflows) | — |
 | 12 | Repo Actions setting | `can_approve_pull_request_reviews: false` → extract workflow falls back to a compare link | owner may enable (doc 07 Step 5) |
+| 13 | PR #15 merged → `apiops-toolkit-publish` run `48013853696` | `publish (dev)` ✓ (OIDC, install, COMMIT_ID publish, smoke) | — |
+| 14 | owner: "Approve PROD publish" → agent approved `prod` | publish ✓ (12 `Putting …`, overrides applied); smoke ✗ 8/13: new `orders-prod-smoke` key → `401` for the first calls, later call with the same key `200` | smoke test waits until the gateway accepts a new key (≤ 2 min); verified with a throw-away DEV subscription (deleted) |
+| 15 | local `READ_ONLY=true apim-smoke-test.sh prod`; `az apim backend/api show` (prod) | `13 passed`; backends `Orders API v1/v2 (PROD web app)` → `https://<prod-app>/api/v1|v2`; API `serviceUrl` PROD | — |
+| 16 | `gh run rerun --failed` + approval (same commit) | `publish (prod)` ✓ 44 s, smoke `13 passed, 0 failed` | — |
+| 17 | DEV change (product `orders` description, `az rest PATCH`) → `apiops-toolkit-extract` run `48014728045` | ✓; branch `apiops/toolkit-extract-<run>` with 1 file; notice `GitHub Actions is not permitted to create or approve pull requests` → compare link | PR #16 opened by the owner account from the branch |

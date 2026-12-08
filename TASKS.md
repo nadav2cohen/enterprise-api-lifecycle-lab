@@ -67,8 +67,10 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Extractor filter, PROD overrides, `scripts/apiops/toolkit.sh` (J-8.1)
 - [x] Local extract → publish DEV → re-extract identical; dry runs DEV/PROD non-mutating
 - [x] Workflows `apiops-toolkit-extract`, `apiops-toolkit-publish`; GitHub env variables; actionlint clean
-- [ ] Merge PR → `publish (dev)` → owner approves `publish (prod)` → PROD smoke (read-only)
-- [ ] Run `apiops-toolkit-extract` in CI (portal-change demo); decide on the "Actions can create PRs" setting
+- [x] Merge PR → `publish (dev)` → owner approves `publish (prod)` → PROD smoke (read-only) — run `48013853696` (re-run after key-propagation fix)
+- [x] Run `apiops-toolkit-extract` in CI (product description change) → PR #16
+- [ ] Merge PR #16 → publish DEV → approve PROD (completes the brownfield loop)
+- [ ] Owner: decide on the "Allow GitHub Actions to create and approve pull requests" setting
 ## Phase 9 — APIOps CLI (init, extract, compare, dry-run, publish, promote)
 ## Phase 10 — API Center + portal + APIM sync + design-only Payments API
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles
