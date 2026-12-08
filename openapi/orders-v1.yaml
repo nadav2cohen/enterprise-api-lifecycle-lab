@@ -38,7 +38,8 @@ paths:
       operationId: listOrders
       summary: List orders
       description: Returns all orders, optionally filtered by status.
-      tags: [Orders]
+      tags:
+        - Orders
       parameters:
         - $ref: '#/components/parameters/StatusFilter'
         - $ref: '#/components/parameters/CorrelationId'
@@ -68,7 +69,8 @@ paths:
       operationId: createOrder
       summary: Create an order
       description: Creates a new order in Pending status.
-      tags: [Orders]
+      tags:
+        - Orders
       parameters:
         - $ref: '#/components/parameters/CorrelationId'
       requestBody:
@@ -115,7 +117,8 @@ paths:
       operationId: getOrder
       summary: Get an order
       description: Returns a single order by its identifier.
-      tags: [Orders]
+      tags:
+        - Orders
       parameters:
         - $ref: '#/components/parameters/CorrelationId'
       responses:
@@ -142,7 +145,8 @@ paths:
       operationId: updateOrder
       summary: Replace an order
       description: Replaces the customer, items, currency and optionally the status of an existing order.
-      tags: [Orders]
+      tags:
+        - Orders
       parameters:
         - $ref: '#/components/parameters/CorrelationId'
       requestBody:
@@ -163,29 +167,6 @@ paths:
                 $ref: '#/components/schemas/Order'
         '400':
           $ref: '#/components/responses/ValidationFailed'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/ServerError'
-    delete:
-      operationId: deleteOrder
-      summary: Delete an order
-      description: Deletes an order.
-      tags: [Orders]
-      parameters:
-        - $ref: '#/components/parameters/CorrelationId'
-      responses:
-        '204':
-          description: The order was deleted.
-          headers:
-            x-correlation-id:
-              $ref: '#/components/headers/CorrelationId'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -233,7 +214,7 @@ components:
       schema:
         type: string
         maxLength: 64
-        pattern: '^[A-Za-z0-9._-]{1,64}$'
+        pattern: ^[A-Za-z0-9._-]{1,64}$
   headers:
     CorrelationId:
       description: Correlation id for tracing the request across APIM, the backend and logs.
@@ -257,7 +238,8 @@ components:
             title: One or more validation errors occurred.
             status: 400
             errors:
-              customerId: [customerId is required.]
+              customerId:
+                - customerId is required.
             correlationId: 5186b928496b41ba9db217d142767514
     Unauthorized:
       description: Missing or invalid subscription key or access token (produced by the gateway).
@@ -298,11 +280,18 @@ components:
     OrderStatus:
       type: string
       description: Lifecycle status of an order.
-      enum: [Pending, Confirmed, Shipped, Cancelled]
+      enum:
+        - Pending
+        - Confirmed
+        - Shipped
+        - Cancelled
     OrderItem:
       type: object
       description: A line item in an order.
-      required: [sku, quantity, unitPrice]
+      required:
+        - sku
+        - quantity
+        - unitPrice
       properties:
         sku:
           type: string
@@ -325,7 +314,14 @@ components:
     Order:
       type: object
       description: An order (v1 representation).
-      required: [id, customerId, items, status, totalAmount, currency, createdAt]
+      required:
+        - id
+        - customerId
+        - items
+        - status
+        - totalAmount
+        - currency
+        - createdAt
       properties:
         id:
           type: string
@@ -362,7 +358,9 @@ components:
     CreateOrderRequest:
       type: object
       description: Request body for creating an order.
-      required: [customerId, items]
+      required:
+        - customerId
+        - items
       properties:
         customerId:
           type: string
@@ -377,13 +375,19 @@ components:
             $ref: '#/components/schemas/OrderItem'
         currency:
           type: string
-          enum: [USD, EUR, GBP, ILS]
+          enum:
+            - USD
+            - EUR
+            - GBP
+            - ILS
           default: USD
           description: ISO 4217 currency code.
     UpdateOrderRequest:
       type: object
       description: Request body for replacing an order.
-      required: [customerId, items]
+      required:
+        - customerId
+        - items
       properties:
         customerId:
           type: string
@@ -398,7 +402,11 @@ components:
             $ref: '#/components/schemas/OrderItem'
         currency:
           type: string
-          enum: [USD, EUR, GBP, ILS]
+          enum:
+            - USD
+            - EUR
+            - GBP
+            - ILS
           description: ISO 4217 currency code. Unchanged when omitted.
         status:
           $ref: '#/components/schemas/OrderStatus'
