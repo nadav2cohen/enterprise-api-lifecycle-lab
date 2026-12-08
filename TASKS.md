@@ -76,7 +76,8 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Filter, normalization, overrides, `scripts/apiops/cli.sh` — design decisions tested on DEV (J-9.1, ADR-022)
 - [x] Extract → `apim-artifacts`; dry runs DEV/PROD; full publish DEV; Toolkit vs CLI comparison (doc 22)
 - [x] Workflows `apiops-cli-extract`, `apiops-cli-publish`; Toolkit publish manual-only; actionlint clean
-- [ ] Merge → `apiops-cli-publish` DEV → owner approves PROD (promotion with the CLI)
+- [x] Merge → `apiops-cli-publish` DEV → owner approves PROD (promotion with the CLI) — run `48024538024` after Reader fix (J-9.2)
+- [x] Schema-ID churn suppression at extract (J-9.2)
 - [ ] CLI extract → PR loop in CI
 ## Phase 10 — API Center + portal + APIM sync + design-only Payments API
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles

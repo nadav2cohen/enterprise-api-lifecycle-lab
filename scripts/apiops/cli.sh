@@ -42,6 +42,8 @@ if [[ "$ACTION" == "extract" ]]; then
   "$APIOPS" extract "${TARGET[@]}" --output "$work/artifacts" --filter "$CFG/configuration.extractor.yaml"
   python3 "$ROOT/scripts/apiops/normalize-artifacts.py" "$work/artifacts"
   rm -rf "$ARTIFACTS"; mv "$work/artifacts" "$ARTIFACTS"
+  # Unchanged specification -> restore schema-ID-only changes from Git (see the script header; J-9.2).
+  python3 "$ROOT/scripts/apiops/suppress-schema-churn.py" "$ARTIFACTS" HEAD
   exit 0
 fi
 

@@ -174,7 +174,8 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Status:** Accepted (2026-12-07)
 - **Decision:** Each environment root creates `id-gh-app-<env>-<suffix>` (Website Contributor + Monitoring Reader on that environment's
   web app only; Monitoring Reader lets the deploy verify the `HealthCheckStatus` metric, Phase 6) and
-  `id-gh-apiops-<env>-<suffix>` (API Management Service Contributor on that environment's APIM only), both trusting the exact subject
+  `id-gh-apiops-<env>-<suffix>` (API Management Service Contributor on that environment's APIM, plus Reader on its resource group
+  because the APIOps CLI pre-flight reads the RG — Phase 9), both trusting the exact subject
   `<subject-prefix>:environment:<env>` (prefix: ADR-020). GitHub Environment protection rules (PROD required reviewer) therefore gate Azure access.
 - **Consequences:** a workflow job can obtain PROD credentials only inside the `prod` environment. PR-time read-only access (e.g. APIOps
   extract/dry-run in PRs) will be added as a separate identity/subject when needed (Phase 9).
@@ -236,5 +237,6 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
   3. Deletions only incrementally: `--delete-unmatched` is passed only with `--commit-id` (what the commit removed). A full cleanup
      requires a reviewed dry run and an explicit, manual decision.
   4. The extract filter excludes Terraform-owned types and subscriptions/groups/gateways; no API sub-filters.
+  5. Schema-ID churn is removed at extract time when an API's specification is unchanged (`suppress-schema-churn.py`).
 - **Consequences:** schema-ID churn after spec re-imports is accepted and documented. Portal-only resources in APIM are not removed
   automatically (drift detection, Phase 13, reports them instead).

@@ -21,7 +21,7 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 15 | Toolkit publishing works | Passed | workflow `apiops-toolkit-publish` run `48013853696` (dev → approved prod) | 2026-12-08 | 12 artifacts per env; PROD overrides verified; smoke dev 16/16, prod 13/13 (read-only) | Implementation-Journal J-8.1 | |
 | 16 | CLI extraction works | Passed (local) | `cli.sh extract` with filter + normalization | 2026-12-08 | 23 resources, 25 files, no absolute IDs | Implementation-Journal J-9.1 | CI extract run pending |
 | 17 | CLI dry run works | Passed | `cli.sh publish dev|prod --dry-run`, incremental dry runs | 2026-12-08 | DEV/PROD `15 creates/updates, 7 patches, 0 deletes` | Implementation-Journal J-9.1 | |
-| 18 | CLI publishing works | Passed (DEV, local) | full publish to DEV; Toolkit view compared with Git; smoke | 2026-12-08 | contract identical, smoke 16/16 | Implementation-Journal J-9.1 | PROD via workflow pending |
+| 18 | CLI publishing works | Passed | workflow `apiops-cli-publish` run `48024538024` (dev → approved prod) | 2026-12-08 | DEV/PROD contract intact (828-line spec), PROD overrides verified, smoke 16/16 and 13/13 | Implementation-Journal J-9.1, J-9.2 | |
 | 19 | Toolkit/CLI artifact compatibility evaluated | Passed | file-tree/JSON/spec/policy comparison; CLI dry run of Toolkit tree | 2026-12-08 | specs and policies identical; CLI skips Toolkit version sets and product links | docs/22-APIOps-Toolkit-vs-CLI.md | Not interchangeable — re-extract to migrate |
 | 20 | API Center contains registered APIs | Not Tested | | | | | |
 | 21 | Design-only API visible in API Center | Not Tested | | | | | |
@@ -34,7 +34,7 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 28 | Reusable policy fragments demonstrated | Not Tested | | | | | |
 | 29 | Rate limiting demonstrated | Not Tested | | | | | |
 | 30 | API versioning demonstrated | Not Tested | Partial: `/orders/v1` and `/orders/v2` via version set `orders` return 200 | 2026-12-08 | Segment versioning works in DEV | evidence/azure/phase-7/apim-dev-smoke-test.txt | Revisions + retirement in Phase 13 |
-| 31 | Environment promotion demonstrated | Passed (Toolkit) | DEV extract → PR → publish DEV → approved PROD with overrides | 2026-12-08 | PROD backends/serviceUrl point to the PROD web app | Implementation-Journal J-8.1 | CLI promotion in Phase 9 |
+| 31 | Environment promotion demonstrated | Passed | Toolkit (J-8.1) and CLI (J-9.2): DEV → approved PROD with overrides | 2026-12-08 | PROD backends/serviceUrl point to the PROD web app | Implementation-Journal J-8.1, J-9.2 | |
 | 32 | Drift detection demonstrated | Not Tested | | | | | |
 | 33 | Rollback demonstrated | Not Tested | | | | | |
 | 34 | Monitoring verified | Not Tested | | | | | |
