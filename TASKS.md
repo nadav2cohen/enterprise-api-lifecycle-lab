@@ -58,6 +58,11 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] First `app-deploy` run after merge (DEV automatic, PROD approval in GitHub) — run `47907626305`, OIDC immutable subject fix (ADR-020, J-6.2)
 - [ ] Resolve portal-added workstation IP on both web apps' access restrictions (drift, J-6.2 #9) — owner: keep for now (2026-12-07); revisit before Phase 7 APIM tests
 ## Phase 7 — APIM bootstrap (Portal + CLI)
+- [x] Scope: DEV only, PROD via APIOps (ADR-021)
+- [x] `scripts/apim/bootstrap-apim-dev.sh` + policies (`scripts/apim/bootstrap/policies`) — applied to DEV, re-run idempotent (J-7.1)
+- [x] `scripts/validation/apim-smoke-test.sh` — DEV 16/16
+- [x] Doc 06 (CLI path, portal path, validation, rollback), inventory, validation report
+- [ ] Portal walkthrough screenshots (doc 06 Step 3) — owner or agent with browser session
 ## Phase 8 — APIOps Toolkit (extract DEV → PR → publish PROD)
 ## Phase 9 — APIOps CLI (init, extract, compare, dry-run, publish, promote)
 ## Phase 10 — API Center + portal + APIM sync + design-only Payments API

@@ -209,3 +209,17 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
 - **Consequences:** renaming or transferring the repository or owner no longer silently re-targets trust to a new repository with the same
   name (IDs are stable). Recreating the repository changes its ID → update the prefix and re-apply. The suffix (`:environment:<env>`,
   `:pull_request`) and the exact-match rule (ADR-009) are unchanged.
+
+## ADR-021 — APIM bootstrap only in DEV; PROD configured exclusively by APIOps
+- **Status:** Accepted (2026-12-08, Phase 7)
+- **Context:** APIOps extracts an existing APIM and publishes the artifacts to other instances. The lab must show that promotion,
+  so the two instances must not be configured the same way by hand.
+- **Decision:** `scripts/apim/bootstrap-apim-dev.sh` (or the equivalent portal steps, doc 06) configures **APIM DEV only**; it has no
+  environment parameter (it derives the DEV names itself). PROD receives APIs, products, policies, backends and version
+  sets only through APIOps publish (Phase 8 Toolkit, Phase 9 CLI). Environment-specific values are isolated in **backend
+  entities** (`orders-api-v1`, `orders-api-v2`) referenced by `set-backend-service backend-id=…`, so the only PROD override is the
+  backend URL. Entity IDs are stable, human-readable names (`orders`, `orders-v1`), because APIOps uses them as folder names.
+  Subscriptions are not promoted (keys are per environment; created per environment by an operator or CI).
+- **Consequences:** after Phase 8, portal edits in DEV are allowed only as the "brownfield change → extract → PR" demo; PROD portal
+  edits are drift (Phase 13). The API `serviceUrl` is informational (routing uses the backend) but should also be overridden per
+  environment to avoid confusion in the portal.

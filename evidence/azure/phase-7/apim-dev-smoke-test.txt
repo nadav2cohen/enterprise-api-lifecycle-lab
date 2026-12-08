@@ -1,0 +1,21 @@
+# ./scripts/validation/apim-smoke-test.sh dev  (2026-12-08, final policies)
+==> https://apim-api-lifecycle-dev-nc01.azure-api.net (dev)
+  PASS  v1 list without key -> 401
+  PASS  v1 list with invalid key -> 401
+  PASS  v1 list -> 200
+  PASS  v2 list -> 200
+  PASS  unknown version -> 404
+  PASS  correlation id propagated -> 200
+  PASS  x-correlation-id echoed
+  PASS  unsafe correlation id replaced -> 200
+  PASS  unsafe id replaced by 0c95384e4e6a40babcd13bc57c8cee81
+  PASS  401 carries correlation id -> 401
+  PASS  x-correlation-id on gateway error
+  PASS  v1 create -> 201
+  PASS  v1 get created order -> 200
+  PASS  v1 delete created order -> 204
+  PASS  v1 get deleted order -> 404
+  PASS  v1 invalid body (backend 400) -> 400
+==> Backend isolation (ADR-006)
+  INFO  direct https://app-orders-api-dev-nc01.azurewebsites.net/health -> 403 (403 expected unless this workstation IP is allow-listed)
+==> 16 passed, 0 failed

@@ -1,0 +1,16 @@
+<!-- Orders API v1 — routes to the environment's backend entity (URL differs per environment; APIOps override in Phases 8–9). -->
+<policies>
+  <inbound>
+    <base />
+    <set-backend-service backend-id="orders-api-v1" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

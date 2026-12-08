@@ -45,6 +45,18 @@ tag `SecurityControl=Ignore` (doc 03 §3.2.3).
 
 Totals: shared 8 · dev 13 · prod 13 resources. Drift check: `No changes` ×3. Evidence: `evidence/azure/terraform/`.
 
+## APIM DEV child configuration (actual, 2026-12-08, Phase 7 — `scripts/apim/bootstrap-apim-dev.sh`, doc 06)
+| Entity | IDs | Notes |
+|---|---|---|
+| Backends | `orders-api-v1`, `orders-api-v2` | → DEV web app `/api/v1`, `/api/v2` |
+| Version set | `orders` | Segment scheme |
+| APIs | `orders-v1` (5 operations), `orders-v2` (2 operations) | path `orders`, HTTPS, subscription required |
+| Policies | global (correlation id), `orders-v1`, `orders-v2` (`set-backend-service`) | |
+| Product | `orders` | published, subscription required, both APIs |
+| Subscription | `orders-dev-smoke` | smoke tests only; keys never stored |
+
+APIM PROD: no APIs/products by design (ADR-021) until APIOps publish (Phases 8–9). Cost impact: none.
+
 ## GitHub resources (actual)
 Public repository `<owner>/enterprise-api-lifecycle-lab`; ruleset `protect-main`; environments `dev`, `prod` (required reviewer);
 secret scanning + push protection; Dependabot (doc 04).
