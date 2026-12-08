@@ -514,3 +514,5 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 7 | incremental dry run of that branch commit (dev, prod) | PROD would get DEV's schema ID + 7 operation PUTs without spec re-import (the J-9.1 #11 failure mode) | branch not merged, deleted |
 | 8 | `suppress-schema-churn.py` (in `cli.sh extract`) on the branch tree | 9 items restored; only `backends/orders-api-v2` remains; negative test (spec change) keeps spec + operation change | — |
 | 9 | incremental dry run of the 1-file commit | dev and prod: `PUT Backend/orders-api-v2` only | — |
+| 10 | PR #20 merged (no artifact change → no publish); `apiops-cli-extract` run `48031244618` from `main` | `schema-ID churn suppressed in 9 item(s)`; branch with exactly `backends/orders-api-v2` → PR #21 | — |
+| 11 | PR #21 merged → `apiops-cli-publish` run `48031562709`; owner: "Approve this PROD change" | dev ✓; prod ✓: dry run `1 creates/updates`, `PUT Backend/orders-api-v2`, smoke `13 passed`; PROD description updated, PROD URL/title kept (overrides) | — |

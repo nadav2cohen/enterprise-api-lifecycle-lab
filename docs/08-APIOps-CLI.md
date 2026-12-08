@@ -112,6 +112,9 @@ COMMIT_ID=$(git rev-parse HEAD) ./scripts/apiops/cli.sh publish dev --dry-run   
   publish → smoke (PROD read-only). Concurrency groups `apim-dev` / `apim-prod` are shared with the Toolkit workflows.
 - `apiops-toolkit-publish` is **manual-only** since Phase 9 so a merge never publishes two trees (ADR-022).
 - `apiops-cli-extract`: manual; pushes `apiops/cli-extract-<run>` and opens/links a PR (see doc 07 Step 5 for the Actions PR setting).
+- **Actual (2026-12-08):** publish run `48024538024` (first CLI promotion, approved) and the brownfield loop: DEV backend change →
+  extract run `48031244618` (9 churn items suppressed) → PR #21 (1 file) → run `48031562709` → approved PROD: `PUT Backend/orders-api-v2`
+  only, PROD URL kept, smoke 13/13.
 
 ## Troubleshooting
 | Symptom | Cause / fix |

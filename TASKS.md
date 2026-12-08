@@ -78,7 +78,7 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] Workflows `apiops-cli-extract`, `apiops-cli-publish`; Toolkit publish manual-only; actionlint clean
 - [x] Merge → `apiops-cli-publish` DEV → owner approves PROD (promotion with the CLI) — run `48024538024` after Reader fix (J-9.2)
 - [x] Schema-ID churn suppression at extract (J-9.2)
-- [ ] CLI extract → PR loop in CI
+- [x] CLI extract → PR loop in CI — PR #21 → run `48031562709` (approved PROD)
 ## Phase 10 — API Center + portal + APIM sync + design-only Payments API
 ## Phase 11 — Governance (Spectral, oasdiff) + policy fragments + security profiles
 ## Phase 12 — OIDC identities, workflows, environments/approvals
