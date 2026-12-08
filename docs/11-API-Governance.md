@@ -105,7 +105,10 @@ git fetch origin main && ./scripts/governance/check-breaking.sh            # bas
   `main` that touch the governed paths, manual dispatch. No Azure login, `contents: read`, `persist-credentials: false`.
 - Steps: `npm ci` (pinned Spectral) → `install-tools.sh --oasdiff-only` (SHA-256 verified) → self-test → lint with GitHub annotations →
   text report → breaking-change gate (PR: `origin/<base_ref>`; push: `github.event.before`).
-- **Validation:** `actionlint` 1.7.12 (checksum verified) → no findings (7 workflows). CI results: J-11.1.
+- **Validation:** `actionlint` 1.7.12 (checksum verified) → no findings (7 workflows).
+- **Actual (CI, 2026-12-08):** PR #24 run `48070613775` ✓ (oasdiff Linux checksum OK, self-test, lint, gate vs `origin/main`).
+  Demo draft PR #25 removing `DELETE /orders/{orderId}` from v1 → run `48070796602` ✗ at *Breaking-change gate* with the annotation
+  `api-removed-without-deprecation` on `openapi/orders-v1.yaml`; closed without merging.
 - **Making it blocking:** add `api-governance` to the required status checks of ruleset `protect-main` (owner approval, repo setting).
 
 ## Troubleshooting
