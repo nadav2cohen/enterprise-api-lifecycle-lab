@@ -74,7 +74,7 @@ Cost impact: none (API Center Free plan).
 |---|---|---|---|
 | `orders-api-dev-<suffix>`, `orders-api-prod-<suffix>` + service principals | Entra ID | `scripts/setup/entra-orders-api.sh` | no credentials; assignment required |
 | App role assignments | Entra ID | same | administrator Read+Write (dev, prod); `id-gh-apiops-dev` Read+Write; `id-gh-apiops-prod` Read |
-| Named values `entra-tenant-id`, `orders-api-client-id`; 5 policy fragments; product `orders` policy; global policy | APIM DEV (PROD after approval) | APIOps CLI | per-environment values via overrides |
+| Named values `entra-tenant-id`, `orders-api-client-id`; 5 policy fragments; product `orders` policy; global policy | APIM DEV and PROD | APIOps CLI (`apiops-cli-publish`) | per-environment values via overrides |
 | Subscription `orders-dev-ratelimit` | APIM DEV | smoke test | operational, never promoted |
 | GitHub Environment variable `ORDERS_API_CLIENT_ID` | `dev`, `prod` | `gh variable set` | identifier, not a secret |
 
