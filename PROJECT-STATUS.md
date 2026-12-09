@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-09 10:20 · **Current phase:** 11 (Governance) · **State:** ▶ 11b security profile live in DEV (smoke 24/24); PR → PROD pending
+**Last updated:** 2026-12-09 10:35 · **Current phase:** 11 (Governance) · **State:** ▶ 11b security profile live in DEV and PROD; next 11c API Center analysis
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -25,7 +25,7 @@
 | 8 APIOps Toolkit | ✅ Extract/publish workflows; PROD promotion with overrides (approved ×2); brownfield loop PR #16; open: Actions-create-PR setting |
 | 9 APIOps CLI | ✅ Extract/dry run/publish/promote in CI; Reader on env RG; schema-ID churn suppression; brownfield loop PR #21 (approved PROD) |
 | 10 API Center | ✅ Payments API (design) from Git; APIM PROD integration (Terraform) → Orders v1/v2 `production`; sample removed; portal Entra-only, signed-in view verified (J-10.1, ADR-023) |
-| 11 Governance | 🟡 11a ✅ (PR #24, #26). 11b: Entra apps per env, 5 fragments, product security profile — DEV ✓ (J-11.2, ADR-025); PROD pending. 11c open |
+| 11 Governance | 🟡 11a ✅ (PR #24, #26). 11b ✅ Entra apps per env, 5 fragments, product security profile in DEV + PROD (PR #27, #28, run `48259636950`, J-11.2, ADR-025). 11c open |
 | 12–15 | ⏳ |
 
 ## Azure resources created
@@ -33,7 +33,7 @@ See `docs/Deployment-Inventory.md`: 4 RGs, state storage, 2 Terraform CI identit
 `Microsoft.Quota` resource provider registered (side effect of the quota check, J-4.7).
 
 ## GitHub resources created
-Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#25 (Dependabot #1–#3, #5, #6 open).
+Public repo, ruleset `protect-main`, environments `dev`/`prod` (5 variables each), PRs #1–#29 (Dependabot #1–#3, #5, #6 open).
 
 ## Pending decisions (owner)
 0. **App Service plan downgraded B1 → F1** by `MCAPSGovernance-AutomationApp` (2026-12-07 22:37 UTC, J-7.2, doc 18 §18.4).

@@ -1,7 +1,6 @@
 # 12 — APIM Policy Management
 
-> Status: **Phase 11b implemented in DEV** (local publish, smoke 24/24, round trip identical, J-11.2); PROD via `apiops-cli-publish`
-> after owner approval. Every step follows the standard template below. *Expected* and *Actual* results are kept separate.
+> Status: **Phase 11b implemented in DEV and PROD** (CI run `48259636950`: DEV 24/24, PROD 19/19; J-11.2). Every step follows the standard template below. *Expected* and *Actual* results are kept separate.
 
 <!--
 Step template:
@@ -85,7 +84,10 @@ gh variable set ORDERS_API_CLIENT_ID --env prod --body "$(az ad app list --displ
 
 ## Step 3 — Promote to PROD
 Merge → `apiops-cli-publish`: DEV (dry run, publish, smoke) → owner approves `prod` → PROD publish + read-only smoke, in which the
-read-only CI identity must receive `403` for a create. Results: J-11.2.
+read-only CI identity must receive `403` for a create.
+- **Actual (2026-12-09):** run `48258684586` (merge of PR #27): DEV ✓ 24/24; PROD published, smoke 19/20 — the backend-validation
+  write also got 403 with the read-only token (test bug, fixed in PR #28). Run `48259636950` (manual, after the fix): **DEV 24/24,
+  PROD 19/19** (`roles Orders.Read`, create → 403 problem+json). A DEV token against PROD → `401 Audience is not valid`.
 
 ## Calling the API (consumers)
 ```bash

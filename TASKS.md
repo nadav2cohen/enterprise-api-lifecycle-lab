@@ -97,7 +97,7 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] (A) 11a `orders-v2.yaml` `x-lifecycle-stage` → `production` (owner approved)
 - [x] (A) 11b Entra apps `orders-api-<env>-<suffix>` + app role assignments (`scripts/setup/entra-orders-api.sh`)
 - [x] 11b Fragments, named values (per-environment), product security profile; DEV publish + smoke 24/24 + round trip (J-11.2)
-- [ ] (A) 11b PR → CI DEV → owner-approved PROD publish + read-only smoke (403 for writes)
+- [x] (A) 11b PR #27 → CI DEV → owner-approved PROD; smoke fix PR #28; run `48259636950` DEV 24/24, PROD 19/19 (J-11.2)
 - [ ] 11c API Center API analysis (linting) — Free plan
 ## Phase 12 — OIDC identities, workflows, environments/approvals
 ## Phase 13 — Versions/revisions, monitoring KQL, drift, rollback, retirement
