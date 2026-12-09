@@ -107,8 +107,11 @@ if [[ -n "$id" ]]; then
   check "v1 get deleted order"             404 "${K[@]}" "$GW/orders/v1/orders/$id"
 fi
 fi
-check "v1 invalid body (backend 400)"      400 "${K[@]}" -H "Content-Type: application/json" \
-  --data "@$ROOT/demo/samples/create-order.invalid.request.json" "$GW/orders/v1/orders"
+if [[ ",$ROLES," == *",Orders.Write,"* ]]; then
+  # A write: with a read-only token the gateway answers 403 first (covered above), so the backend validation is not reached.
+  check "v1 invalid body (backend 400)"    400 "${K[@]}" -H "Content-Type: application/json" \
+    --data "@$ROOT/demo/samples/create-order.invalid.request.json" "$GW/orders/v1/orders"
+fi
 
 if [[ "${READ_ONLY:-false}" != "true" ]]; then
   # Dedicated subscription: rate-limit-by-subscription counts per subscription, so the burst does not throttle other tests.
