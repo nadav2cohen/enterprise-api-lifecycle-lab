@@ -98,7 +98,9 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] (A) 11b Entra apps `orders-api-<env>-<suffix>` + app role assignments (`scripts/setup/entra-orders-api.sh`)
 - [x] 11b Fragments, named values (per-environment), product security profile; DEV publish + smoke 24/24 + round trip (J-11.2)
 - [x] (A) 11b PR #27 → CI DEV → owner-approved PROD; smoke fix PR #28; run `48259636950` DEV 24/24, PROD 19/19 (J-11.2)
-- [ ] 11c API Center API analysis (linting) — Free plan
+- [x] 11c Ruleset split `api-style.yaml` ⊂ `.spectral.yaml` (ADR-026); `lint-apic-inventory.sh` (Payments 0, Orders v1 5 / v2 2 errors)
+- [!] 11c Deploy `api-style.yaml` to the API Center analysis profile — blocked: service defect (BOM on inline import, zip rejected; J-11.3)
+- [ ] (A) Fix APIM-generated invalid examples: add examples to `openapi/orders-v{1,2}.yaml`, re-import to APIM DEV, extract, publish
 ## Phase 12 — OIDC identities, workflows, environments/approvals
 ## Phase 13 — Versions/revisions, monitoring KQL, drift, rollback, retirement
 ## Phase 14 — 13 demo scenarios end-to-end, evidence, validation matrix
