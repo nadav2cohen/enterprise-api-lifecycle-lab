@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-09 10:35 · **Current phase:** 11 (Governance) · **State:** ▶ 11b security profile live in DEV and PROD; next 11c API Center analysis
+**Last updated:** 2026-12-09 11:45 · **Current phase:** 12 (OIDC, workflows, environments) · **State:** ▶ Phase 11 complete (11c: managed-analysis ruleset import blocked by a service defect; fallback script)
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -25,7 +25,7 @@
 | 8 APIOps Toolkit | ✅ Extract/publish workflows; PROD promotion with overrides (approved ×2); brownfield loop PR #16; open: Actions-create-PR setting |
 | 9 APIOps CLI | ✅ Extract/dry run/publish/promote in CI; Reader on env RG; schema-ID churn suppression; brownfield loop PR #21 (approved PROD) |
 | 10 API Center | ✅ Payments API (design) from Git; APIM PROD integration (Terraform) → Orders v1/v2 `production`; sample removed; portal Entra-only, signed-in view verified (J-10.1, ADR-023) |
-| 11 Governance | 🟡 11a ✅ (PR #24, #26). 11b ✅ Entra apps per env, 5 fragments, product security profile in DEV + PROD (PR #27, #28, run `48259636950`, J-11.2, ADR-025). 11c open |
+| 11 Governance | ✅ 11a gate (PR #24, #26); 11b security profile DEV+PROD (PR #27–#29); 11c inventory lint `api-style.yaml` (J-11.3, ADR-026) — managed analysis ruleset import blocked by service defect |
 | 12–15 | ⏳ |
 
 ## Azure resources created

@@ -293,3 +293,14 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
   5. CORS is out of scope until a browser client exists.
 - **Consequences:** every consumer needs a key **and** a token; adding a consumer = subscription + app role assignment. Role changes
   take minutes to reach tokens. The archived Toolkit tree (Phase 8) no longer represents the APIM configuration.
+
+## ADR-026 — Two-level ruleset: portable style guide for the inventory, contract rules for Git
+- **Status:** Accepted (2026-12-09, Phase 11c)
+- **Context:** API Center analyses registered definitions; for runtime APIs these are APIM exports (real host, renamed security
+  schemes, no `x-` metadata, APIM-generated examples). The Free plan allows one analysis profile. Custom ruleset import currently
+  fails (service defect, J-11.3).
+- **Decision:** `governance/spectral/api-style.yaml` holds every rule that is valid for any lab OpenAPI document; it is the ruleset for
+  the API Center analysis profile and for `lint-apic-inventory.sh`. `.spectral.yaml` extends it with the contract-only rules and is
+  what CI enforces. Until the import works, the inventory is linted by the script; the managed profile keeps the default ruleset.
+- **Consequences:** one source of style rules; runtime findings (like APIM-generated examples) become visible. The inventory lint is
+  manual (no CI identity has API Center read access yet; `id-gh-apic` is still proposed, doc 14).
