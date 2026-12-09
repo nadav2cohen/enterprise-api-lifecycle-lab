@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/apiops-cli/v1.0.5/schemas/v1/override-config.schema.json
 # APIOps CLI 1.0.5 — overrides applied when publishing to APIM PROD (Phase 9, doc 08, ADR-021/022).
-# Same layout as the Toolkit file. Tokens use the CLI syntax (hash-bracket-brace, e.g. the WEB_APP_HOST token below) and are
+# Same layout as the Toolkit file. Named values: Phase 11b (doc 12, ADR-025). Tokens use the CLI syntax (hash-bracket-brace, e.g. the WEB_APP_HOST token below) and are
 # rendered by scripts/apiops/cli.sh from GitHub Environment variables (CI) or config/lab.env (local).
 backends:
   - name: orders-api-v1
@@ -20,3 +20,11 @@ apis:
   - name: orders-v2
     properties:
       serviceUrl: "https://{#[WEB_APP_HOST]#}/api/v2"
+
+namedValues:
+  - name: entra-tenant-id
+    properties:
+      value: "{#[AZURE_TENANT_ID]#}"
+  - name: orders-api-client-id
+    properties:
+      value: "{#[ORDERS_API_CLIENT_ID]#}"

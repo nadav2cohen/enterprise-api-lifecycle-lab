@@ -95,7 +95,9 @@ Legend: `[x]` done (validated) · `[ ]` open · `[!]` blocked (reason) · `(A)` 
 - [x] 11a CI run green on PR #24 (`48070613775`); demo PR #25 with a breaking change failed (`48070796602`), closed
 - [x] (A) 11a `api-governance` is a required status check of `protect-main` (J-11.1 #14); PR #24 merged
 - [x] (A) 11a `orders-v2.yaml` `x-lifecycle-stage` → `production` (owner approved)
-- [ ] 11b Policy fragments + security profiles (JWT, rate limit, CORS) — DEV via APIOps, PROD after approval (doc 12)
+- [x] (A) 11b Entra apps `orders-api-<env>-<suffix>` + app role assignments (`scripts/setup/entra-orders-api.sh`)
+- [x] 11b Fragments, named values (per-environment), product security profile; DEV publish + smoke 24/24 + round trip (J-11.2)
+- [ ] (A) 11b PR → CI DEV → owner-approved PROD publish + read-only smoke (403 for writes)
 - [ ] 11c API Center API analysis (linting) — Free plan
 ## Phase 12 — OIDC identities, workflows, environments/approvals
 ## Phase 13 — Versions/revisions, monitoring KQL, drift, rollback, retirement

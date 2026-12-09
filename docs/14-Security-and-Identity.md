@@ -20,18 +20,18 @@
 
 Reference build (verified 2026-12-07): admin account holds Owner (subscription), User Access Administrator (root) and Global Administrator — sufficient.
 
-## 14.3 Workload identity matrix (proposed)
+## 14.3 Workload identity matrix (proposed; Entra apps implemented Phase 11b, doc 12)
 
 | Identity | Type | Purpose | Auth | Azure role(s) | Scope | GitHub trigger / subject | Env |
 |---|---|---|---|---|---|---|---|
 | `id-gh-infra-<suffix>` | User-assigned MI | Terraform plan/apply | OIDC federated credential | Contributor + Role Based Access Control Administrator (condition: only assign roles listed below) ; Storage Blob Data Contributor | 3 lab RGs ; TF state container | `main` / `pull_request` (plan only) | shared |
-| `id-gh-apiops-<env>-<suffix>` | User-assigned MI (one per env, Terraform, ADR-018) | APIOps Toolkit/CLI extract (DEV) and publish | OIDC | API Management Service Contributor; **Reader** (CLI pre-flight reads the RG, Phase 9) | that env's APIM; that env's resource group | environment `dev` / `prod` | dev+prod |
+| `id-gh-apiops-<env>-<suffix>` | User-assigned MI (one per env, Terraform, ADR-018) | APIOps Toolkit/CLI extract (DEV) and publish; gateway smoke test | OIDC | API Management Service Contributor; **Reader** (CLI pre-flight reads the RG, Phase 9); app role on `orders-api-<env>`: DEV `Orders.Read`+`Orders.Write`, PROD `Orders.Read` (Phase 11b) | that env's APIM; that env's resource group | environment `dev` / `prod` | dev+prod |
 | `id-gh-app-<env>-<suffix>` | User-assigned MI (one per env) | Zip-deploy Orders API, read its health metric | OIDC | Website Contributor + Monitoring Reader | that env's web app | environment `dev` / `prod` | dev+prod |
 | `id-gh-apic-<suffix>` | User-assigned MI | Register design-stage APIs / metadata | OIDC | Azure API Center Service Contributor | API Center | `main` | shared |
 | API Center system identity | System-assigned MI | Sync APIs from APIM PROD | Managed identity | API Management Service Reader Role | APIM PROD | — | shared |
 | APIM system identities | System-assigned MI | Read Key Vault secrets (if used) | Managed identity | Key Vault Secrets User | Key Vault | — | dev/prod |
-| `Orders API (lab)` | Entra app registration | JWT audience (`api://orders-api-lab`), app roles `Orders.Read`, `Orders.Write` | — | — | — | — | all |
-| `Orders API client (lab)` | Entra app registration | Test client for JWT demo (client credentials) | Client secret **kept only in local git-ignored file / Key Vault**, short expiry | — | — | — | test |
+| `orders-api-<env>-<suffix>` (implemented Phase 11b) | Entra app registration, one per env | Token audience `api://<appId>` (v2), app roles `Orders.Read`, `Orders.Write`, scope `Orders.Access` pre-authorized for the Azure CLI; assignment required | — (no credentials) | — | — | — | dev+prod |
+| ~~`Orders API client (lab)`~~ | — | **Dropped (Phase 11b):** callers are the CI managed identities and users through the Azure CLI — no client secret exists | — | — | — | — | — |
 
 GitHub permissions per workflow: `contents: read`, `id-token: write` (only jobs that log in to Azure), `pull-requests: write`
 (only jobs that comment/open PRs). Default `GITHUB_TOKEN` permission set to read-only at repo level.

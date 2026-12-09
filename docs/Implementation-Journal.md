@@ -554,3 +554,20 @@ exports derived names (`LAB_APIM_DEV`, `LAB_APP_PROD`, …) and optional `config
 | 12 | owner approved: `orders-v2.yaml` `x-lifecycle-stage` → `production` | lint 0 errors; gate vs `origin/main` `PASS` (base stage still `development`); from now on v2 is protected | — |
 | 13 | PR #24 (+ v2 stage) runs `48074724028` / `48074724192` ✓ → squash-merged `653dd05`; `main` runs `48074895619`, `48074895513` ✓ | — | — |
 | 14 | ruleset `protect-main` read → add `api-governance` (app 15368) → `PUT` | before/after: only `rules` changed; `rules/branches/main` → `["build-and-test","api-governance"]` | owner approved |
+
+### J-11.2 Phase 11b — Entra apps, policy fragments, product security profile (DEV)
+| # | Command | Actual result | Fix |
+|---|---|---|---|
+| 1 | `entra-orders-api.sh --dry-run` | 2 apps to create | — |
+| 2 | `entra-orders-api.sh` (1st) | DEV app created, then `az rest: argument --body/-b: expected one argument` | helper passed `--query` as body; empty body for GETs |
+| 3 | 2nd / 3rd run | rest created (SPs, PROD app, 7 assignments) / only `ok` lines | — |
+| 4 | `az account get-access-token --scope api://<appId>/.default` (dev, prod) | `ver 2.0`, `aud` appId, `roles [Orders.Write, Orders.Read]`, `scp Orders.Access` | — |
+| 5 | probe: fragment + named value created in DEV, extracted to a temp dir, deleted | fragment XML stored as JSON string with CRLF in `policyFragmentInformation.json`; named value **value extracted** | artifacts authored in that form; per-environment value reset by `normalize-artifacts.py` |
+| 6 | `cli.sh publish dev --dry-run` / publish | named values → fragments → service/product policy; `23 creates/updates, 7 patches, 0 deletes` | — |
+| 7 | `apim-smoke-test.sh dev` | **24 passed, 0 failed** (401 no key/token, problem+json, 429 at call 62 + `Retry-After: 36`, CRUD with token) | — |
+| 8 | `cli.sh extract` ×2 | 1st: only missing final newline in 5 fragment files; 2nd: identical | adopted the CLI format |
+| 9 | 403 test: administrator `Orders.Write` removed, token for `api://<appId>/.default` | token still had `Orders.Write` (CLI cache) → POST created an order (deleted) | — |
+| 10 | token for `api://<appId>/Orders.Access` 30 s after removal | still `Orders.Write` (Entra propagation) → order created (deleted) | — |
+| 11 | token for `<appId>/.default` 3 min after removal | `roles [Orders.Read]`; GET 200; POST **403** problem+json `The access token has no Orders.Write role.`; Write role restored by the script | documented (doc 12 Troubleshooting) |
+| 12 | `gh variable set ORDERS_API_CLIENT_ID` (dev, prod); `cli.sh publish prod --dry-run` | variables set; PROD plan `23 creates/updates, 7 patches, 0 deletes`, tokens rendered | `cli.sh` no longer prints the client id (public logs) |
+| 13 | `actionlint` | no findings (7 workflows) | Toolkit publish smoke gets `ORDERS_API_CLIENT_ID` |

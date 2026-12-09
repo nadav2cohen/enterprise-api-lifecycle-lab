@@ -4,7 +4,7 @@
 # Manual run: every artifact is published and nothing is deleted.
 # Azure access: OIDC as id-gh-apiops-<env>-<suffix> (API Management Service Contributor on that APIM only, ADR-018).
 # GitHub Environment variables (dev, prod): AZURE_CLIENT_ID_APIOPS, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, APIM_NAME,
-# APIM_RESOURCE_GROUP, WEB_APP_NAME.
+# APIM_RESOURCE_GROUP, WEB_APP_NAME, ORDERS_API_CLIENT_ID (Entra app of the security profile, Phase 11b).
 name: apiops-cli-publish
 
 on:
@@ -34,6 +34,8 @@ jobs:
       APIM_NAME: ${{ vars.APIM_NAME }}
       APIM_RESOURCE_GROUP: ${{ vars.APIM_RESOURCE_GROUP }}
       WEB_APP_NAME: ${{ vars.WEB_APP_NAME }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ORDERS_API_CLIENT_ID: ${{ vars.ORDERS_API_CLIENT_ID }}
       COMMIT_ID: ${{ github.event_name == 'push' && github.sha || '' }}
       TARGET_ENV: ${{ github.job == 'publish-prod' && 'prod' || 'dev' }}
     steps: &publish-steps
@@ -84,6 +86,8 @@ jobs:
       APIM_NAME: ${{ vars.APIM_NAME }}
       APIM_RESOURCE_GROUP: ${{ vars.APIM_RESOURCE_GROUP }}
       WEB_APP_NAME: ${{ vars.WEB_APP_NAME }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ORDERS_API_CLIENT_ID: ${{ vars.ORDERS_API_CLIENT_ID }}
       COMMIT_ID: ${{ github.event_name == 'push' && github.sha || '' }}
       TARGET_ENV: ${{ github.job == 'publish-prod' && 'prod' || 'dev' }}
     steps: *publish-steps

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/apiops-cli/v1.0.5/schemas/v1/override-config.schema.json
+# APIOps CLI 1.0.5 — overrides applied when publishing to APIM DEV (Phase 11b, doc 12, ADR-025).
+# Named values tagged per-environment hold a placeholder in Git (public repository, CLAUDE.md rule 8); the values are
+# rendered by scripts/apiops/cli.sh from GitHub Environment variables (CI) or config/lab.env (local).
+namedValues:
+  - name: entra-tenant-id
+    properties:
+      value: "{#[AZURE_TENANT_ID]#}"
+  - name: orders-api-client-id
+    properties:
+      value: "{#[ORDERS_API_CLIENT_ID]#}"

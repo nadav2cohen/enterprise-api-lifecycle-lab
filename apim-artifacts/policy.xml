@@ -1,27 +1,16 @@
-<!--
-  Global (all APIs) policy — Phase 7 bootstrap, APIM DEV.
-  Correlation id: reuse the caller's x-correlation-id when it matches the backend's rule (^[A-Za-z0-9._-]{1,64}$),
-  otherwise use the gateway request id. The id is forwarded to the backend and returned on every response, including errors.
-  Phase 11 moves this into a policy fragment. Kept well-formed XML (single-quoted attribute, no C# generics in text).
--->
+<!-- Global (all APIs) policy — Phase 11b: correlation id and RFC 9457 gateway errors via policy fragments (doc 12). -->
 <policies>
 	<inbound>
-		<set-variable name="correlationId" value="@(System.Text.RegularExpressions.Regex.IsMatch(context.Request.Headers.GetValueOrDefault("x-correlation-id", ""), "^[A-Za-z0-9._-]{1,64}$") ? context.Request.Headers.GetValueOrDefault("x-correlation-id", "") : context.RequestId.ToString("N"))" />
-		<set-header name="x-correlation-id" exists-action="override">
-			<value>@((string)context.Variables["correlationId"])</value>
-		</set-header>
+		<include-fragment fragment-id="correlation-id-inbound" />
 	</inbound>
 	<backend>
 		<forward-request />
 	</backend>
 	<outbound>
-		<set-header name="x-correlation-id" exists-action="override">
-			<value>@((string)context.Variables["correlationId"])</value>
-		</set-header>
+		<include-fragment fragment-id="correlation-id-outbound" />
 	</outbound>
 	<on-error>
-		<set-header name="x-correlation-id" exists-action="override">
-			<value>@(context.Variables.ContainsKey("correlationId") ? (string)context.Variables["correlationId"] : context.RequestId.ToString("N"))</value>
-		</set-header>
+		<include-fragment fragment-id="problem-json-error" />
+		<include-fragment fragment-id="correlation-id-outbound" />
 	</on-error>
 </policies>

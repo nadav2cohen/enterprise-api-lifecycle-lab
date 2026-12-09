@@ -30,9 +30,9 @@ Statuses: **Passed** · **Failed** · **Blocked** · **Not Tested** · **Not App
 | 24 | OpenAPI documentation accessible | Not Tested | Locally: /openapi/v1.json, /openapi/v2.json, /swagger return 200 | 2026-12-07 | Local only | evidence/local/phase3-smoke-test.txt | Pending API Center portal / APIM developer portal |
 | 25 | Governance passes for compliant spec | Passed | `npm run lint:openapi`; `check-breaking.sh` (no change); `test-ruleset.sh` | 2026-12-08 | 3 contracts: 0 errors, 0 warnings; gate `PASS` ×3 | Implementation-Journal J-11.1, doc 11 | CI: run 48070613775 ✓ |
 | 26 | Governance fails for noncompliant spec | Passed | negative fixtures (self-test, local + CI); demo PR #25 removing a v1 operation | 2026-12-08 | fixtures fail with exactly the expected codes; PR #25 run `48070796602` failed at the breaking-change gate with a file annotation | Implementation-Journal J-11.1, doc 11 | Required status check of `protect-main` since 2026-12-08 |
-| 27 | API security policies enforced | Not Tested | | | | | |
-| 28 | Reusable policy fragments demonstrated | Not Tested | | | | | |
-| 29 | Rate limiting demonstrated | Not Tested | | | | | |
+| 27 | API security policies enforced | Passed (DEV) | `apim-smoke-test.sh dev`; read-only token test | 2026-12-09 | key and Entra token required (401 problem+json); `Orders.Write` enforced for writes (403) | Implementation-Journal J-11.2, doc 12 | PROD: J-11.2 (CI) |
+| 28 | Reusable policy fragments demonstrated | Passed (DEV) | 5 fragments published by APIOps; global + product policies include them; extract round trip | 2026-12-09 | `include-fragment` in global and product scope; round trip identical | Implementation-Journal J-11.2, doc 12 | PROD: J-11.2 (CI) |
+| 29 | Rate limiting demonstrated | Passed (DEV) | smoke burst on subscription `orders-dev-ratelimit` | 2026-12-09 | 429 at call 62 of 60/60 s, problem+json, `Retry-After` | Implementation-Journal J-11.2 | Not exercised in PROD (read-only smoke) |
 | 30 | API versioning demonstrated | Not Tested | Partial: `/orders/v1` and `/orders/v2` via version set `orders` return 200 | 2026-12-08 | Segment versioning works in DEV | evidence/azure/phase-7/apim-dev-smoke-test.txt | Revisions + retirement in Phase 13 |
 | 31 | Environment promotion demonstrated | Passed | Toolkit (J-8.1) and CLI (J-9.2): DEV → approved PROD with overrides | 2026-12-08 | PROD backends/serviceUrl point to the PROD web app | Implementation-Journal J-8.1, J-9.2 | |
 | 32 | Drift detection demonstrated | Not Tested | | | | | |

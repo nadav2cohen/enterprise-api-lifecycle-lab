@@ -1,6 +1,6 @@
 # PROJECT-STATUS
 
-**Last updated:** 2026-12-08 16:05 · **Current phase:** 11 (Governance) · **State:** ▶ 11a complete (merged, required check); next 11b policy fragments + security profiles
+**Last updated:** 2026-12-09 10:20 · **Current phase:** 11 (Governance) · **State:** ▶ 11b security profile live in DEV (smoke 24/24); PR → PROD pending
 
 ## Approved context (verified 2026-12-07)
 | Item | Value |
@@ -25,7 +25,7 @@
 | 8 APIOps Toolkit | ✅ Extract/publish workflows; PROD promotion with overrides (approved ×2); brownfield loop PR #16; open: Actions-create-PR setting |
 | 9 APIOps CLI | ✅ Extract/dry run/publish/promote in CI; Reader on env RG; schema-ID churn suppression; brownfield loop PR #21 (approved PROD) |
 | 10 API Center | ✅ Payments API (design) from Git; APIM PROD integration (Terraform) → Orders v1/v2 `production`; sample removed; portal Entra-only, signed-in view verified (J-10.1, ADR-023) |
-| 11 Governance | 🟡 11a ✅ Spectral ruleset + self-test, oasdiff stage-aware gate, `api-governance` required check (PR #24, J-11.1, ADR-024). 11b/11c open |
+| 11 Governance | 🟡 11a ✅ (PR #24, #26). 11b: Entra apps per env, 5 fragments, product security profile — DEV ✓ (J-11.2, ADR-025); PROD pending. 11c open |
 | 12–15 | ⏳ |
 
 ## Azure resources created

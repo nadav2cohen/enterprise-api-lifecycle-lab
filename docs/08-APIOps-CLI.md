@@ -51,7 +51,7 @@ Authentication: `DefaultAzureCredential` — the Azure CLI login locally, the `a
 ```yaml
 loggers: []        # Terraform-owned (ADR-016)
 diagnostics: []
-namedValues: []    # see below
+namedValues: [entra-tenant-id, orders-api-client-id]   # allow-list since Phase 11b (doc 12); see below
 subscriptions: []  # never promoted (ADR-021); includes the built-in "master"
 groups: []         # built-in groups
 gateways: []       # managed gateway
@@ -59,7 +59,8 @@ gateways: []       # managed gateway
 - Key omitted = include all; `[]` = include none; lists accept wildcards and quoted `'!exclusions'`.
 - **Unfiltered** extract: 35 resources incl. loggers, diagnostics, 3 subscriptions, groups, the managed gateway, and Terraform's
   secret named value with `"value": "*** REDACTED ***"` — a dry-run publish planned `PUT NamedValue/<id>`, i.e. it would overwrite
-  the real secret. **`namedValues: []` is mandatory** while only Terraform-owned named values exist.
+  the real secret. Named values are therefore an **explicit allow-list** (Phase 11b: `entra-tenant-id`, `orders-api-client-id`; values
+  reset to a placeholder by `normalize-artifacts.py`, set per environment by the overrides — doc 12).
 - Named-value filters match the **resource ID** (random for `Logger-Credentials--*`), not the display name:
   `'!Logger-Credentials--*'` did not exclude it.
 - **Do not use API sub-filters** (`apis: [{orders-v1: {operations: []}}]` or `schemas: []`): with any sub-filter the CLI exports a

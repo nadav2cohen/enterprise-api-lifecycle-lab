@@ -41,8 +41,8 @@ demonstrates (ADR-007, ADR-008, ADR-021). After Phase 8 the Git artifact tree, n
 Gateway → backend mapping: `GET https://<apim>.azure-api.net/orders/v1/orders` → backend `orders-api-v1` + operation
 `/orders` → `https://<web-app>/api/v1/orders`. The web app accepts only the APIM DEV public IP (ADR-006).
 
-Security profiles (JWT validation, rate limits, CORS) and policy fragments are added in Phase 11; the global correlation-id
-policy moves into a fragment then.
+Security profile (Entra token + app roles, rate limit) and policy fragments were added in Phase 11b through APIOps (doc 12); the
+global correlation-id policy now uses fragments. CORS is not configured (no browser clients).
 
 ## Step 1 — Prerequisites
 - **Objective:** confirm the right account and that APIM DEV is empty apart from Terraform-owned items.

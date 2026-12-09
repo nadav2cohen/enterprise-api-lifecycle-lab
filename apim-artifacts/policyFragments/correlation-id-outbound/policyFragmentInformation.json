@@ -1,0 +1,9 @@
+{
+  "id": "/policyfragments/correlation-id-outbound",
+  "type": "Microsoft.ApiManagement/service/policyFragments",
+  "name": "correlation-id-outbound",
+  "properties": {
+    "description": "Outbound / on-error: return x-correlation-id on every response, including gateway errors raised before inbound ran.",
+    "value": "<fragment>\r\n\t<set-header name=\"x-correlation-id\" exists-action=\"override\">\r\n\t\t<value>@(context.Variables.ContainsKey(\"correlationId\") ? (string)context.Variables[\"correlationId\"] : context.RequestId.ToString(\"N\"))</value>\r\n\t</set-header>\r\n</fragment>"
+  }
+}
