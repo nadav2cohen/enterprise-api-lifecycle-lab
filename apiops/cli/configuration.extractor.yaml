@@ -2,16 +2,19 @@
 # APIOps CLI 1.0.5 — extract filter for APIM DEV (Phase 9, doc 08, ADR-022).
 # Key omitted = include all; `[]` = include none. Every exclusion below was verified against the lab instance:
 #   loggers, diagnostics   Terraform-owned, environment-bound (ADR-016)
-#   namedValues            today only Terraform's Logger-Credentials--<id>. Filters match the resource ID (random), not the
-#                          display name, so it cannot be excluded by pattern. Without this line a publish would PUT the
-#                          secret back with the value "*** REDACTED ***". List APIOps-owned named values here when added.
+#   namedValues            allow-list of APIOps-owned named values (Phase 11b). Terraform's secret Logger-Credentials--<id>
+#                          must never be extracted: filters match the resource ID (random), not the display name, and a
+#                          publish would PUT the secret back as "*** REDACTED ***". Per-environment values are reset to a
+#                          placeholder by normalize-artifacts.py (tag per-environment) and supplied by the overrides.
 #   subscriptions          per environment, never promoted; includes the built-in "master" subscription (ADR-021)
 #   groups, gateways       built-in groups / the managed gateway exist in every instance
 # Do NOT add API sub-filters (operations: [], schemas: []): with any API sub-filter the CLI exports a reduced
 # specification (209 instead of 827 lines for orders-v1), and publishing it strips schemas from the API (J-9.1).
 loggers: []
 diagnostics: []
-namedValues: []
+namedValues:
+  - entra-tenant-id
+  - orders-api-client-id
 subscriptions: []
 groups: []
 gateways: []

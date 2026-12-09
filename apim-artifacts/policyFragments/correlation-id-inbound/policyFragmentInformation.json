@@ -1,0 +1,9 @@
+{
+  "id": "/policyfragments/correlation-id-inbound",
+  "type": "Microsoft.ApiManagement/service/policyFragments",
+  "name": "correlation-id-inbound",
+  "properties": {
+    "description": "Inbound: reuse a safe caller x-correlation-id (^[A-Za-z0-9._-]{1,64}$) or the gateway request id; forward it to the backend.",
+    "value": "<fragment>\r\n\t<set-variable name=\"correlationId\" value=\"@(System.Text.RegularExpressions.Regex.IsMatch(context.Request.Headers.GetValueOrDefault(&quot;x-correlation-id&quot;, &quot;&quot;), &quot;^[A-Za-z0-9._-]{1,64}$&quot;) ? context.Request.Headers.GetValueOrDefault(&quot;x-correlation-id&quot;, &quot;&quot;) : context.RequestId.ToString(&quot;N&quot;))\" />\r\n\t<set-header name=\"x-correlation-id\" exists-action=\"override\">\r\n\t\t<value>@((string)context.Variables[\"correlationId\"])</value>\r\n\t</set-header>\r\n</fragment>"
+  }
+}

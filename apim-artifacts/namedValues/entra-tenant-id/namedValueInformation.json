@@ -1,0 +1,13 @@
+{
+  "id": "/namedValues/entra-tenant-id",
+  "type": "Microsoft.ApiManagement/service/namedValues",
+  "name": "entra-tenant-id",
+  "properties": {
+    "displayName": "entra-tenant-id",
+    "value": "__SET_PER_ENVIRONMENT__",
+    "tags": [
+      "per-environment"
+    ],
+    "secret": false
+  }
+}

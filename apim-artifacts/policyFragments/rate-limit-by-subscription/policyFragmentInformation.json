@@ -1,0 +1,9 @@
+{
+  "id": "/policyfragments/rate-limit-by-subscription",
+  "type": "Microsoft.ApiManagement/service/policyFragments",
+  "name": "rate-limit-by-subscription",
+  "properties": {
+    "description": "Inbound: 60 calls per 60 s per subscription (429 + Retry-After; body from problem-json-error).",
+    "value": "<fragment>\r\n\t<rate-limit-by-key calls=\"60\" renewal-period=\"60\" counter-key=\"@(context.Subscription != null ? context.Subscription.Id : context.Request.IpAddress)\" retry-after-header-name=\"Retry-After\" remaining-calls-header-name=\"x-ratelimit-remaining\" />\r\n</fragment>"
+  }
+}

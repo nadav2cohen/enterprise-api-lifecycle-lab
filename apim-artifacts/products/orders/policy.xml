@@ -1,0 +1,17 @@
+<!-- Product "orders" security profile — Phase 11b (doc 12, ADR-025): subscription key (product setting) + rate limit + Entra token with app roles. -->
+<policies>
+	<inbound>
+		<base />
+		<include-fragment fragment-id="rate-limit-by-subscription" />
+		<include-fragment fragment-id="jwt-orders" />
+	</inbound>
+	<backend>
+		<base />
+	</backend>
+	<outbound>
+		<base />
+	</outbound>
+	<on-error>
+		<base />
+	</on-error>
+</policies>

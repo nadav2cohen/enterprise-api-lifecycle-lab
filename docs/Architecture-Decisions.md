@@ -275,3 +275,21 @@ Status values: **Proposed** (awaiting approval) · **Accepted** · **Superseded*
   5. Workflow `api-governance` runs on every PR (no path filter) without cloud credentials, so it can be a required check.
 - **Consequences:** `info.x-lifecycle-stage` in Git becomes load-bearing and must match reality (API Center shows the synced stage).
   Generated backend OpenAPI documents are not linted (they are verified by contract tests, doc 05).
+
+## ADR-025 — Security profile: Entra app per environment, app roles, rate limit, policy fragments, no secrets
+- **Status:** Accepted (2026-12-09, Phase 11b; owner approved the Entra changes and the DEV/PROD rollout)
+- **Context:** The product `orders` required only a subscription key (identifies the calling application, not the caller's rights).
+  The lab must show token validation, authorization, throttling and reusable policy without storing secrets in a public repository.
+- **Decision:**
+  1. One Entra app registration **per environment** (`orders-api-<env>-<suffix>`): a DEV token is rejected by PROD. App roles
+     `Orders.Read` / `Orders.Write`; assignment required; delegated scope `Orders.Access` pre-authorized for the Azure CLI only.
+     Created by an administrator script (bootstrap layer, ADR-014) — the CI identities have no Graph permissions.
+  2. Callers are managed identities (CI) and users; **no client secrets**. PROD CI identity is read-only, which turns the PROD smoke
+     test into a proof that writes are rejected at the gateway.
+  3. Security profile at **product** scope: subscription key + `rate-limit-by-subscription` (60/60 s) + `jwt-orders`
+     (`validate-azure-ad-token`, role check per HTTP method). Global policy: correlation id + RFC 9457 error bodies via fragments.
+  4. Environment identifiers (tenant ID, app IDs) live in named values tagged `per-environment`: placeholder in Git, real value from
+     the APIOps overrides (`configuration.{dev,prod}.yaml`, GitHub Environment variable `ORDERS_API_CLIENT_ID`). Extract resets them.
+  5. CORS is out of scope until a browser client exists.
+- **Consequences:** every consumer needs a key **and** a token; adding a consumer = subscription + app role assignment. Role changes
+  take minutes to reach tokens. The archived Toolkit tree (Phase 8) no longer represents the APIM configuration.

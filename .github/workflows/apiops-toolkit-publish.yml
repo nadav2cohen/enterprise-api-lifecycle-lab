@@ -7,6 +7,8 @@ name: apiops-toolkit-publish
 
 # Since Phase 9 the APIOps CLI is the automatic publisher (apiops-cli-publish, ADR-022); this workflow is manual-only so
 # that a merge never publishes two artifact trees to the same instance.
+# Phase 11b: the Toolkit tree is frozen at Phase 8 (no policy fragments, named values or product policy). Publishing it
+# replaces the global policy with the Phase 8 inline version; the product security profile stays (doc 12, ADR-025).
 on:
   workflow_dispatch:
 
@@ -51,6 +53,7 @@ jobs:
       - name: Smoke test through the gateway
         env:
           READ_ONLY: ${{ github.job == 'publish-prod' && 'true' || 'false' }}
+          ORDERS_API_CLIENT_ID: ${{ vars.ORDERS_API_CLIENT_ID }}
         run: ./scripts/validation/apim-smoke-test.sh "${{ github.job == 'publish-prod' && 'prod' || 'dev' }}"
 
   publish-prod:

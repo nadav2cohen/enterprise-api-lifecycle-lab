@@ -7,6 +7,9 @@
 # READ_ONLY=true skips the create/delete round trip (used for PROD). Targets: APIM_NAME / APIM_RESOURCE_GROUP / WEB_APP_NAME
 # (GitHub Environment variables in CI), otherwise derived from LAB_PREFIX / LAB_SUFFIX.
 # Requires: API Management Service Contributor (listSecrets) on the APIM instance.
+# Phase 11b security profile: calls also carry a Microsoft Entra access token for the environment's Orders API app
+# (ORDERS_API_CLIENT_ID; looked up by name locally). The caller needs Orders.Read (+ Orders.Write for the round trip).
+# The token and the key are never printed. Rate-limit check (not READ_ONLY): separate subscription orders-<env>-ratelimit.
 set -euo pipefail
 ENV_NAME="${1:?usage: apim-smoke-test.sh <dev|prod> [subscription-id]}"
 case "$ENV_NAME" in dev|prod) ;; *) echo "environment must be dev or prod" >&2; exit 2 ;; esac
@@ -28,6 +31,12 @@ if ! az rest --method get --url "$BASE/subscriptions/$SUBSCRIPTION?api-version=2
   echo "==> created subscription $SUBSCRIPTION (scope /products/orders)"
 fi
 KEY="$(az rest --method post --url "$BASE/subscriptions/$SUBSCRIPTION/listSecrets?api-version=2024-05-01" --query primaryKey -o tsv)"
+if [[ -z "${ORDERS_API_CLIENT_ID:-}" ]]; then
+  ORDERS_API_CLIENT_ID="$(az ad app list --display-name "orders-api-$ENV_NAME-${LAB_SUFFIX:?set ORDERS_API_CLIENT_ID}" --query "[0].appId" -o tsv)"
+fi
+TOKEN="$(az account get-access-token --scope "api://${ORDERS_API_CLIENT_ID:?no Orders API app id}/.default" --query accessToken -o tsv)"
+ROLES="$(python3 -c 'import sys,json,base64; p=sys.argv[1].split(".")[1]; p+="="*(-len(p)%4); print(",".join(json.loads(base64.urlsafe_b64decode(p)).get("roles",[])))' "$TOKEN")"
+echo "==> access token roles: ${ROLES:-none}"
 pass=0; fail=0; hdr="$(mktemp)"; body="$(mktemp)"; trap 'rm -f "$hdr" "$body"' EXIT
 
 # check <name> <expected-status> <curl args...>
@@ -39,7 +48,13 @@ check() {
   else fail=$((fail+1)); echo "  FAIL  $name -> $got (expected $want): $(head -c 300 "$body")"; fi
 }
 header() { grep -i "^$1:" "$hdr" | head -1 | cut -d' ' -f2- | tr -d '\r'; }
-K=(-H "Ocp-Apim-Subscription-Key: $KEY")
+K=(-H "Ocp-Apim-Subscription-Key: $KEY" -H "Authorization: Bearer $TOKEN")
+KEY_ONLY=(-H "Ocp-Apim-Subscription-Key: $KEY")
+problem_json() { # <name>: last response is RFC 9457 problem details with a status field
+  if [[ "$(header content-type)" == application/problem+json* ]] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"] and d["title"]' "$body" 2>/dev/null
+  then pass=$((pass+1)); echo "  PASS  $1: application/problem+json"
+  else fail=$((fail+1)); echo "  FAIL  $1: not problem+json ($(header content-type)): $(head -c 200 "$body")"; fi
+}
 
 # A new subscription key takes a short time to reach the gateway (2026-12-08: first PROD run got 401 for ~30 s).
 for i in $(seq 1 24); do
@@ -51,10 +66,23 @@ done
 
 echo "==> $GW ($ENV_NAME)"
 check "v1 list without key"                401 "$GW/orders/v1/orders"
+problem_json "missing key"
 check "v1 list with invalid key"           401 -H "Ocp-Apim-Subscription-Key: invalid" "$GW/orders/v1/orders"
 check "v1 list"                            200 "${K[@]}" "$GW/orders/v1/orders"
 check "v2 list"                            200 "${K[@]}" "$GW/orders/v2/orders"
 check "unknown version"                    404 "${K[@]}" "$GW/orders/v9/orders"
+
+echo "==> Security profile (product orders: Entra token + app roles, rate limit)"
+check "v1 list with key, without token"    401 "${KEY_ONLY[@]}" "$GW/orders/v1/orders"
+problem_json "missing token"
+check "v1 list with invalid token"         401 "${KEY_ONLY[@]}" -H "Authorization: Bearer eyJhbGciOiJub25lIn0.e30.x" "$GW/orders/v1/orders"
+check "v2 list with key, without token"    401 "${KEY_ONLY[@]}" "$GW/orders/v2/orders"
+if [[ ",$ROLES," != *",Orders.Write,"* ]]; then
+  # Read-only identity (PROD CI): the gateway must reject writes before they reach the backend.
+  check "v1 create without Orders.Write"   403 "${K[@]}" -H "Content-Type: application/json" \
+    --data "@$ROOT/demo/samples/create-order.request.json" "$GW/orders/v1/orders"
+  problem_json "missing role"
+fi
 
 check "correlation id propagated"          200 "${K[@]}" -H "x-correlation-id: smoke-$ENV_NAME-001" "$GW/orders/v1/orders"
 if [[ "$(header x-correlation-id)" == "smoke-$ENV_NAME-001" ]]; then pass=$((pass+1)); echo "  PASS  x-correlation-id echoed"
@@ -81,6 +109,30 @@ fi
 fi
 check "v1 invalid body (backend 400)"      400 "${K[@]}" -H "Content-Type: application/json" \
   --data "@$ROOT/demo/samples/create-order.invalid.request.json" "$GW/orders/v1/orders"
+
+if [[ "${READ_ONLY:-false}" != "true" ]]; then
+  # Dedicated subscription: rate-limit-by-subscription counts per subscription, so the burst does not throttle other tests.
+  RL_SUB="orders-$ENV_NAME-ratelimit"
+  if ! az rest --method get --url "$BASE/subscriptions/$RL_SUB?api-version=2024-05-01" --output-file /dev/null 2>/dev/null; then
+    az rest --method put --url "$BASE/subscriptions/$RL_SUB?api-version=2024-05-01" --output-file /dev/null \
+      --body "{\"properties\":{\"displayName\":\"Orders $ENV_NAME rate-limit test\",\"scope\":\"/products/orders\",\"state\":\"active\"}}"
+    echo "==> created subscription $RL_SUB (scope /products/orders)"
+  fi
+  RL_KEY="$(az rest --method post --url "$BASE/subscriptions/$RL_SUB/listSecrets?api-version=2024-05-01" --query primaryKey -o tsv)"
+  RL=(-H "Ocp-Apim-Subscription-Key: $RL_KEY" -H "Authorization: Bearer $TOKEN")
+  echo "==> Rate limit (60 calls / 60 s per subscription)"
+  first429=""
+  for i in $(seq 1 90); do
+    code="$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${RL[@]}" "$GW/orders/v1/orders" || true)"
+    [[ "$code" == "401" && $i -le 1 ]] && { sleep 5; continue; }   # new key still propagating
+    [[ "$code" == "429" ]] && { first429=$i; break; }
+  done
+  check "call after the limit"             429 "${RL[@]}" "$GW/orders/v1/orders"
+  echo "  INFO  first 429 at call ${first429:-never}"
+  problem_json "rate limited"
+  if [[ "$(header retry-after)" =~ ^[0-9]+$ ]]; then pass=$((pass+1)); echo "  PASS  Retry-After: $(header retry-after) s"
+  else fail=$((fail+1)); echo "  FAIL  no Retry-After header"; fi
+fi
 
 echo "==> Backend isolation (ADR-006)"
 code="$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "https://$APP.azurewebsites.net/health")"

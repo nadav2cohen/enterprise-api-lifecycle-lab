@@ -69,6 +69,17 @@ APIM PROD: no APIs/products by design (ADR-021) until APIOps publish (Phases 8â€
 
 Cost impact: none (API Center Free plan).
 
+## Security profile (actual, 2026-12-09, Phase 11b â€” doc 12, ADR-025)
+| Entity | Where | Created by | Notes |
+|---|---|---|---|
+| `orders-api-dev-<suffix>`, `orders-api-prod-<suffix>` + service principals | Entra ID | `scripts/setup/entra-orders-api.sh` | no credentials; assignment required |
+| App role assignments | Entra ID | same | administrator Read+Write (dev, prod); `id-gh-apiops-dev` Read+Write; `id-gh-apiops-prod` Read |
+| Named values `entra-tenant-id`, `orders-api-client-id`; 5 policy fragments; product `orders` policy; global policy | APIM DEV (PROD after approval) | APIOps CLI | per-environment values via overrides |
+| Subscription `orders-dev-ratelimit` | APIM DEV | smoke test | operational, never promoted |
+| GitHub Environment variable `ORDERS_API_CLIENT_ID` | `dev`, `prod` | `gh variable set` | identifier, not a secret |
+
+Cost impact: none.
+
 ## GitHub resources (actual)
 Public repository `<owner>/enterprise-api-lifecycle-lab`; ruleset `protect-main`; environments `dev`, `prod` (required reviewer);
 secret scanning + push protection; Dependabot (doc 04).

@@ -1,0 +1,13 @@
+{
+  "id": "/namedValues/orders-api-client-id",
+  "type": "Microsoft.ApiManagement/service/namedValues",
+  "name": "orders-api-client-id",
+  "properties": {
+    "displayName": "orders-api-client-id",
+    "value": "__SET_PER_ENVIRONMENT__",
+    "tags": [
+      "per-environment"
+    ],
+    "secret": false
+  }
+}

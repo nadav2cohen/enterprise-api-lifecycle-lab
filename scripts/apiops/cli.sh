@@ -9,6 +9,7 @@
 # (--commit-id + --delete-unmatched). Without COMMIT_ID every artifact is published and nothing is deleted: a full-scope
 # --delete-unmatched would delete Terraform-owned loggers/diagnostics and every subscription (J-9.1), so it is never used.
 # Targets: APIM_NAME / APIM_RESOURCE_GROUP / WEB_APP_NAME (GitHub Environment variables in CI), else LAB_PREFIX/LAB_SUFFIX.
+# Override tokens: WEB_APP_HOST, AZURE_TENANT_ID, ORDERS_API_CLIENT_ID (derived/looked up locally when unset).
 set -euo pipefail
 ACTION="${1:?usage: cli.sh extract | publish <dev|prod> [--dry-run]}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -52,7 +53,12 @@ config="$CFG/configuration.$ENV_NAME.yaml"
 if [[ -f "$config" ]]; then
   # Derived, not read from Azure: the APIOps CI identity has rights on APIM only (ADR-018).
   WEB_APP_HOST="${WEB_APP_HOST:-$WEB_APP_NAME.azurewebsites.net}"
-  export WEB_APP_HOST
+  # Security profile (Phase 11b, ADR-025): CI passes GitHub Environment variables; locally they are looked up.
+  AZURE_TENANT_ID="${AZURE_TENANT_ID:-$(az account show --query tenantId -o tsv)}"
+  if [[ -z "${ORDERS_API_CLIENT_ID:-}" && -n "${LAB_SUFFIX:-}" ]]; then
+    ORDERS_API_CLIENT_ID="$(az ad app list --display-name "orders-api-$ENV_NAME-$LAB_SUFFIX" --query "[0].appId" -o tsv 2>/dev/null || true)"
+  fi
+  export WEB_APP_HOST AZURE_TENANT_ID ORDERS_API_CLIENT_ID
   python3 - "$config" "$work/configuration.yaml" <<'PY'
 import os, re, sys
 text = open(sys.argv[1]).read()
@@ -62,7 +68,7 @@ if missing: sys.exit(f"unresolved tokens in {sys.argv[1]}: {', '.join(missing)}"
 open(sys.argv[2], "w").write(token.sub(lambda m: os.environ[m.group(1)], text))
 PY
   args+=(--overrides "$work/configuration.yaml")
-  echo "==> overrides: apiops/cli/configuration.$ENV_NAME.yaml (WEB_APP_HOST=$WEB_APP_HOST)"
+  echo "==> overrides: apiops/cli/configuration.$ENV_NAME.yaml (WEB_APP_HOST=$WEB_APP_HOST; per-environment named values rendered)"
 fi
 if [[ -n "${COMMIT_ID:-}" ]]; then
   # apiops 1.0.5 diffs <commit>~1..<commit>. If either is missing (shallow clone) it only warns and publishes NOTHING.

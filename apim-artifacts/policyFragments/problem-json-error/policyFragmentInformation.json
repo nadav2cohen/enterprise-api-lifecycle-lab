@@ -1,0 +1,9 @@
+{
+  "id": "/policyfragments/problem-json-error",
+  "type": "Microsoft.ApiManagement/service/policyFragments",
+  "name": "problem-json-error",
+  "properties": {
+    "description": "On-error: replace gateway error bodies (missing key, invalid token, rate limit, ...) with RFC 9457 problem details; status code unchanged.",
+    "value": "<fragment>\r\n\t<set-header name=\"Content-Type\" exists-action=\"override\">\r\n\t\t<value>application/problem+json</value>\r\n\t</set-header>\r\n\t<set-body>@{\r\n\t\tvar status = context.Response.StatusCode;\r\n\t\tvar title = status == 401 ? \"Unauthorized\" : status == 403 ? \"Forbidden\" : status == 404 ? \"Not Found\" : status == 429 ? \"Too Many Requests\" : status &gt;= 500 ? \"Gateway Error\" : \"Request Rejected\";\r\n\t\treturn new JObject(\r\n\t\t\tnew JProperty(\"type\", \"about:blank\"),\r\n\t\t\tnew JProperty(\"title\", title),\r\n\t\t\tnew JProperty(\"status\", status),\r\n\t\t\tnew JProperty(\"detail\", context.LastError != null ? context.LastError.Message : title),\r\n\t\t\tnew JProperty(\"instance\", context.Request.OriginalUrl.Path),\r\n\t\t\tnew JProperty(\"correlationId\", context.Variables.ContainsKey(\"correlationId\") ? (string)context.Variables[\"correlationId\"] : context.RequestId.ToString(\"N\"))\r\n\t\t).ToString();\r\n\t}</set-body>\r\n</fragment>"
+  }
+}
